@@ -1,40 +1,102 @@
-# Not Gonna Make It
+<a id="readme-top"></a>
 
-> A multiplayer psychological horror survival game for Roblox. Code your project through the day, then survive the night when the venue corrupts and your fellow hackers turn into NGMIs.
+<!-- PROJECT SHIELDS -->
+<div align="center">
 
----
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![MIT License][license-shield]][license-url]
 
+</div>
+
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <h3 align="center">Not Gonna Make It</h3>
+
+  <p align="center">
+    A multiplayer psychological horror survival game for Roblox.
+    <br />
+    <a href="https://github.com/teddycitrus/ngmi"><strong>Explore the docs »</strong></a>
+    <br />
+    <br />
+    <a href="https://github.com/teddycitrus/ngmi/issues/new?labels=bug">Report Bug</a>
+    &middot;
+    <a href="https://github.com/teddycitrus/ngmi/issues/new?labels=enhancement">Request Feature</a>
+  </p>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#project-structure">Project Structure</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#controls">Controls</a></li>
+        <li><a href="#match-flow">Match Flow</a></li>
+      </ul>
+    </li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
+
+<!-- ABOUT THE PROJECT -->
 ## About The Project
+
+Code your project through the day, then survive the night when the venue corrupts and your fellow hackers turn into NGMIs.
 
 Not Gonna Make It is a co-op Roblox horror game written in Luau and synced to Studio with Rojo. Up to four players queue into a private match server and play out a doomed hackathon. You explore the venue and meet the organizers by day, grind out your project at coding terminals, then fight to survive once the building, and everyone in it, starts to fall apart.
 
 A match runs through five phases on a shared, server-authoritative clock. Halfway through Day 2 the corruption sets in. The lighting warps, the audio distorts, and the NPC hackers around you begin mutating into NGMIs ("Not Gonna Make It"). By Night 2 the game switches to first-person survival horror, and your ending depends on whether you make it out and how much of your project you finished.
 
-**Features:**
+Features:
 
-- Parties with public, friends-only and private lobbies, join codes, friend invites, ready checks and an open-party browser
-- Matchmaking for 1, 2, or 4-player co-op that fills open slots, using reserved match servers, with rejoin and regrouping after a match
-- Five-phase match loop (Lobby, Day 1, Day 2, Night 2, Day 3) on a synced day/night clock
-- Third-person exploration by day, first-person survival horror at night
-- Day 2 corruption system: at the halfway mark the venue warps and the NPC hackers mutate into NGMIs
-- Coding minigame at terminals, where your completion percentage decides which ending you get
-- Scavenging and inventory: energy bars to refill sprint, deodorant to throw off NGMIs, flashlight batteries
-- Stamina-based sprint, battery-powered flashlight, electrical-panel puzzles, power management, and side quests
-- Narrative cutscenes: the opening ceremony, the Day 1 to Day 2 sleep transition, the Day 2 to Night 2 corruption sequence, and branching Bad and True endings
+* Parties with public, friends-only and private lobbies, join codes, friend invites, ready checks and an open-party browser
+* Matchmaking for 1, 2, or 4-player co-op that fills open slots, using reserved match servers, with rejoin and regrouping after a match
+* Five-phase match loop (Lobby, Day 1, Day 2, Night 2, Day 3) on a synced day/night clock
+* Third-person exploration by day, first-person survival horror at night
+* Day 2 corruption system: at the halfway mark the venue warps and the NPC hackers mutate into NGMIs
+* Coding minigame at terminals, where your completion percentage decides which ending you get
+* Scavenging and inventory: energy bars to refill sprint, deodorant to throw off NGMIs, flashlight batteries
+* Stamina-based sprint, battery-powered flashlight, electrical-panel puzzles, power management, and side quests
+* Narrative cutscenes: the opening ceremony, the Day 1 to Day 2 sleep transition, the Day 2 to Night 2 corruption sequence, and branching Bad and True endings
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Built With
+### Built With
 
-[![Roblox](https://img.shields.io/badge/Roblox-000000?style=for-the-badge&logo=roblox&logoColor=white)](https://www.roblox.com/)
-[![Luau](https://img.shields.io/badge/Luau-00A2FF?style=for-the-badge&logo=lua&logoColor=white)](https://luau.org/)
-[![Rojo](https://img.shields.io/badge/Rojo-D14836?style=for-the-badge&logoColor=white)](https://rojo.space/)
-[![Rokit](https://img.shields.io/badge/Rokit-4B32C3?style=for-the-badge&logoColor=white)](https://github.com/rojo-rbx/rokit)
-[![Selene](https://img.shields.io/badge/Selene-1E5A8E?style=for-the-badge&logoColor=white)](https://kampfkarren.github.io/selene/)
-[![StyLua](https://img.shields.io/badge/StyLua-2C2C2C?style=for-the-badge&logoColor=white)](https://github.com/JohnnyMorganz/StyLua)
+* [![Roblox][Roblox-badge]][Roblox-url]
+* [![Luau][Luau-badge]][Luau-url]
+* [![Rojo][Rojo-badge]][Rojo-url]
+* [![Rokit][Rokit-badge]][Rokit-url]
+* [![Selene][Selene-badge]][Selene-url]
+* [![StyLua][StyLua-badge]][StyLua-url]
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- ARCHITECTURE -->
 ## Architecture
 
 The game runs on two kinds of server built from the same place. A public **lobby server** hosts the menu, parties and matchmaking. When a match is found, the lobby reserves a fresh **match server** (`TeleportService:ReserveServer`) and teleports the whole group there, where the five-phase match runs isolated from everyone else. `server/ServerRole` tells them apart: a reserved server has a `PrivateServerId` and no `PrivateServerOwnerId`. In Studio there is only one server, so the match runs on the lobby server.
@@ -102,27 +164,33 @@ Limits and guarantees:
 - Players returning from a match are sent to the lobby server and party of the first teammate home; if that server is full they land on any lobby server.
 - Without MemoryStore access (Studio, outages) codes, invites and parties still work within one server.
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- GETTING STARTED -->
 ## Getting Started
 
 ### Prerequisites
 
-- Roblox Studio with the Rojo plugin installed
-- Rokit, the toolchain manager. It installs the exact tool versions pinned in `rokit.toml` (Rojo 7.4.4, Selene, StyLua).
+* Roblox Studio with the Rojo plugin installed
+* Rokit, the toolchain manager. It installs the exact tool versions pinned in `rokit.toml` (Rojo 7.4.4, Selene 0.27.1, StyLua 0.20.0).
 
 ### Installation
 
-```sh
-git clone https://github.com/teddycitrus/not-gonna-make-it.git
-cd not-gonna-make-it
+1. Clone the repo
+   ```sh
+   git clone https://github.com/teddycitrus/ngmi.git
+   cd ngmi
+   ```
 
-# Install the pinned toolchain (Rojo, Selene, StyLua)
-rokit install
+2. Install the pinned toolchain (Rojo, Selene, StyLua)
+   ```sh
+   rokit install
+   ```
 
-# Start the Rojo server, then click "Connect" in the Rojo Studio plugin
-rojo serve
-```
+3. Start the Rojo server, then click "Connect" in the Rojo Studio plugin
+   ```sh
+   rojo serve
+   ```
 
 To produce a standalone place file instead of live-syncing:
 
@@ -134,14 +202,16 @@ rojo build -o NotGonnaMakeIt.rbxl
 
 ```
 src/
-  server/   ServerScriptService   (game state, AI, matchmaking, world build)
+  server/   ServerScriptService    (game state, AI, matchmaking, world build)
   client/   StarterPlayerScripts   (camera, UI, input, VFX)
   shared/   ReplicatedStorage      (configs, item and NPC definitions, utils)
   gui/      StarterGui             (HUD, menus)
+  first/    ReplicatedFirst        (loading screen)
 ```
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- USAGE -->
 ## Usage
 
 ### Controls
@@ -167,8 +237,9 @@ Dev and admin builds expose a free cam and admin panel on `V`.
 4. **Night 2** (15 min): first-person survival horror against the NGMIs. Keep the power on, repair server racks, stay lit, and stay hidden.
 5. **Day 3**: an ending cutscene decided by your survival and project completion. Bad Ending under 100 percent, True Ending at 100 percent.
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- ROADMAP -->
 ## Roadmap
 
 - [x] Matchmaking with reserved match servers (1, 2, or 4-player)
@@ -181,39 +252,72 @@ Dev and admin builds expose a free cam and admin panel on `V`.
 - [ ] Per-player settings and accessibility options
 - [ ] Additional endings and content after Night 2
 
----
+See the [open issues](https://github.com/teddycitrus/ngmi/issues) for a full list of proposed features and known bugs.
 
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTRIBUTING -->
 ## Contributing
 
-Contributions are welcome. To contribute:
+Contributions are welcome. If you have a suggestion, please fork the repo and open a pull request, or file an issue with the `enhancement` label.
 
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/your-feature`)
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/your-feature`)
 3. Commit your changes (`git commit -m 'Add your feature'`)
 4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
+5. Open a pull request
 
 Run `selene src` and `stylua src` before opening a PR so changes stay lint-clean and consistently formatted.
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- LICENSE -->
 ## License
 
-Distributed under the MIT License. See `LICENSE` for details.
+Distributed under the MIT License. See `LICENSE` for more information.
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- CONTACT -->
 ## Contact
 
-teddycitrus: https://github.com/teddycitrus
+teddycitrus: [https://github.com/teddycitrus](https://github.com/teddycitrus)
 
-Project: https://github.com/teddycitrus/not-gonna-make-it
+Project Link: [https://github.com/teddycitrus/ngmi](https://github.com/teddycitrus/ngmi)
 
----
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<!-- ACKNOWLEDGMENTS -->
 ## Acknowledgments
 
-- [Rojo](https://rojo.space/) for filesystem to Roblox Studio sync
-- [Rokit](https://github.com/rojo-rbx/rokit) for toolchain version management
-- [Selene](https://kampfkarren.github.io/selene/) and [StyLua](https://github.com/JohnnyMorganz/StyLua) for Luau linting and formatting
-- [Img Shields](https://shields.io) for badges
+* [Rojo](https://rojo.space/) for filesystem to Roblox Studio sync
+* [Rokit](https://github.com/rojo-rbx/rokit) for toolchain version management
+* [Selene](https://kampfkarren.github.io/selene/) and [StyLua](https://github.com/JohnnyMorganz/StyLua) for Luau linting and formatting
+* [Img Shields](https://shields.io) for badges
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- MARKDOWN LINKS & BADGES -->
+[contributors-shield]: https://img.shields.io/github/contributors/teddycitrus/ngmi.svg?style=for-the-badge&cacheSeconds=60
+[contributors-url]: https://github.com/teddycitrus/ngmi/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/teddycitrus/ngmi.svg?style=for-the-badge&cacheSeconds=60
+[forks-url]: https://github.com/teddycitrus/ngmi/network/members
+[stars-shield]: https://img.shields.io/github/stars/teddycitrus/ngmi.svg?style=for-the-badge&cacheSeconds=60
+[stars-url]: https://github.com/teddycitrus/ngmi/stargazers
+[issues-shield]: https://img.shields.io/github/issues/teddycitrus/ngmi.svg?style=for-the-badge&cacheSeconds=60
+[issues-url]: https://github.com/teddycitrus/ngmi/issues
+[license-shield]: https://img.shields.io/github/license/teddycitrus/ngmi.svg?style=for-the-badge&cacheSeconds=60
+[license-url]: https://github.com/teddycitrus/ngmi/blob/main/LICENSE
+
+[Roblox-badge]: https://img.shields.io/badge/Roblox-000000?style=for-the-badge&logo=roblox&logoColor=white
+[Roblox-url]: https://www.roblox.com/
+[Luau-badge]: https://img.shields.io/badge/Luau-00A2FF?style=for-the-badge&logo=lua&logoColor=white
+[Luau-url]: https://luau.org/
+[Rojo-badge]: https://img.shields.io/badge/Rojo-D14836?style=for-the-badge&logoColor=white
+[Rojo-url]: https://rojo.space/
+[Rokit-badge]: https://img.shields.io/badge/Rokit-4B32C3?style=for-the-badge&logoColor=white
+[Rokit-url]: https://github.com/rojo-rbx/rokit
+[Selene-badge]: https://img.shields.io/badge/Selene-1E5A8E?style=for-the-badge&logoColor=white
+[Selene-url]: https://kampfkarren.github.io/selene/
+[StyLua-badge]: https://img.shields.io/badge/StyLua-2C2C2C?style=for-the-badge&logoColor=white
+[StyLua-url]: https://github.com/JohnnyMorganz/StyLua
