@@ -1,0 +1,172 @@
+[
+ {
+  "id": "vo_sarah_adfdb7ff33",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome to VesperHacks! One night, one demo, no sleep.",
+  "group": "opening",
+  "text": "[enthusiastic] Welcome to VesperHacks! One night, one demo, no sleep.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_0291ff3f77",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Your team's desk has a glowing marker over it. Find it and start building.",
+  "group": "opening",
+  "text": "Your team's desk has a glowing marker over it. Find it and start building.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ed66114f7a",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Ship five commits before six A.M., then bring your demo to this stage.",
+  "group": "opening",
+  "text": "Ship five commits before six A.M., then bring your demo to this stage.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_dbeb72a557",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "And a huge thank you to our sponsor, NimbusCloud. Free compute for every team, all night long.",
+  "group": "opening",
+  "text": "[cheerful] And a huge thank you to our sponsor, NimbusCloud. Free compute for every team, all night long.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ed4fae030b",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "That is everything. Demos are at six. Now go build something. Good luck, hackers!",
+  "group": "opening",
+  "text": "[enthusiastic] That is everything. Demos are at six. Now go build something. Good luck, hackers!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_8c86d2a982",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome back, hackers. Same rules as always. Demos at six. Find your desk.",
+  "group": "pa",
+  "text": "[tired] Welcome back, hackers. Same rules as always. Demos at six. Find your desk.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_725c83896f",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Pizza has arrived on the second floor. One slice each, please.",
+  "group": "pa",
+  "text": "[cheerful] Pizza has arrived on the second floor. One slice each, please.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_863fbd709b",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Bit of weather rolling in tonight. Nothing to worry about. Keep building.",
+  "group": "pa",
+  "text": "Bit of weather rolling in tonight. Nothing to worry about. Keep building.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_fed0d86b5e",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "This hackathon is powered by NimbusCloud. Stuck? Just ask. Nimbus can finish it for you.",
+  "group": "pa",
+  "text": "This hackathon is powered by NimbusCloud. Stuck? Just ask. Nimbus can finish it for you.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_b1c85848aa",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Ron, security. Front doors lock at eleven. Nobody in or out till morning.",
+  "group": "radio",
+  "text": "Ron, security. Front doors lock at eleven. Nobody in or out till morning.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_00d49d3000",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Hackers... please stay at your desks. It's getting late.",
+  "group": "pa",
+  "text": "[tired] [uneasy] Hackers... please stay at your desks. It's getting late.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_96f7493bc4",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Main is frozen for review until midnight. Your next commit can wait.",
+  "group": "pa",
+  "text": "Main is frozen for review until midnight. Your next commit can wait.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_6777c54eae",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome to VesperHacks! One night to build something amazing. Find your desk and get started, but maybe talk to the mentors first.",
+  "group": "dialogue",
+  "text": "Welcome to VesperHacks! One night to build something amazing. Find your desk and get started, but maybe talk to the mentors first.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_f327f48394",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Pace yourself. Seriously. Everyone thinks they can code straight through to six. Nobody can. Also... stay hydrated. The vending machines have some, uh, interesting options.",
+  "group": "dialogue",
+  "text": "Pace yourself. Seriously. Everyone thinks they can code straight through to six. Nobody can. Also... stay hydrated. The vending machines have some, uh, interesting options.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_63d3ef5d3b",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Trust me. By four A.M., it's the most powerful weapon in the building. *laughs nervously* I mean... socially.",
+  "group": "dialogue",
+  "text": "Trust me. By four A.M., it's the most powerful weapon in the building. [laughs nervously] I mean... socially.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_4d4bff8cf5",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Pace yourselves. It's a long night.",
+  "group": "bark",
+  "text": "Pace yourselves. It's a long night.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_70969fcf39",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Demos are at six A.M. Don't be late!",
+  "group": "bark",
+  "text": "Demos are at six A.M. Don't be late!",
+  "stability": 0.5
+ }
+]

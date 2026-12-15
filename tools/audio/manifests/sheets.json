@@ -714,6 +714,80 @@
     ]
    }
   },
+  "vo_evening": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_evening.ogg",
+   "seconds": 102.6,
+   "clips": {
+    "vo_nimbus_fed0d86b5e": [
+     0.0,
+     7.5
+    ],
+    "vo_ron_b1c85848aa": [
+     7.8,
+     12.8
+    ],
+    "vo_sarah_00d49d3000": [
+     13.1,
+     16.661
+    ],
+    "vo_sarah_0291ff3f77": [
+     16.961,
+     21.561
+    ],
+    "vo_sarah_4d4bff8cf5": [
+     21.861,
+     23.6
+    ],
+    "vo_sarah_63d3ef5d3b": [
+     23.9,
+     33.6
+    ],
+    "vo_sarah_6777c54eae": [
+     33.9,
+     43.4
+    ],
+    "vo_sarah_70969fcf39": [
+     43.7,
+     46.8
+    ],
+    "vo_sarah_725c83896f": [
+     47.1,
+     51.1
+    ],
+    "vo_sarah_863fbd709b": [
+     51.4,
+     55.02
+    ],
+    "vo_sarah_8c86d2a982": [
+     55.32,
+     60.62
+    ],
+    "vo_sarah_96f7493bc4": [
+     60.92,
+     65.62
+    ],
+    "vo_sarah_adfdb7ff33": [
+     65.92,
+     71.02
+    ],
+    "vo_sarah_dbeb72a557": [
+     71.32,
+     78.42
+    ],
+    "vo_sarah_ed4fae030b": [
+     78.72,
+     84.52
+    ],
+    "vo_sarah_ed66114f7a": [
+     84.82,
+     89.52
+    ],
+    "vo_sarah_f327f48394": [
+     89.82,
+     102.32
+    ]
+   }
+  },
   "vo_hacker": {
    "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_hacker.ogg",
    "seconds": 19.4,
