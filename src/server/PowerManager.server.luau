@@ -156,7 +156,7 @@ local function markPanelFixed(panel: PanelState, color: Color3?)
 	panel.part.Color = color or panelBaseColor[panel.part] or panel.part.Color
 end
 
---- A tripped panel: grey, outlined through walls, prompt on.
+--- A tripped panel: grey, prompt on.
 local function markPanelBroken(panel: PanelState)
 	panel.fixed = false
 	panel.part:SetAttribute("IsRepaired", nil)
@@ -165,18 +165,7 @@ local function markPanelBroken(panel: PanelState)
 	if prompt then
 		prompt.Enabled = true
 	end
-	if not panel.highlight then
-		local hl = Instance.new("Highlight")
-		hl.Name = "PanelHighlight"
-		hl.FillColor = Color3.fromRGB(255, 95, 40)
-		hl.OutlineColor = Color3.fromRGB(255, 210, 130)
-		hl.FillTransparency = 0.45
-		hl.OutlineTransparency = 0
-		hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-		hl.Adornee = panel.part
-		hl.Parent = panel.part
-		panel.highlight = hl
-	end
+	-- the outline through walls is client-side (PanelMarkers), per floor and range
 end
 
 local function setupPanels()

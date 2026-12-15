@@ -25,6 +25,8 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 - R15 rigs from `CreateHumanoidModelFromDescription` have no Motor6Ds. Pose through `Shared.RigPose`.
 - Off-map cutscene sets render black while the ambient rigs are in the workspace. Park the folder in ReplicatedStorage while filming, and hold black for about 1.5 s after a big camera jump.
 - `Clone()` of a named NPC comes out black. Copy part colours from the source.
+- Roblox draws at most 31 Highlights at once. Server-side AlwaysOnTop panel highlights with a fill showed every tripped panel on every floor as unexplained orange boxes and used up that budget. Panel markers are now client-side, outline only, same floor and within 90 studs.
+- A UIStroke ignores TextTransparency, so faded labels left a dark ghost of the text. `UITheme.textShadow` now ties the stroke to the text.
 
 ## Tooling mistakes
 
