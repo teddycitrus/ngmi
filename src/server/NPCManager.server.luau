@@ -787,63 +787,6 @@ local function onCorruptionStart()
 	end
 end
 
-local function onNIGHT2Start()
-	-- Mutatable NPCs despawn (replaced by NGMI spawns handled by NGMIController)
-	for _, runtime in activeNPCs do
-		if runtime.definition.canMutate then
-			print("[NPCManager] NIGHT2: Despawning mutated NPC:", runtime.definition.id)
-			despawnNPC(runtime)
-		end
-	end
-
-	-- Sane NPCs flee to hiding spots and cower
-	for _, runtime in activeNPCs do
-		if runtime.isActive and runtime.definition.hidingSpot then
-			stopPatrol(runtime)
-			runtime.state = "COWERING"
-
-			-- Disable dialogue during Night2
-			if runtime.model then
-				local rootPart = runtime.model:FindFirstChild("HumanoidRootPart")
-				if rootPart then
-					local prompt = rootPart:FindFirstChild("DialoguePrompt") :: ProximityPrompt?
-					if prompt then
-						prompt.Enabled = false
-					end
-				end
-			end
-
-			-- Move to hiding spot (held as the patrol thread so a claim can
-			-- cancel it mid-walk)
-			runtime.patrolThread = task.spawn(function()
-				if not runtime.model then
-					return
-				end
-				local humanoid = runtime.model:FindFirstChildOfClass("Humanoid") :: Humanoid?
-				if not humanoid then
-					return
-				end
-
-				local hidingSpot = runtime.definition.hidingSpot :: Vector3
-				humanoid:MoveTo(hidingSpot)
-				humanoid.MoveToFinished:Wait()
-
-				-- Play cowering animation (crouch/idle) by reducing walkspeed to 0
-				humanoid.WalkSpeed = 0
-
-				-- Make NPC crouch by adjusting root part height
-				local rootPart = runtime.model:FindFirstChild("HumanoidRootPart") :: Part?
-				if rootPart then
-					-- Slight downward shift to simulate crouching
-					rootPart.CFrame = rootPart.CFrame * CFrame.new(0, -0.5, 0)
-				end
-
-				print("[NPCManager] NPC cowering at hiding spot:", runtime.definition.id)
-			end)
-		end
-	end
-end
-
 local function onDAY3Start()
 	-- Clean up all remaining NPCs
 	for _, runtime in activeNPCs do
@@ -1017,12 +960,18 @@ local function setupPhaseListeners()
 		return nil
 	end
 
+	-- The night phase opens with the evening act: the whole cast is in the
+	-- building, as on Day 1, until the blackout at midnight takes them with
+	-- the crowd. Leaving the night for the results or the lobby clears them.
 	phaseChanged.Event:Connect(function(phase: number)
-		if phase == 1 then
+		if phase == 1 or phase == 3 then
 			onDAY1Start()
-		elseif phase == 3 then
-			onNIGHT2Start()
-		elseif phase == 4 then
+		elseif phase == 0 or phase == 4 then
+			onDAY3Start()
+		end
+	end)
+	workspace:GetAttributeChangedSignal("NightReleased"):Connect(function()
+		if workspace:GetAttribute("NightReleased") == true then
 			onDAY3Start()
 		end
 	end)
@@ -1052,4 +1001,4 @@ end)
 
 setupPhaseListeners()
 
-print("[NPCManager] Initialized — waiting for DAY1 phase to spawn NPCs")
+print("[NPCManager] Initialized, waiting for the evening to spawn NPCs")

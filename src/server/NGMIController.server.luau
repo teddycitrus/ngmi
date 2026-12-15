@@ -30,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local NightConfig = require(ReplicatedStorage.Shared.NightConfig)
 local ServerComm = require(script.Parent:WaitForChild("ServerComm"))
 local RigFactory = require(script.Parent:WaitForChild("RigFactory"))
 local Noise = require(script.Parent:WaitForChild("Night"):WaitForChild("Noise"))
@@ -49,7 +50,9 @@ local DeodorantSpray = Remotes:WaitForChild("DeodorantSpray") :: RemoteEvent
 local NGMIStunned = Remotes:WaitForChild("NGMIStunned") :: RemoteEvent
 
 local PHASE_NIGHT2 = GameConfig.Phase.NIGHT2
-local RELEASE_FAILSAFE = 120 -- seconds into the phase without NightReleased
+-- seconds into the phase without NightReleased: the evening runs first, so
+-- only well past the scheduled midnight
+local RELEASE_FAILSAFE = NightConfig.Clock.coldOpen + 60
 local SLOW_TICK = 1 -- director posts, spawner
 local RULE_TICK = 0.25 -- merge roles, husks
 

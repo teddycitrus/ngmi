@@ -16,6 +16,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
 local CollectionService = game:GetService("CollectionService")
 
 -- Remotes
@@ -235,6 +236,25 @@ local function stopAllBGM()
 		end
 	end
 	currentBGMName = nil
+end
+
+--- Let the current track die away over `seconds`, then stop it.
+local function fadeOutBGM(seconds: number)
+	local name = currentBGMName
+	local sound = name and sounds[name]
+	currentBGMName = nil
+	if not (sound and sound.IsPlaying) then
+		return
+	end
+	local start = sound.Volume
+	local tween = TweenService:Create(sound, TweenInfo.new(seconds, Enum.EasingStyle.Sine), { Volume = 0 })
+	tween.Completed:Connect(function()
+		if currentBGMName ~= name then
+			sound:Stop()
+			sound.Volume = start
+		end
+	end)
+	tween:Play()
 end
 
 --------------------------------------------------------------------------------
@@ -615,7 +635,22 @@ local function onNightHour(hour: number)
 	lastHour = hour
 end
 
+local EVENING_MUSIC_FADE = 12 -- seconds the day track takes to die away
+
 local function watchNight(night: Instance)
+	-- The evening plays the day track; at NightConfig.Evening.musicFadeHour it
+	-- fades out and the last hour before midnight is room tone only.
+	night:GetAttributeChangedSignal("Clock"):Connect(function()
+		local clock = night:GetAttribute("Clock")
+		if
+			currentPhase == 3
+			and currentBGMName == "BGM_Day1"
+			and type(clock) == "number"
+			and clock >= NightConfig.Evening.musicFadeHour
+		then
+			fadeOutBGM(EVENING_MUSIC_FADE)
+		end
+	end)
 	night:GetAttributeChangedSignal("Hour"):Connect(function()
 		local hour = night:GetAttribute("Hour")
 		if type(hour) == "number" then
@@ -667,12 +702,14 @@ local function onPhaseChanged(phase: number)
 	elseif phase == 2 then -- DAY2
 		crossfadeBGM("BGM_Day2")
 	elseif phase == 3 then -- NIGHT2
-		-- The All-Nighter opens at 11:58 PM with the lights on (Night.Hour -1):
-		-- no music, just room tone. The blackout at midnight (onNightHour)
-		-- brings the power-down boom and the horror track. An admin jump that
-		-- lands past midnight starts the night audio at once.
+		-- The night opens with the evening (Night.Hour -1, the lights on): the
+		-- day track until musicFadeHour, then room tone. The blackout at
+		-- midnight (onNightHour) brings the power-down boom and the horror
+		-- track. An admin jump that lands past midnight starts the night audio
+		-- at once.
 		local night = ReplicatedStorage:FindFirstChild("Night")
 		local hour = night and night:GetAttribute("Hour")
+		local clock = night and night:GetAttribute("Clock")
 		if type(hour) ~= "number" or hour >= 0 then
 			task.delay(1, function()
 				if currentPhase == 3 then -- NIGHT2
@@ -680,6 +717,8 @@ local function onPhaseChanged(phase: number)
 					startNightAudio()
 				end
 			end)
+		elseif type(clock) ~= "number" or clock < NightConfig.Evening.musicFadeHour then
+			crossfadeBGM("BGM_Day1")
 		else
 			stopAllBGM()
 		end

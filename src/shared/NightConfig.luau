@@ -1,7 +1,9 @@
 --!strict
 --------------------------------------------------------------------------------
 -- NightConfig.luau
--- Tunables for The All-Nighter: one match is one night, 11:58 PM to 6:00 AM.
+-- Tunables for The All-Nighter: one match is one night. The evening act runs
+-- 9:00 PM to 11:58 PM (keynote, free roam, things slowly going wrong), the
+-- cold open 11:58 to midnight, then the night to 6:00 AM.
 -- See docs/revamp-spec.md for how the systems use these. Each section names
 -- the system that owns it; change a value only in your own section.
 --------------------------------------------------------------------------------
@@ -10,13 +12,26 @@ local NightConfig = {}
 
 -- Clock (owner: Director). Real seconds from the start of the night phase.
 NightConfig.Clock = table.freeze({
-	coldOpen = 40, -- 11:58 PM to midnight
+	eveningStartHour = 21, -- the night phase opens at 9:00 PM
+	eveningSeconds = 340, -- 9:00 PM to 11:58 PM
+	coldOpen = 370, -- seconds from the phase start to midnight (the last 30 are 11:58 to 12:00)
 	secondsPerHour = 120, -- midnight to 6 AM takes 6 * 120 = 720 s
-	startHour = 23 + 58 / 60,
+	startHour = 23 + 58 / 60, -- 11:58 PM: the cold open, the player wakes at their desk
 	endHour = 6,
 	crunchHour = 5, -- demo room unlocks, alarms, every type active
 	lastCallHour = 5.5,
 	overtimeHourCap = 99, -- Overtime has no 6 AM
+})
+
+-- Evening act (owner: Director, Cinematics). Clock hours, 21 to 23.97.
+NightConfig.Evening = table.freeze({
+	keynoteLevels = table.freeze({ [1] = true }), -- ladder levels that open with Sarah's keynote
+	commitCap = 1, -- commits that can ship before midnight; then main is frozen
+	musicFadeHour = 23 + 10 / 60, -- the day music fades out, the building goes quiet
+	corruptionHour = 23 + 20 / 60, -- the mentors start muttering to themselves
+	dozeHour = 23 + 54 / 60, -- the player nods off; placed at their desk while out
+	dozeBlackSeconds = 2.6, -- lids shut before the server moves anyone
+	deskFoundRange = 12, -- studs from the assigned desk that count as found
 })
 
 -- Project (owner: Terminals).

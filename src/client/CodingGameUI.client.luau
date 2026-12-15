@@ -28,6 +28,7 @@ local NightConfig = require(Shared:WaitForChild("NightConfig"))
 local UITheme = require(Shared:WaitForChild("UITheme"))
 local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 local View = require(script.Parent:WaitForChild("Terminal"):WaitForChild("View"))
+local Captions = require(script.Parent:WaitForChild("Cutscene"):WaitForChild("Captions"))
 
 local SessionRemote = Net.remote("TerminalSession")
 local InputRemote = Net.remote("TerminalInput")
@@ -385,7 +386,30 @@ local CLOSE_TOAST: { [string]: { text: string, bad: boolean } } = {
 	shipped = { text = "Commit shipped", bad = false },
 	done = { text = "Project shipped", bad = false },
 	power = { text = "Power lost", bad = true },
+	frozen = { text = "Main is frozen until midnight", bad = false },
 }
+
+-- Sarah explains the freeze once a night, the first time anyone hits it.
+local FROZEN_LINE = "Main is frozen for review until midnight. Your next commit can wait."
+local frozenSaid = false
+task.spawn(function()
+	local night = ReplicatedStorage:WaitForChild("Night", 120)
+	if night then
+		-- a new night starts the count at 0: Sarah may explain again
+		night:GetAttributeChangedSignal("Commits"):Connect(function()
+			if night:GetAttribute("Commits") == 0 then
+				frozenSaid = false
+			end
+		end)
+	end
+end)
+local function onFrozen()
+	View.toast(playerGui, CLOSE_TOAST.frozen.text, nil)
+	if not frozenSaid then
+		frozenSaid = true
+		Captions.say({ speaker = "sarah", label = "PA", text = FROZEN_LINE, chime = "sfx_pa_chime" })
+	end
+end
 
 local function onFx(data: { [string]: any })
 	local part = data.part
@@ -415,6 +439,8 @@ SessionRemote.OnClientEvent:Connect(function(data: unknown)
 	local op = msg.op
 	if op == "open" then
 		open(msg)
+	elseif op == "frozen" then
+		onFrozen()
 	elseif op == "fx" then
 		onFx(msg)
 	elseif session and session.id == msg.id then
@@ -430,6 +456,10 @@ SessionRemote.OnClientEvent:Connect(function(data: unknown)
 			end
 		elseif op == "close" then
 			teardown()
+			if msg.reason == "frozen" then
+				onFrozen()
+				return
+			end
 			local toast = CLOSE_TOAST[msg.reason]
 			if toast then
 				View.toast(playerGui, toast.text, if toast.bad then UITheme.Color.Danger else nil)

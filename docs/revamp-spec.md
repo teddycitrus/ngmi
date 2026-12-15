@@ -11,17 +11,22 @@ remote rule in 3.7, one phase per server in 3.8) all still hold.
 
 A match is one night. `GameStateManager.startMatch` goes straight from LOBBY to
 NIGHT2; DAY1 and DAY2 stay in the code for the admin panel and the later
-daytime hub, but no match passes through them.
+daytime hub, but no match passes through them. NIGHT2 opens with the evening
+act, a slow build before anything can hurt you (tunables in
+`NightConfig.Clock` and `NightConfig.Evening`).
 
 | Real time | Clock | What happens |
 |---|---|---|
-| 0 s | 11:58 PM | Cold open. You wake at your desk, lights on, crowd typing. Sarah on the PA. Control returns within 6 s; first objective on screen within 20 s. |
-| 40 s | 12:00 AM | Thunder, every floor blacks out, `NightReleased` is set. The hacker at the desk next to a player says "I'm not gonna make it" and turns in about 8 s. The Crunch is loose. |
+| 0 s | 9:00 PM | Night 1: Sarah's keynote in the auditorium (OpeningSequence), then the player is let out into the hallway. Later nights skip it: players start at their desks and Sarah says "welcome back". Lights on, crowd hacking, day music, the named NPCs walking the floors and talkable. |
+| ~55 s on | 9:30 to 11:50 PM | Free roam. Objectives: find your desk (the beacon marks it), then ship your first commit. After `Evening.commitCap` commits, main is frozen until midnight. Beats: pizza (9:45), the weather and thunder (10:10), the Nimbus sponsor message (10:35), Ron says the doors lock (10:55, the clunk at 11:00), the music fades (11:10), the lights stutter and Dev, Sam and Alex start muttering (11:20), Sarah tells everyone to stay at their desks (11:35), someone whimpering (11:46), the lights again (11:50). |
+| ~330 s | 11:54 PM | The player dozes off (Cutscene/Doze). With the lids shut the server stands every human at their desk (DirectorEvening). |
+| 340 s | 11:58 PM | Cold open. You wake at your desk. Sarah on the PA. |
+| 370 s | 12:00 AM | Thunder, every floor blacks out, `NightReleased` is set, the named NPCs are gone. The hacker at the desk next to a player says "I'm not gonna make it" and turns in about 8 s. The Crunch is loose. |
 | +120 s per hour | 1 to 4 AM | One NGMI type joins per hour (NightConfig.Monsters.unlockHour). The storm trips a breaker on one powered floor each hour. Sarah announces each hour. 4 AM: Jordan's voicemail. |
-| 640 s | 5:00 AM | Crunch time: alarm loop, alive cap +2, every type active, the demo room (auditorium) unlocks. |
-| 760 s | 6:00 AM | Demo. Evaluate the outcome. |
+| 970 s | 5:00 AM | Crunch time: alarm loop, alive cap +2, every type active, the demo room (auditorium) unlocks. |
+| 1090 s | 6:00 AM | Demo. Evaluate the outcome. |
 
-NIGHT2 lasts 760 s (`coldOpen + 6 * secondsPerHour`); Overtime has no end time.
+NIGHT2 lasts 1090 s (`coldOpen + 6 * secondsPerHour`); Overtime has no end time.
 DAY3 is the results phase: ending cutscene, then the results screen, then back
 to the lobby.
 

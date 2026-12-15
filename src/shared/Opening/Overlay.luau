@@ -68,7 +68,7 @@ function Overlay.build(playerGui: PlayerGui): Parts
 	subtitle.Position = UDim2.new(0.5, 0, 0.51, 0)
 	subtitle.FontFace = UITheme.Font.Regular
 	subtitle.TextSize = 22
-	subtitle.Text = "St. Vesper University  |  48 hours"
+	subtitle.Text = "St. Vesper University  |  one night"
 	subtitle.Parent = gui
 
 	return {

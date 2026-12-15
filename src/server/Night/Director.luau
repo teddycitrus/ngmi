@@ -1,10 +1,11 @@
 --!strict
 --------------------------------------------------------------------------------
 -- Night/Director.luau
--- Runs one night, 11:58 PM to 6:00 AM (docs/revamp-spec.md sections 1, 3, 4).
+-- Runs one night, 9:00 PM to 6:00 AM (docs/revamp-spec.md sections 1, 3, 4).
 -- GameStateManager owns the phase; this owns everything inside NIGHT2:
 --
 --   clock      Night.Clock / Night.Hour, from seconds since the phase began
+--   evening    9 PM to 11:58 PM before midnight (DirectorEvening)
 --   hours      NightHour bus at 0, 1, 2 ... and at 5.5 (last call)
 --   midnight   workspace NightReleased, FirstTurn bus beside a random human
 --   storm      TripBreaker schedule from 1 AM (DirectorStorm)
@@ -25,6 +26,7 @@ local ServerComm = require(script.Parent.Parent:WaitForChild("ServerComm"))
 local State = require(script.Parent:WaitForChild("DirectorState"))
 local Storm = require(script.Parent:WaitForChild("DirectorStorm"))
 local Outcome = require(script.Parent:WaitForChild("DirectorOutcome"))
+local Evening = require(script.Parent:WaitForChild("DirectorEvening"))
 
 local Director = {}
 
@@ -65,11 +67,22 @@ local function hourAt(t: number): number
 	return (t - CLOCK.coldOpen) / CLOCK.secondsPerHour
 end
 
+--- 21.0 (9 PM) through the evening, 23.97 at the cold open, then 0 and up.
 local function clockAt(t: number): number
+	if t < CLOCK.eveningSeconds then
+		return CLOCK.eveningStartHour
+			+ (CLOCK.startHour - CLOCK.eveningStartHour) * math.clamp(t / CLOCK.eveningSeconds, 0, 1)
+	end
 	if t < CLOCK.coldOpen then
-		return CLOCK.startHour + (24 - CLOCK.startHour) * math.clamp(t / CLOCK.coldOpen, 0, 1)
+		local span = CLOCK.coldOpen - CLOCK.eveningSeconds
+		return CLOCK.startHour + (24 - CLOCK.startHour) * math.clamp((t - CLOCK.eveningSeconds) / span, 0, 1)
 	end
 	return hourAt(t)
+end
+
+--- Night time at an evening clock hour (inverse of clockAt before 11:58).
+local function eveningTimeAt(clock: number): number
+	return (clock - CLOCK.eveningStartHour) / (CLOCK.startHour - CLOCK.eveningStartHour) * CLOCK.eveningSeconds
 end
 
 local function isOvertime(): boolean
@@ -246,6 +259,9 @@ local function step()
 		NightHour:Fire(CLOCK.lastCallHour)
 	end
 
+	if hour < 0 then
+		Evening.step(clockAt(t), players)
+	end
 	Storm.step(t)
 	Outcome.updateDemoRoom(players)
 	if hour >= 0 then
@@ -267,6 +283,7 @@ function Director.prepare(roster: { Player })
 	wipeSince = nil
 	State.reset(State.requestedLevel())
 	Storm.reset()
+	Evening.reset()
 	Outcome.clearDemoRoom(roster)
 	workspace:SetAttribute("NightReleased", nil)
 end
@@ -320,9 +337,9 @@ function Director.isRunning(): boolean
 	return running
 end
 
---- Clock hour for PhaseTimerSync (23.97 before midnight, then 0 and up).
+--- Clock hour for PhaseTimerSync (21 to 23.97 before midnight, then 0 and up).
 function Director.clock(): number
-	return if running then clockAt(nightTime()) else (State.get("Clock") or CLOCK.startHour)
+	return if running then clockAt(nightTime()) else (State.get("Clock") or CLOCK.eveningStartHour)
 end
 
 --- Seconds until 6:00 AM; 0 on Overtime, which has no end time.
@@ -342,13 +359,15 @@ end
 -- Admin
 --------------------------------------------------------------------------------
 
---- Jump the clock to the start of the next hour (midnight from the cold open).
+--- Jump the clock to the start of the next hour. From the evening it goes
+--- to the doze first (11:54), then midnight.
 function Director.skipHour()
 	if not running then
 		return
 	end
 	local t = nightTime()
-	local target = CLOCK.coldOpen + math.max(nextHour, 0) * CLOCK.secondsPerHour
+	local doze = eveningTimeAt(NightConfig.Evening.dozeHour)
+	local target = if t < doze - 0.5 then doze else CLOCK.coldOpen + math.max(nextHour, 0) * CLOCK.secondsPerHour
 	if target > t then
 		skipped += target - t
 	end

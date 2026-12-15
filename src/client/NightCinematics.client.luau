@@ -4,7 +4,13 @@
 -- Everything the All-Nighter stages over gameplay, driven by the replicated
 -- ReplicatedStorage.Night folder (docs/revamp-spec.md section 3):
 --
---   NIGHT2 starts, Hour -1   cold open: wake at the desk, Sarah on the PA
+--   NIGHT2 starts, 9 PM      the keynote (server OpeningSequence) on night 1,
+--                            or Sarah's "welcome back" on later nights
+--   9:45 PM to 11:45 PM      the evening beats (EVENING_BEATS): pizza, the
+--                            weather, the sponsor, the doors locking, the
+--                            lights, the building going quiet
+--   11:54 PM                 the player dozes off (Cutscene/Doze)
+--   11:58 PM, Hour -1        cold open: wake at the desk, Sarah on the PA
 --   Hour 0                   the first turn (Cutscene/FirstTurn), then Sarah
 --                            about the power once the blackout has landed
 --   Hour 1 to 5              hour chime and Sarah's line; 4 AM adds Jordan's
@@ -25,6 +31,10 @@ local CutsceneFolder = script.Parent:WaitForChild("Cutscene")
 local Captions = require(CutsceneFolder:WaitForChild("Captions"))
 local ColdOpen = require(CutsceneFolder:WaitForChild("ColdOpen"))
 local FirstTurn = require(CutsceneFolder:WaitForChild("FirstTurn"))
+local Doze = require(CutsceneFolder:WaitForChild("Doze"))
+local Common = require(CutsceneFolder:WaitForChild("Common"))
+local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
+local Lighting = game:GetService("Lighting")
 
 local NIGHT2 = 3 -- GameConfig.Phase.NIGHT2
 local POWER_LINE_DELAY = 10 -- seconds after midnight, once the turn has played
@@ -47,6 +57,90 @@ end
 local function ron(text: string)
 	Captions.say({ speaker = "ron", label = "Ron", text = text })
 end
+
+--------------------------------------------------------------------------------
+-- The evening, 9 PM to midnight
+--------------------------------------------------------------------------------
+
+local EVENING = NightConfig.Evening
+local COLD_OPEN_HOUR = NightConfig.Clock.startHour
+local WELCOME_BACK = "Welcome back, hackers. Same rules as always. Demos at six. Find your desk."
+
+--- The lights stutter for a moment on this client: a few dips in exposure.
+local function flickerLights()
+	AudioPlayer.play("sfx_flicker_buzz", { volume = 0.8 })
+	local base = Lighting.ExposureCompensation
+	task.spawn(function()
+		for _, dip in { -2.5, -0.4, -3, -1.2, -3.5, 0 } do
+			Lighting.ExposureCompensation = base + dip
+			task.wait(0.06 + math.random() * 0.12)
+		end
+		Lighting.ExposureCompensation = base
+	end)
+end
+
+-- Clock hour, then what happens. Each plays once a night, in order.
+local EVENING_BEATS: { { at: number, run: () -> () } } = {
+	{
+		at = 21 + 45 / 60,
+		run = function()
+			sarah("Pizza has arrived on the second floor. One slice each, please.", "sfx_pa_chime")
+		end,
+	},
+	{
+		at = 22 + 10 / 60,
+		run = function()
+			AudioPlayer.play("sfx_thunder_close_1", { volume = 0.9 })
+			sarah("Bit of weather rolling in tonight. Nothing to worry about. Keep building.", "sfx_pa_chime")
+		end,
+	},
+	{
+		at = 22 + 35 / 60,
+		run = function()
+			Captions.say({
+				speaker = "nimbus",
+				label = "PA",
+				text = "This hackathon is powered by NimbusCloud. Stuck? Just ask. Nimbus can finish it for you.",
+				chime = "sfx_pa_chime",
+			})
+		end,
+	},
+	{
+		at = 22 + 55 / 60,
+		run = function()
+			ron("Ron, security. Front doors lock at eleven. Nobody in or out till morning.")
+		end,
+	},
+	{
+		at = 23,
+		run = function()
+			AudioPlayer.play("sfx_demo_door", { volume = 0.6 })
+		end,
+	},
+	{
+		at = EVENING.corruptionHour,
+		run = flickerLights,
+	},
+	{
+		at = 23 + 35 / 60,
+		run = function()
+			sarah("Hackers... please stay at your desks. It's getting late.", "sfx_pa_chime")
+		end,
+	},
+	{
+		at = 23 + 46 / 60,
+		run = function()
+			Captions.say({ speaker = "hacker", label = "Someone", text = '"No. No, no, no, no..."', volume = 0.55 })
+		end,
+	},
+	{
+		at = 23 + 50 / 60,
+		run = flickerLights,
+	},
+}
+local beatsDone = 0 -- EVENING_BEATS[1 .. beatsDone] have played
+local BEAT_STALE_HOURS = 0.15 -- nine clock minutes
+local dozed = false
 
 --------------------------------------------------------------------------------
 -- Phase
@@ -89,10 +183,13 @@ local function reset()
 	session += 1
 	lastHour = -1
 	said.ronFirst, said.ronSecond, said.lastCall, said.shipped = false, false, false, false
+	beatsDone = 0
+	dozed = false
 end
 
 local function coldOpen()
-	if coldOpened or not inNight() or (num("Hour") or -1) >= 0 then
+	local clock = num("Clock")
+	if coldOpened or not inNight() or (num("Hour") or -1) >= 0 or not clock or clock < COLD_OPEN_HOUR - 0.001 then
 		return
 	end
 	coldOpened = true
@@ -102,6 +199,9 @@ local function coldOpen()
 			warn("[NightCinematics] cold open failed: " .. tostring(err))
 		end
 	end)
+	if Doze.isDozing() then
+		Doze.release()
+	end
 	local mine = session
 	task.delay(1.2, function()
 		if mine == session and inNight() then
@@ -159,9 +259,32 @@ local function onHour()
 	end
 end
 
+--- 9 PM to 11:58 PM: the evening beats in order, then the doze.
+local function onEvening(clock: number)
+	while beatsDone < #EVENING_BEATS and clock >= EVENING_BEATS[beatsDone + 1].at do
+		beatsDone += 1
+		-- a beat long past (an admin skip, a slow join) is dropped, not replayed
+		if clock - EVENING_BEATS[beatsDone].at <= BEAT_STALE_HOURS then
+			task.spawn(EVENING_BEATS[beatsDone].run)
+		end
+	end
+	if not dozed and clock >= EVENING.dozeHour then
+		dozed = true
+		Captions.say({ text = "You can barely keep your eyes open." })
+		task.spawn(Doze.play)
+	end
+	coldOpen()
+end
+
 local function onClock()
 	local clock = num("Clock")
-	-- 23.97 before midnight, then 0 upward
+	if clock and clock >= 12 and (num("Hour") or -1) < 0 then
+		if inNight() then
+			onEvening(clock)
+		end
+		return
+	end
+	-- 0 upward after midnight
 	if not clock or clock >= 12 or lastHour < 0 or not inNight() then
 		return
 	end
@@ -201,9 +324,22 @@ local function attach(folder: Instance)
 	lastHour = -1
 	said.ronFirst, said.ronSecond, said.lastCall, said.shipped = false, false, false, false
 
+	beatsDone = 0
+	dozed = false
+	local startClock = num("Clock") or 0
+	if startClock >= 12 then
+		-- joined during the evening: what already happened stays in the past
+		while beatsDone < #EVENING_BEATS and startClock >= EVENING_BEATS[beatsDone + 1].at do
+			beatsDone += 1
+		end
+		dozed = startClock >= EVENING.dozeHour
+	end
+
 	local hour = num("Hour")
 	if hour and hour >= 0 then
 		lastHour = hour
+		beatsDone = #EVENING_BEATS
+		dozed = true
 		local clock = num("Clock") or 0
 		if clock < 12 then
 			said.ronFirst = clock >= RON_FIRST
@@ -246,11 +382,22 @@ task.spawn(function()
 	local function onPhase()
 		if value.Value == NIGHT2 then
 			-- the Director may publish the folder a moment after the phase
-			task.delay(0.3, coldOpen)
+			task.delay(0.3, function()
+				local level = num("Level") or 1
+				local clock = num("Clock") or 0
+				if inNight() and clock >= 12 and clock < 21.25 and not EVENING.keynoteLevels[level] then
+					sarah(WELCOME_BACK, "sfx_pa_chime")
+				end
+				coldOpen()
+			end)
 		else
 			coldOpened = false
 			Captions.clear()
 			reset()
+			if Doze.isDozing() then
+				Doze.release()
+				Common.enableControls()
+			end
 		end
 	end
 	value.Changed:Connect(onPhase)

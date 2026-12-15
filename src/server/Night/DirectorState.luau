@@ -99,7 +99,7 @@ end
 --- and again on LOBBY.
 function DirectorState.reset(level: number)
 	DirectorState.applyLevel(level)
-	DirectorState.set("Clock", NightConfig.Clock.startHour)
+	DirectorState.set("Clock", NightConfig.Clock.eveningStartHour)
 	DirectorState.set("Hour", -1)
 	DirectorState.set("Crunch", false)
 	DirectorState.set("DemoOpen", false)

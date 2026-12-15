@@ -1,7 +1,9 @@
 --!strict
 --------------------------------------------------------------------------------
 -- OpeningSequence.server.luau
--- DAY1 opening ceremony. When the match starts, the named NPCs (and the player)
+-- The keynote that opens the evening act at 9 PM (and the admin-only DAY1).
+-- It plays on the ladder levels in NightConfig.Evening.keynoteLevels; later
+-- nights skip straight to the evening. When it plays, the named NPCs (and the player)
 -- are gathered in the ground-floor auditorium: the organizer gives a short
 -- welcome talk at the lectern while everyone else is seated facing the stage.
 -- A cinematic plays on each client (CutsceneManager "opening", shot list in
@@ -20,6 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local NightConfig = require(ReplicatedStorage.Shared.NightConfig)
 local RigFactory = require(script.Parent.RigFactory)
 local NPCSteer = require(script.Parent.NPCSteer)
 
@@ -43,13 +46,13 @@ local SPEAKER_POS = Vector3.new(CX - 14, FLOOR_Y + 5, STAGE_Z1 - 5.5)
 -- The opening is a new-player guide: schedule, your desk, mentors, sprinting,
 -- and the supplies + how they help. (Deliberately says nothing about the NGMIs.)
 local ORG_LINES = {
-	"Welcome to VesperHacks! Forty-eight hours, one demo, no sleep.",
-	"Build your project at your assigned desk. Follow the glowing marker to find it.",
-	"Code there to make progress, and ship it before the second night is over.",
+	"Welcome to VesperHacks! One night, one demo, no sleep.",
+	"Your team's desk has a glowing marker over it. Find it and start building.",
+	"Ship five commits before six A.M., then bring your demo to this stage.",
 	"Stuck? Mentors and judges are on every floor. Go talk to them.",
 	"To move fast, hold Shift to sprint, just keep an eye on your energy bar.",
-	"Raid the supply closets too. Energy bars refill your sprint, and grab the deodorant and a flashlight battery while you are at it.",
-	"That is everything. Demos are Sunday. Now go build something. Good luck, hackers!",
+	"And a huge thank you to our sponsor, NimbusCloud. Free compute for every team, all night long.",
+	"That is everything. Demos are at six. Now go build something. Good luck, hackers!",
 }
 
 -- The organizer's body language, one gesture per line (SpeakerChoreo.GESTURES).
@@ -66,7 +69,7 @@ local READY_TIMEOUT = 45
 local GO_LEAD = 0.4
 -- Seconds each caption stays on screen. Each slot fits Sarah's recorded
 -- line (tools/audio) with a breath after it.
-local LINE_SECONDS = { 6, 6.5, 6, 5.5, 6, 8.6, 5.3 }
+local LINE_SECONDS = { 6.3, 5.8, 5.9, 5.4, 5.7, 8.3, 7.0 }
 local talkSeconds = 0
 for _, s in LINE_SECONDS do
 	talkSeconds += s
@@ -329,6 +332,8 @@ local function runOpening()
 			-- where to drop the player when the cutscene ends: the hallway just
 			-- outside the auditorium's north door, on their feet and free to move.
 			exitTo = Vector3.new(CX, FLOOR_Y + 4, AUD.maxZ + 4),
+			-- facing down the hallway, away from the auditorium wall
+			exitLook = Vector3.new(1, 0, 0),
 		})
 	end
 
@@ -426,12 +431,21 @@ task.spawn(function()
 	local serverComm = ServerStorage:WaitForChild("ServerComm")
 	local phaseBus = serverComm:WaitForChild("PhaseChanged") :: BindableEvent
 	phaseBus.Event:Connect(function(phase: number)
-		if phase == GameConfig.Phase.DAY1 and not playedOpening then
+		if phase == GameConfig.Phase.LOBBY or phase == GameConfig.Phase.DAY3 then
+			playedOpening = false -- once per match
+		elseif phase == GameConfig.Phase.DAY1 and not playedOpening then
 			playedOpening = true
 			task.spawn(runOpening)
+		elseif phase == GameConfig.Phase.NIGHT2 and not playedOpening then
+			playedOpening = true
+			local night = ReplicatedStorage:FindFirstChild("Night")
+			local level = night and night:GetAttribute("Level")
+			if NightConfig.Evening.keynoteLevels[if typeof(level) == "number" then level else 1] then
+				task.spawn(runOpening)
+			end
 		end
 	end)
-	print("[OpeningSequence] Ready — waiting for DAY1.")
+	print("[OpeningSequence] Ready, waiting for the night to open.")
 end)
 
 --------------------------------------------------------------------------------

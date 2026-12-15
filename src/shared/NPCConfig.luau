@@ -85,7 +85,7 @@ local NPCConfig: NPCConfigType = {
 			hidingSpot = Vector3.new(-150, 3, 0),
 			dialogue = {
 				start = {
-					text = "Welcome to VesperHacks! 48 hours to build something amazing. Find a desk and get started, but maybe talk to the mentors first.",
+					text = "Welcome to VesperHacks! One night to build something amazing. Find your desk and get started, but maybe talk to the mentors first.",
 					gestures = { "wave", "explain" },
 					listen = "rest",
 					options = {
@@ -105,7 +105,7 @@ local NPCConfig: NPCConfigType = {
 					},
 				},
 				tips = {
-					text = "Pace yourself. Seriously. People who pull all-nighters on day one always burn out. Also... stay hydrated. The vending machines have some, uh, interesting options.",
+					text = "Pace yourself. Seriously. Everyone thinks they can code straight through to six. Nobody can. Also... stay hydrated. The vending machines have some, uh, interesting options.",
 					gestures = { "ponder", "explain" },
 					listen = "rest",
 					options = {
@@ -131,7 +131,7 @@ local NPCConfig: NPCConfigType = {
 					},
 				},
 				deodorant_hint = {
-					text = "Trust me. By hour 30, it's the most powerful weapon in the building. *laughs nervously* I mean... socially.",
+					text = "Trust me. By four A.M., it's the most powerful weapon in the building. *laughs nervously* I mean... socially.",
 					gestures = { "explain", "neck" },
 					listen = "rest",
 					options = {
@@ -143,8 +143,8 @@ local NPCConfig: NPCConfigType = {
 			idleBarks = {
 				"Badges at the front desk, folks!",
 				"WiFi password is 'hunter2', all lowercase.",
-				"Pace yourselves. It's a long couple of days.",
-				"Demos are Sunday at 4. Don't be late!",
+				"Pace yourselves. It's a long night.",
+				"Demos are at six A.M. Don't be late!",
 				"Has anyone seen the other organizer? ...weird.",
 			},
 		},
@@ -383,7 +383,7 @@ local NPCConfig: NPCConfigType = {
 					},
 				},
 				midnight = {
-					text = "Just... finish your project before the second night. The judges who stayed late last year didn't submit anything. We never found their entries. Or them.",
+					text = "Just... finish your project before midnight if you can. The judges who stayed late last year didn't submit anything. We never found their entries. Or them.",
 					gestures = { "ponder", "crossed" },
 					listen = "crossed",
 					options = {

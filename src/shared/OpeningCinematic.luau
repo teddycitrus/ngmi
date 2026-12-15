@@ -561,13 +561,21 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 		local exitTo = data.exitTo :: Vector3?
 		if exitTo then
 			task.wait(0.1)
-			hrp.CFrame = CFrame.new(exitTo)
+			local look = (data.exitLook :: Vector3?) or Vector3.new(0, 0, 1)
+			hrp.CFrame = CFrame.lookAt(exitTo, exitTo + look)
 		end
 	end
 	camera.CameraType = Enum.CameraType.Custom
 	ctx.resetLens()
 	if humanoid then
 		camera.CameraSubject = humanoid
+	end
+	-- The default camera resumes the direction it had before the scene; hand
+	-- it the hallway view instead, or the player starts facing a wall.
+	local exitLook = data.exitLook :: Vector3?
+	if exitLook and hrp and hrp:IsA("BasePart") then
+		local eye = hrp.Position + Vector3.new(0, 1.5, 0)
+		camera.CFrame = CFrame.lookAt(eye, eye + exitLook)
 	end
 	-- never re-enable the lobby menu: it's dismissed for the rest of the match
 	for _, g in hiddenGuis do

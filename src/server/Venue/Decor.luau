@@ -150,7 +150,7 @@ export type Poster = { title: string, body: string, accent: Color3, paper: Color
 local CORK = Color3.fromRGB(150, 110, 66)
 
 Decor.POSTERS = {
-	{ title = "NGMI HACKATHON", body = "48 HOURS\n∞ POSSIBILITIES\n1 WINNER", accent = Color3.fromRGB(200, 40, 40), paper = PAPER, fg = INK },
+	{ title = "NGMI HACKATHON", body = "ONE NIGHT\n∞ POSSIBILITIES\n1 WINNER", accent = Color3.fromRGB(200, 40, 40), paper = PAPER, fg = INK },
 	{ title = "STAY HYDRATED", body = "Water > Energy Drinks.\n(We know. We're sorry.)", accent = Color3.fromRGB(40, 130, 210), paper = PAPER, fg = INK },
 	{ title = "FREE WIFI", body = "SSID: VesperHacks_5G\npass: hunter2", accent = Color3.fromRGB(40, 160, 90), paper = PAPER, fg = INK },
 	{ title = "DEMO DAY", body = "Sunday · 4 PM\nMain Stage\nWorking demos only!", accent = Color3.fromRGB(150, 60, 200), paper = PAPER, fg = INK },

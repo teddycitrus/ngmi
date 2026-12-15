@@ -42,7 +42,7 @@ local PHASE_NAMES = {
 	[0] = { text = "LOBBY", color = UITheme.Color.Text },
 	[1] = { text = "DAY 1  FRIDAY NIGHT", color = UITheme.Color.Text },
 	[2] = { text = "DAY 2  THE GRIND", color = UITheme.Color.Text },
-	[3] = { text = "11:58 PM", color = UITheme.Color.Text },
+	[3] = { text = "9:00 PM", color = UITheme.Color.Text },
 }
 local PHASE_NIGHT = 3
 

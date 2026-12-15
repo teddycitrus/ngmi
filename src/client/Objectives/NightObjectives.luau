@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ObjectivePlan = require(script.Parent:WaitForChild("ObjectivePlan"))
+local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
 
 type Objective = ObjectivePlan.Objective
 
@@ -51,6 +52,18 @@ function NightObjectives.list(): { Objective }
 	local night = nightFolder()
 	local out: { Objective } = {}
 
+	-- The evening, before midnight: find the desk, get one commit in.
+	if numberAttr(night, "Hour", -1) < 0 and numberAttr(night, "Clock", 0) >= 12 then
+		local cap = NightConfig.Evening.commitCap
+		local found = player:GetAttribute("FoundDesk") == true
+		table.insert(out, objective("evening_desk", "Find your desk", found))
+		if found then
+			local first = numberAttr(night, "Commits", 0) >= cap
+			table.insert(out, objective("evening_commit", "Ship your first commit", first))
+		end
+		return out
+	end
+
 	local dark = 0
 	for floor = 0, FLOORS - 1 do
 		if workspace:GetAttribute("FloorPower" .. floor) == false then
@@ -84,6 +97,7 @@ function NightObjectives.watch(onChange: () -> ())
 		workspace:GetAttributeChangedSignal("FloorPower" .. floor):Connect(onChange)
 	end
 	player:GetAttributeChangedSignal("InDemoRoom"):Connect(onChange)
+	player:GetAttributeChangedSignal("FoundDesk"):Connect(onChange)
 	task.spawn(function()
 		-- Created by the server Director at boot; may replicate after this runs.
 		local night = ReplicatedStorage:WaitForChild("Night", 120)

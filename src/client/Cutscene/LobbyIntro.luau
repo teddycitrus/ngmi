@@ -23,8 +23,8 @@ local SkipVote = require(script.Parent:WaitForChild("SkipVote"))
 
 -- Captions recorded in the "opening" voice group (tools/audio/manifests/vo.json)
 local LINES = {
-	"Welcome to VesperHacks! Forty-eight hours, one demo, no sleep.",
-	"That is everything. Demos are Sunday. Now go build something. Good luck, hackers!",
+	"Welcome to VesperHacks! One night, one demo, no sleep.",
+	"That is everything. Demos are at six. Now go build something. Good luck, hackers!",
 }
 local SKIP_GUARD = 0.35 -- ignore the press that opened the reel
 

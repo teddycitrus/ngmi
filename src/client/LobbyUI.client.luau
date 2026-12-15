@@ -198,7 +198,7 @@ local function build()
 	left.Parent = menu
 	Parts.vlist(left, 8)
 
-	local eyebrow = Parts.text(left, "VESPERHACKS  /  48 HOURS", 22, Parts.BOLD, Parts.RED)
+	local eyebrow = Parts.text(left, "VESPERHACKS  /  ONE NIGHT", 22, Parts.BOLD, Parts.RED)
 	eyebrow.LayoutOrder = 1
 
 	-- TextSize stops at 100; TextScaled lets the title fill its box.

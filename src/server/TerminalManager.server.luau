@@ -104,6 +104,14 @@ local function projectDone(): boolean
 	return commits >= commitsNeeded()
 end
 
+--- Before midnight only the first commit(s) can ship; then main is frozen
+--- until the night proper (NightConfig.Evening.commitCap).
+local function frozen(): boolean
+	local folder = nightFolder()
+	local hour = folder and folder:GetAttribute("Hour")
+	return typeof(hour) == "number" and hour < 0 and commits >= NightConfig.Evening.commitCap
+end
+
 local function floorPowered(floor: number): boolean
 	return workspace:GetAttribute("FloorPower" .. floor) ~= false
 end
@@ -152,6 +160,7 @@ end
 local function refresh(t: Terminal)
 	local station = t.station
 	local usable = active and floorPowered(station.floor) and not projectDone()
+	-- a frozen terminal keeps its prompt, so pressing it can say why
 	station.prompt.Enabled = usable and #t.members < MAX_MEMBERS
 	station.prompt.ActionText = if #t.members > 0 then "Pair up" else "Commit"
 	Picker.setCue(station, if not usable then "off" elseif #t.members > 0 then "busy" else "free")
@@ -265,6 +274,10 @@ local function ship(t: Terminal)
 			closeAll(other, "done")
 			refresh(other)
 		end
+	elseif frozen() then
+		for _, other in terminals do
+			closeAll(other, "frozen")
+		end
 	end
 end
 
@@ -363,6 +376,10 @@ local function onTriggered(t: Terminal, player: Player)
 		return
 	end
 	if not canType(player) or not inReach(player, t) then
+		return
+	end
+	if frozen() then
+		SessionRemote:FireClient(player, { op = "frozen" })
 		return
 	end
 	join(player, t)

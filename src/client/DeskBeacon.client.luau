@@ -3,6 +3,9 @@
 -- DeskBeacon.client.luau
 -- A personal, through-walls marker for where the local player should work.
 --
+--   * In the evening (before midnight) it first marks the player's own desk
+--     (AssignedDeskId) until they have stood near it (local attribute
+--     FoundDesk), then the nearest terminal until the evening commit is in.
 --   * During the night it points at the nearest terminal on a powered floor
 --     (models tagged "Terminal" by TerminalManager, attribute Floor, gated by
 --     workspace FloorPower<n>). It hides while the player is typing, downed or
@@ -22,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local UITheme = require(ReplicatedStorage.Shared.UITheme)
+local NightConfig = require(ReplicatedStorage.Shared.NightConfig)
 local DESK_TAG = GameConfig.TAGS.PLAYER_DESK
 local TERMINAL_TAG = "Terminal"
 local Phase = GameConfig.Phase
@@ -149,8 +153,34 @@ local function nearestTerminal(from: Vector3): BasePart?
 	return best
 end
 
+local function nightNumber(name: string): number?
+	local folder = ReplicatedStorage:FindFirstChild("Night")
+	local value = folder and folder:GetAttribute(name)
+	return if typeof(value) == "number" then value else nil
+end
+
+--- Before midnight: the desk first, then a terminal until main is frozen.
+local function eveningTarget(from: Vector3): (BasePart?, string, Color3)
+	if player:GetAttribute("FoundDesk") ~= true then
+		local desk = assignedDesk()
+		if desk and (desk.Position - from).Magnitude <= NightConfig.Evening.deskFoundRange then
+			player:SetAttribute("FoundDesk", true)
+		elseif desk then
+			return desk, "YOUR DESK", DESK_COLOR
+		end
+	end
+	if (nightNumber("Commits") or 0) >= NightConfig.Evening.commitCap or playerGui:FindFirstChild("TerminalUI") then
+		return nil, "", TERMINAL_COLOR
+	end
+	return nearestTerminal(from), "TERMINAL", TERMINAL_COLOR
+end
+
 --- What to point at right now, with its label and colour.
 local function pickTarget(from: Vector3): (BasePart?, string, Color3)
+	local hour = nightNumber("Hour")
+	if phase == Phase.NIGHT2 and hour ~= nil and hour < 0 then
+		return eveningTarget(from)
+	end
 	if #CollectionService:GetTagged(TERMINAL_TAG) > 0 then
 		if
 			player:GetAttribute("Downed") == true
@@ -170,6 +200,9 @@ end
 
 GameStateChanged.OnClientEvent:Connect(function(data: unknown)
 	if typeof(data) == "table" and typeof((data :: any).phase) == "number" then
+		if (data :: any).phase ~= phase then
+			player:SetAttribute("FoundDesk", nil) -- every night starts lost
+		end
 		phase = (data :: any).phase
 	end
 end)

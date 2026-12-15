@@ -330,7 +330,7 @@ makeLabel("PHASE", COL_SUBTEXT, 10, 18)
 
 local PHASES = {
 	{ name = "Lobby", id = GameConfig.Phase.LOBBY },
-	{ name = "Night, 11:58 PM", id = GameConfig.Phase.NIGHT2 },
+	{ name = "Night, 9:00 PM", id = GameConfig.Phase.NIGHT2 },
 	{ name = "Results", id = GameConfig.Phase.DAY3 },
 	{ name = "Day 1 (legacy)", id = GameConfig.Phase.DAY1 },
 	{ name = "Day 2 (legacy)", id = GameConfig.Phase.DAY2 },

@@ -36,7 +36,7 @@ end
 --- The readout as it stands, e.g. "3:12 AM   Commits 2/5".
 function NightClock.text(): string
 	local night = nightFolder()
-	local clock = numberAttr(night, "Clock", NightConfig.Clock.startHour)
+	local clock = numberAttr(night, "Clock", NightConfig.Clock.eveningStartHour)
 	local commits = numberAttr(night, "Commits", 0)
 	local needed = numberAttr(night, "CommitsNeeded", NightConfig.Project.commits)
 	return string.format("%s   Commits %d/%d", NightClock.format(clock), math.min(commits, needed), needed)
