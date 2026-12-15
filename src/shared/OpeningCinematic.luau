@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = script.Parent
 local RigPose = require(Shared.RigPose)
+local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 local SpeakerChoreo = require(Shared.SpeakerChoreo)
 local Opening = script.Parent:WaitForChild("Opening")
 local Audience = require(Opening:WaitForChild("Audience"))
@@ -504,6 +505,7 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 		TweenService:Create(walla, TweenInfo.new(1.5), { Volume = 0.08 }):Play()
 		for i, ln in lines do
 			caption.Text = ln
+			AudioPlayer.voice(ln, "sarah", { volume = 1.1 })
 			TweenService:Create(caption, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
 			if i == 1 then
 				swellApplause(0.55, 1.6)

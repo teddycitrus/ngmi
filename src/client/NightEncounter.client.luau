@@ -241,11 +241,13 @@ local function play(npcSource: Model, name: string)
 	ease(camera.CFrame, function()
 		return CFrame.lookAt(eye, npcFace())
 	end, 0.6)
-	overlay.say(name, "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.")
-	track(3.1)
-	overlay.say(name, "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.")
+	local said = overlay.say(name, "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.")
+	track(math.max(3.1, said - 0.2))
+	said = overlay.say(name, "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.")
+	-- Hold for the recorded line; the glance below is timed from the start.
+	local hold = math.max(3.3, said - 0.4)
 	local g0 = os.clock()
-	while os.clock() - g0 < 3.3 do
+	while os.clock() - g0 < hold do
 		local u = os.clock() - g0
 		glance = math.clamp((u - 1.0) / 0.4, 0, 1) * (1 - math.clamp((u - 2.3) / 0.4, 0, 1))
 		shot = shot:Lerp(CFrame.lookAt(eye, npcFace()), 0.12)

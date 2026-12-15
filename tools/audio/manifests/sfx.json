@@ -1,0 +1,728 @@
+[
+ {
+  "id": "sfx_door_open_1",
+  "kind": "sfx",
+  "text": "Heavy commercial classroom door with a push bar opening, latch clack then hinge creak",
+  "seconds": 1.4,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_door_open_2",
+  "kind": "sfx",
+  "text": "Heavy commercial classroom door with a push bar opening, latch clack then hinge creak",
+  "seconds": 1.4,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_door_close_1",
+  "kind": "sfx",
+  "text": "Heavy commercial classroom door swinging shut on a closer, soft thump and latch click",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_door_close_2",
+  "kind": "sfx",
+  "text": "Heavy commercial classroom door swinging shut on a closer, soft thump and latch click",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_closet_open_1",
+  "kind": "sfx",
+  "text": "Louvered wooden closet door opening slowly, wooden slats rattle, small creak",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_closet_open_2",
+  "kind": "sfx",
+  "text": "Louvered wooden closet door opening slowly, wooden slats rattle, small creak",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_closet_close_1",
+  "kind": "sfx",
+  "text": "Louvered wooden closet door pulled shut from inside, wooden slats rattle, quiet latch",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_closet_close_2",
+  "kind": "sfx",
+  "text": "Louvered wooden closet door pulled shut from inside, wooden slats rattle, quiet latch",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_elevator_ding",
+  "kind": "sfx",
+  "text": "Single soft elevator arrival chime, two tone ding",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_elevator_doors",
+  "kind": "sfx",
+  "text": "Elevator doors sliding open, mechanical rumble and whir",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_elevator_motor",
+  "kind": "sfx",
+  "text": "Elevator car moving between floors, low mechanical hum and cable whine, steady",
+  "seconds": 6.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_fluorescent",
+  "kind": "sfx",
+  "text": "Steady buzz of old fluorescent ceiling tube lights in a quiet school hallway, 120 hz hum, no voices",
+  "seconds": 10.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_hvac",
+  "kind": "sfx",
+  "text": "Quiet ventilation air handler noise in an empty building at night, low steady air rush",
+  "seconds": 12.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_server",
+  "kind": "sfx",
+  "text": "Server room ambience, cooling fans whirring and a hard drive clicking, steady electronic hum",
+  "seconds": 12.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_hackathon",
+  "kind": "sfx",
+  "text": "Busy overnight hackathon room ambience, many people typing on laptop keyboards, low murmured conversation, occasional laugh, no music",
+  "seconds": 15.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_lounge_night",
+  "kind": "sfx",
+  "text": "Quiet lounge at 3am, a vending machine humming, a clock ticking, someone faintly snoring far away",
+  "seconds": 12.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_dread",
+  "kind": "sfx",
+  "text": "Dark horror ambient drone, low sub rumble, distant metallic creaks, very slow, no melody",
+  "seconds": 20.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_amb_corrupt",
+  "kind": "sfx",
+  "text": "Glitchy corrupted digital ambience, bitcrushed static swells, faint distorted whispers, unsettling, no melody",
+  "seconds": 15.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_typing_fast",
+  "kind": "sfx",
+  "text": "Fast confident typing on a laptop keyboard, continuous, close up, dry",
+  "seconds": 6.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_typing_slow",
+  "kind": "sfx",
+  "text": "Slow hesitant typing on a mechanical keyboard with pauses, close up",
+  "seconds": 6.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_key_enter_1",
+  "kind": "sfx",
+  "text": "Single loud press of the enter key on a mechanical keyboard",
+  "seconds": 0.5,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_key_enter_2",
+  "kind": "sfx",
+  "text": "Single loud press of the enter key on a mechanical keyboard",
+  "seconds": 0.5,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_key_error",
+  "kind": "sfx",
+  "text": "Short harsh computer error buzz beep, retro",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_compile_success",
+  "kind": "sfx",
+  "text": "Short pleasant two note success chime from a computer, clean",
+  "seconds": 0.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_project_milestone",
+  "kind": "sfx",
+  "text": "Short uplifting synth arpeggio sting, achievement unlocked, modern UI sound",
+  "seconds": 1.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_wrapper",
+  "kind": "sfx",
+  "text": "Energy bar foil wrapper tearing open then a quick bite",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_spray_1",
+  "kind": "sfx",
+  "text": "Aerosol deodorant can spraying a long hiss burst",
+  "seconds": 1.2,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_spray_2",
+  "kind": "sfx",
+  "text": "Aerosol deodorant can spraying a long hiss burst",
+  "seconds": 1.2,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_can_shake",
+  "kind": "sfx",
+  "text": "Aerosol spray can shaken, metal ball rattling",
+  "seconds": 0.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_battery_swap",
+  "kind": "sfx",
+  "text": "Flashlight battery compartment opened, battery slid in, cap clicked shut",
+  "seconds": 1.4,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_flashlight_dead",
+  "kind": "sfx",
+  "text": "Flashlight switch clicked on and off twice with nothing happening, weak dry clicks",
+  "seconds": 0.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ui_hover",
+  "kind": "sfx",
+  "text": "Very soft subtle UI hover tick",
+  "seconds": 0.5,
+  "influence": 0.8
+ },
+ {
+  "id": "sfx_ui_confirm",
+  "kind": "sfx",
+  "text": "Soft clean UI confirm click, modern",
+  "seconds": 0.5,
+  "influence": 0.8
+ },
+ {
+  "id": "sfx_quest_complete",
+  "kind": "sfx",
+  "text": "Short satisfying reward chime, bright bell, modern game UI",
+  "seconds": 1.4,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_countdown_tick",
+  "kind": "sfx",
+  "text": "Single tense clock tick, sharp",
+  "seconds": 0.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_panel_open",
+  "kind": "sfx",
+  "text": "Metal electrical breaker panel door creaking open",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_wire_connect_1",
+  "kind": "sfx",
+  "text": "Electrical wire terminal snapping into place with a small spark crackle",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_wire_connect_2",
+  "kind": "sfx",
+  "text": "Electrical wire terminal snapping into place with a small spark crackle",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_wire_wrong",
+  "kind": "sfx",
+  "text": "Electric short circuit zap and pop, sparks",
+  "seconds": 0.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_breaker_on",
+  "kind": "sfx",
+  "text": "Heavy industrial breaker switch thrown, loud clunk",
+  "seconds": 0.7,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_power_up",
+  "kind": "sfx",
+  "text": "Building power coming back on, deep electrical hum swelling up, fluorescent lights flickering on one after another with ticks",
+  "seconds": 3.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_power_down",
+  "kind": "sfx",
+  "text": "Whole building power failure, electrical whine winding down, big low thud, lights clicking off, then silence",
+  "seconds": 3.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_light_flicker_1",
+  "kind": "sfx",
+  "text": "Fluorescent tube light flickering with buzzing and clicking",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_light_flicker_2",
+  "kind": "sfx",
+  "text": "Fluorescent tube light flickering with buzzing and clicking",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_rack_repair",
+  "kind": "sfx",
+  "text": "Server rack fans spinning back up, beeps of a server booting",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_swipe_1",
+  "kind": "sfx",
+  "text": "Fast heavy arm swipe whoosh through air, creature attack",
+  "seconds": 0.6,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_swipe_2",
+  "kind": "sfx",
+  "text": "Fast heavy arm swipe whoosh through air, creature attack",
+  "seconds": 0.6,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_swipe_3",
+  "kind": "sfx",
+  "text": "Fast heavy arm swipe whoosh through air, creature attack",
+  "seconds": 0.6,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_lunge_screech_1",
+  "kind": "sfx",
+  "text": "Horrifying short inhuman screech mixed with a distorted human scream, creature lunging",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_lunge_screech_2",
+  "kind": "sfx",
+  "text": "Horrifying short inhuman screech mixed with a distorted human scream, creature lunging",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_lunge_screech_3",
+  "kind": "sfx",
+  "text": "Horrifying short inhuman screech mixed with a distorted human scream, creature lunging",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_hit_1",
+  "kind": "sfx",
+  "text": "Brutal blunt hit impact on a person, muffled thud with a pained grunt",
+  "seconds": 0.7,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_hit_2",
+  "kind": "sfx",
+  "text": "Brutal blunt hit impact on a person, muffled thud with a pained grunt",
+  "seconds": 0.7,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_hit_3",
+  "kind": "sfx",
+  "text": "Brutal blunt hit impact on a person, muffled thud with a pained grunt",
+  "seconds": 0.7,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_step_1",
+  "kind": "sfx",
+  "text": "Single heavy wet dragging footstep of a mutated creature on tile floor",
+  "seconds": 0.7,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_step_2",
+  "kind": "sfx",
+  "text": "Single heavy wet dragging footstep of a mutated creature on tile floor",
+  "seconds": 0.7,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_step_3",
+  "kind": "sfx",
+  "text": "Single heavy wet dragging footstep of a mutated creature on tile floor",
+  "seconds": 0.7,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_step_4",
+  "kind": "sfx",
+  "text": "Single heavy wet dragging footstep of a mutated creature on tile floor",
+  "seconds": 0.7,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_ngmi_growl_1",
+  "kind": "sfx",
+  "text": "Low guttural rattling growl of a human that has turned into a monster",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_growl_2",
+  "kind": "sfx",
+  "text": "Low guttural rattling growl of a human that has turned into a monster",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_growl_3",
+  "kind": "sfx",
+  "text": "Low guttural rattling growl of a human that has turned into a monster",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_growl_4",
+  "kind": "sfx",
+  "text": "Low guttural rattling growl of a human that has turned into a monster",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_breath_1",
+  "kind": "sfx",
+  "text": "Ragged wet raspy breathing of a monster very close behind you",
+  "seconds": 3.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_breath_2",
+  "kind": "sfx",
+  "text": "Ragged wet raspy breathing of a monster very close behind you",
+  "seconds": 3.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_glitch_1",
+  "kind": "sfx",
+  "text": "Digital glitch stutter with a distorted human voice fragment, corrupted audio",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_glitch_2",
+  "kind": "sfx",
+  "text": "Digital glitch stutter with a distorted human voice fragment, corrupted audio",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_glitch_3",
+  "kind": "sfx",
+  "text": "Digital glitch stutter with a distorted human voice fragment, corrupted audio",
+  "seconds": 1.2,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_bone_crack_1",
+  "kind": "sfx",
+  "text": "Sickening joints and bones cracking and popping as a body contorts",
+  "seconds": 1.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_bone_crack_2",
+  "kind": "sfx",
+  "text": "Sickening joints and bones cracking and popping as a body contorts",
+  "seconds": 1.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_bone_crack_3",
+  "kind": "sfx",
+  "text": "Sickening joints and bones cracking and popping as a body contorts",
+  "seconds": 1.8,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_stunned_1",
+  "kind": "sfx",
+  "text": "Creature choking and coughing on spray, angry gasping hiss",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_stunned_2",
+  "kind": "sfx",
+  "text": "Creature choking and coughing on spray, angry gasping hiss",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_alert_1",
+  "kind": "sfx",
+  "text": "Sudden sharp inhuman shriek of a monster that just spotted you",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_alert_2",
+  "kind": "sfx",
+  "text": "Sudden sharp inhuman shriek of a monster that just spotted you",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_search_1",
+  "kind": "sfx",
+  "text": "Creature sniffing loudly and grunting while searching nearby",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_ngmi_search_2",
+  "kind": "sfx",
+  "text": "Creature sniffing loudly and grunting while searching nearby",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_closet_bang",
+  "kind": "sfx",
+  "text": "Monster pounding on a wooden closet door, violent rattling",
+  "seconds": 2.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_sting_jumpscare_1",
+  "kind": "sfx",
+  "text": "Horror jump scare stinger, loud sudden orchestral hit with screeching violins",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_sting_jumpscare_2",
+  "kind": "sfx",
+  "text": "Horror jump scare stinger, loud sudden orchestral hit with screeching violins",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_sting_reveal",
+  "kind": "sfx",
+  "text": "Slow horror reveal stinger, rising dissonant strings then a low boom",
+  "seconds": 3.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_heartbeat",
+  "kind": "sfx",
+  "text": "Human heartbeat, loud and fast, close up, chest",
+  "seconds": 4.0,
+  "influence": 0.7,
+  "loop": true
+ },
+ {
+  "id": "sfx_breath_panic",
+  "kind": "sfx",
+  "text": "Frightened human breathing, fast shaky panting, trying to stay quiet",
+  "seconds": 4.0,
+  "influence": 0.55,
+  "loop": true
+ },
+ {
+  "id": "sfx_scream_far_1",
+  "kind": "sfx",
+  "text": "Distant terrified scream echoing down a long empty school hallway",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_scream_far_2",
+  "kind": "sfx",
+  "text": "Distant terrified scream echoing down a long empty school hallway",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_scream_far_3",
+  "kind": "sfx",
+  "text": "Distant terrified scream echoing down a long empty school hallway",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_scream_far_4",
+  "kind": "sfx",
+  "text": "Distant terrified scream echoing down a long empty school hallway",
+  "seconds": 2.5,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_body_fall",
+  "kind": "sfx",
+  "text": "A body collapsing onto a hard floor, heavy thud",
+  "seconds": 1.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_player_hurt_1",
+  "kind": "sfx",
+  "text": "Short pained grunt of a young person getting hit",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_player_hurt_2",
+  "kind": "sfx",
+  "text": "Short pained grunt of a young person getting hit",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_player_hurt_3",
+  "kind": "sfx",
+  "text": "Short pained grunt of a young person getting hit",
+  "seconds": 0.6,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_death_sting",
+  "kind": "sfx",
+  "text": "Low distorted boom and ringing tinnitus fading, death in a horror game",
+  "seconds": 3.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_thunder_close_1",
+  "kind": "sfx",
+  "text": "Very close thunder crack and long rumble",
+  "seconds": 4.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_thunder_close_2",
+  "kind": "sfx",
+  "text": "Very close thunder crack and long rumble",
+  "seconds": 4.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_crowd_clap",
+  "kind": "sfx",
+  "text": "Small crowd of about sixty people applauding in an auditorium",
+  "seconds": 4.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_crowd_cheer",
+  "kind": "sfx",
+  "text": "Hackathon crowd cheering and whooping",
+  "seconds": 3.0,
+  "influence": 0.55
+ },
+ {
+  "id": "sfx_mic_feedback",
+  "kind": "sfx",
+  "text": "Short microphone feedback squeal then a tap tap on the mic",
+  "seconds": 1.5,
+  "influence": 0.55
+ },
+ {
+  "id": "walk_carpet",
+  "kind": "sfx",
+  "text": "Footsteps of one person in sneakers walking slowly on office carpet, one clear step every 0.7 seconds, close microphone, quiet room, no music",
+  "seconds": 6.0,
+  "influence": 0.75
+ },
+ {
+  "id": "walk_tile",
+  "kind": "sfx",
+  "text": "Footsteps of one person in sneakers walking slowly on a vinyl tile school hallway floor, one clear step every 0.7 seconds, close microphone, slight squeak, no music",
+  "seconds": 6.0,
+  "influence": 0.75
+ },
+ {
+  "id": "walk_concrete",
+  "kind": "sfx",
+  "text": "Footsteps of one person in sneakers walking slowly on a concrete stairwell, one clear gritty step every 0.7 seconds, close microphone, no music",
+  "seconds": 6.0,
+  "influence": 0.75
+ },
+ {
+  "id": "walk_wood",
+  "kind": "sfx",
+  "text": "Footsteps of one person in sneakers walking slowly on a hollow wooden stage, one clear knock step every 0.7 seconds, close microphone, no music",
+  "seconds": 6.0,
+  "influence": 0.75
+ },
+ {
+  "id": "walk_run_tile",
+  "kind": "sfx",
+  "text": "One person running fast in sneakers on a vinyl tile hallway floor, loud slapping footsteps, close microphone, no music",
+  "seconds": 4.0,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_pickup",
+  "kind": "sfx",
+  "text": "Picking up a small plastic object off a table and stuffing it into a jacket pocket, rustle and tap, close microphone",
+  "seconds": 1.0,
+  "influence": 0.6
+ }
+]

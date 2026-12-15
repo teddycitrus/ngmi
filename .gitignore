@@ -37,3 +37,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ===== Secrets =====
+.env
+.env.*
+tools/audio/out/
+__pycache__/

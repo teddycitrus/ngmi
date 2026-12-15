@@ -1,0 +1,1612 @@
+[
+ {
+  "id": "vo_sarah_eba1038e05",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome to VesperHacks! Forty-eight hours, one demo, no sleep.",
+  "group": "opening",
+  "text": "[enthusiastic] Welcome to VesperHacks! Forty-eight hours, one demo, no sleep.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ab0930e464",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Build your project at your assigned desk. Follow the glowing marker to find it.",
+  "group": "opening",
+  "text": "Build your project at your assigned desk. Follow the glowing marker to find it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_e364b70bac",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Code there to make progress, and ship it before the second night is over.",
+  "group": "opening",
+  "text": "Code there to make progress, and ship it before the second night is over.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_b0eb0dbfd6",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Stuck? Mentors and judges are on every floor. Go talk to them.",
+  "group": "opening",
+  "text": "Stuck? Mentors and judges are on every floor. Go talk to them.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_01e1feb6ff",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "To move fast, hold Shift to sprint, just keep an eye on your energy bar.",
+  "group": "opening",
+  "text": "To move fast, hold Shift to sprint, just keep an eye on your energy bar.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_415babb1bc",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Raid the supply closets too. Energy bars refill your sprint, and grab the deodorant and a flashlight battery while you are at it.",
+  "group": "opening",
+  "text": "Raid the supply closets too. Energy bars refill your sprint, and grab the deodorant and a flashlight battery while you are at it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_baaf1a3006",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "That is everything. Demos are Sunday. Now go build something. Good luck, hackers!",
+  "group": "opening",
+  "text": "That is everything. Demos are Sunday. Now go build something. Good luck, hackers!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_f943f2830c",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Hey! HEY! Over here!",
+  "group": "encounter",
+  "text": "[shouting] Hey! HEY! Over here!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_7a3fdb2bd6",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "group": "encounter",
+  "text": "[breathless] [panicked] Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_ec35304e76",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "group": "encounter",
+  "text": "[whispers] [scared] Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_a383d8e443",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the--",
+  "group": "encounter",
+  "text": "[urgent] Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the-",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_6a0c617023",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "NO! No, no, no, get off me!",
+  "group": "encounter",
+  "text": "[screaming] NO! No, no, no, get off me!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_eaa66d4557",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Go! RUN! Save yourself!",
+  "group": "encounter",
+  "text": "[screaming] Go! RUN! Save yourself!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_f943f2830c",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Hey! HEY! Over here!",
+  "group": "encounter",
+  "text": "[shouting] Hey! HEY! Over here!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_7a3fdb2bd6",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "group": "encounter",
+  "text": "[breathless] [panicked] Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_ec35304e76",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "group": "encounter",
+  "text": "[whispers] [scared] Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_a383d8e443",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the--",
+  "group": "encounter",
+  "text": "[urgent] Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the-",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_6a0c617023",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "NO! No, no, no, get off me!",
+  "group": "encounter",
+  "text": "[screaming] NO! No, no, no, get off me!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_eaa66d4557",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Go! RUN! Save yourself!",
+  "group": "encounter",
+  "text": "[screaming] Go! RUN! Save yourself!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_f943f2830c",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Hey! HEY! Over here!",
+  "group": "encounter",
+  "text": "[shouting] Hey! HEY! Over here!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_7a3fdb2bd6",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "group": "encounter",
+  "text": "[breathless] [panicked] Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_ec35304e76",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "group": "encounter",
+  "text": "[whispers] [scared] Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_a383d8e443",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the--",
+  "group": "encounter",
+  "text": "[urgent] Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the-",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_6a0c617023",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "NO! No, no, no, get off me!",
+  "group": "encounter",
+  "text": "[screaming] NO! No, no, no, get off me!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_priya_eaa66d4557",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Go! RUN! Save yourself!",
+  "group": "encounter",
+  "text": "[screaming] Go! RUN! Save yourself!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_f943f2830c",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Hey! HEY! Over here!",
+  "group": "encounter",
+  "text": "[shouting] Hey! HEY! Over here!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_7a3fdb2bd6",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "group": "encounter",
+  "text": "[breathless] [panicked] Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_ec35304e76",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "group": "encounter",
+  "text": "[whispers] [scared] Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_a383d8e443",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the--",
+  "group": "encounter",
+  "text": "[urgent] Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the-",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_6a0c617023",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "NO! No, no, no, get off me!",
+  "group": "encounter",
+  "text": "[screaming] NO! No, no, no, get off me!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_max_eaa66d4557",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Go! RUN! Save yourself!",
+  "group": "encounter",
+  "text": "[screaming] Go! RUN! Save yourself!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_f943f2830c",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Hey! HEY! Over here!",
+  "group": "encounter",
+  "text": "[shouting] Hey! HEY! Over here!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_7a3fdb2bd6",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "group": "encounter",
+  "text": "[breathless] [panicked] Oh thank god, you're okay. Something's wrong. Something's really, really wrong.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_ec35304e76",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "group": "encounter",
+  "text": "[whispers] [scared] Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_a383d8e443",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the--",
+  "group": "encounter",
+  "text": "[urgent] Listen to me. The power's out on every floor. There are breaker panels on each one, you have to fix every panel and the lights come back on and the-",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_6a0c617023",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "NO! No, no, no, get off me!",
+  "group": "encounter",
+  "text": "[screaming] NO! No, no, no, get off me!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_eaa66d4557",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Go! RUN! Save yourself!",
+  "group": "encounter",
+  "text": "[screaming] Go! RUN! Save yourself!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_hacker_634842435a_1",
+  "kind": "tts",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "speaker": "hacker",
+  "caption": "\"No. No, no, no, no...\"",
+  "group": "transition",
+  "text": "[whispers] [panicked] No. No, no, no, no...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_hacker_634842435a_2",
+  "kind": "tts",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "speaker": "hacker",
+  "caption": "\"No. No, no, no, no...\"",
+  "group": "transition",
+  "text": "[whispers] [panicked] No. No, no, no, no...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_hacker_961d4f60ed_1",
+  "kind": "tts",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "speaker": "hacker",
+  "caption": "\"I'm... I'm NOT GONNA MAKE IT!!\"",
+  "group": "transition",
+  "text": "[crying] I'm... [screaming] I'm NOT GONNA MAKE IT!!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_hacker_961d4f60ed_2",
+  "kind": "tts",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "speaker": "hacker",
+  "caption": "\"I'm... I'm NOT GONNA MAKE IT!!\"",
+  "group": "transition",
+  "text": "[crying] I'm... [screaming] I'm NOT GONNA MAKE IT!!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sarah_ad8f1bef1f",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome to VesperHacks! 48 hours to build something amazing. Find a desk and get started, but maybe talk to the mentors first.",
+  "group": "dialogue",
+  "text": "Welcome to VesperHacks! 48 hours to build something amazing. Find a desk and get started, but maybe talk to the mentors first.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_907f786bc2",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Heh. 'Safe.' Okay, real talk: if something comes at you, SPRINT. Hold Shift, just watch your energy bar (an energy bar refills it instantly). A faceful of deodorant stuns them. Duck into a hiding spot if you must. And keep shipping your project at YOUR desk. Follow the marker to find it.",
+  "group": "dialogue",
+  "text": "Heh. 'Safe.' Okay, real talk: if something comes at you, SPRINT. Hold Shift, just watch your energy bar (an energy bar refills it instantly). A faceful of deodorant stuns them. Duck into a hiding spot if you must. And keep shipping your project at YOUR desk. Follow the marker to find it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_63a3de4a34",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Pace yourself. Seriously. People who pull all-nighters on day one always burn out. Also... stay hydrated. The vending machines have some, uh, interesting options.",
+  "group": "dialogue",
+  "text": "Pace yourself. Seriously. People who pull all-nighters on day one always burn out. Also... stay hydrated. The vending machines have some, uh, interesting options.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_39f32285ae",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Check the supply closets around the venue. Snacks, energy drinks, deodorant... you'd be surprised what becomes valuable at 3 AM.",
+  "group": "dialogue",
+  "text": "Check the supply closets around the venue. Snacks, energy drinks, deodorant... you'd be surprised what becomes valuable at 3 AM.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_68bbcd329a",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "One more thing. If someone starts acting... off... just give them space. Sleep deprivation does weird things to people.",
+  "group": "dialogue",
+  "text": "One more thing. If someone starts acting... off... just give them space. Sleep deprivation does weird things to people.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ce2bdd74c4",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Trust me. By hour 30, it's the most powerful weapon in the building. *laughs nervously* I mean... socially.",
+  "group": "dialogue",
+  "text": "Trust me. By hour 30, it's the most powerful weapon in the building. [laughs nervously] I mean... socially.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_07af0e2fbc",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Badges at the front desk, folks!",
+  "group": "bark",
+  "text": "Badges at the front desk, folks!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_1e64a281b6",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "WiFi password is 'hunter2', all lowercase.",
+  "group": "bark",
+  "text": "WiFi password is hunter two, all lowercase.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_1738e52ce7",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Pace yourselves. It's a long couple of days.",
+  "group": "bark",
+  "text": "Pace yourselves. It's a long couple of days.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ab73a15481",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Demos are Sunday at 4. Don't be late!",
+  "group": "bark",
+  "text": "Demos are Sunday at 4. Don't be late!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_efc352c581",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Has anyone seen the other organizer? ...weird.",
+  "group": "bark",
+  "text": "Has anyone seen the other organizer? ...weird.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_59a1c8e2a7",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Hey! Need help with your project? I've been mentoring hackathons for years. What are you working on?",
+  "group": "dialogue",
+  "text": "Hey! Need help with your project? I've been mentoring hackathons for years. What are you working on?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_bf008093a4",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Survival, huh? Make sure your game loop is tight. Players need clear goals and constant tension. Kind of like... this hackathon. *scratches neck*",
+  "group": "dialogue",
+  "text": "Survival, huh? Make sure your game loop is tight. Players need clear goals and constant tension. Kind of like... this hackathon. [scratches neck]",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_292061b807",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "No rush. Best projects come from unexpected inspiration. Just... don't wait too long. Time moves differently here after midnight.",
+  "group": "dialogue",
+  "text": "No rush. Best projects come from unexpected inspiration. Just... don't wait too long. Time moves differently here after midnight.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_e55dc0b4b2",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Yeah, yeah, I'm fine. Just... haven't slept. The code keeps... whispering? No, that's not right. Forget I said that.",
+  "group": "dialogue",
+  "text": "Yeah, yeah, I'm fine. Just... haven't slept. The code keeps... whispering? No, that's not right. Forget I said that.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_181aa143a4",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Need help? I've debugged worse than your code.",
+  "group": "bark",
+  "text": "Need help? I've debugged worse than your code.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_d81b4971f4",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Have you tried turning it off and on again?",
+  "group": "bark",
+  "text": "Have you tried turning it off and on again?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_93b4bc1467",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Commit early, commit often, people.",
+  "group": "bark",
+  "text": "Commit early, commit often, people.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_a0c0fb45d2",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "Coffee is the real package manager.",
+  "group": "bark",
+  "text": "Coffee is the real package manager.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_fd6da6319e",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "My fifth energy drink is hitting different...",
+  "group": "bark",
+  "text": "My fifth energy drink is hitting different...",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_dev_9156843fc7",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "while(true) { CONSUME(); }",
+  "group": "corrupt",
+  "text": "[whispers] while true... consume. consume. consume.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_66667769f1",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "ERROR: humanity not found",
+  "group": "corrupt",
+  "text": "[whispers] ERROR: humanity not found",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_462007613b",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "segfault in soul.exe",
+  "group": "corrupt",
+  "text": "[whispers] segfault in soul dot exe...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_2be4c20040",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "npm install --save madness",
+  "group": "corrupt",
+  "text": "[whispers] npm install... save... madness...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_5a45ad2567",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "git commit -m 'lost myself'",
+  "group": "corrupt",
+  "text": "[whispers] git commit, message... lost myself...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_e3b13db5fd",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "undefined is not a person",
+  "group": "corrupt",
+  "text": "[whispers] undefined is not a person",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_dev_e8ee243d47",
+  "kind": "tts",
+  "voice": "Goos9CaDMteNFN9rlplZ",
+  "speaker": "dev",
+  "caption": "STACK OVERFLOW in consciousness",
+  "group": "corrupt",
+  "text": "[whispers] STACK OVERFLOW in consciousness",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_147cae6871",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Shh, I'm in the zone. My neural network is almost sentient. Just need more training data... more data... MORE DATA.",
+  "group": "dialogue",
+  "text": "Shh, I'm in the zone. My neural network is almost sentient. Just need more training data... more data... MORE DATA.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_531d1e47b0",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Ambitious? No. Inevitable. The code wants to be written. I'm just the vessel. Don't you feel it too? The pull?",
+  "group": "dialogue",
+  "text": "Ambitious? No. Inevitable. The code wants to be written. I'm just the vessel. Don't you feel it too? The pull?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_5d30260255",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Sleep is just your brain's garbage collector. I've optimized mine. No need for sleep when you're... becoming... the algorithm...",
+  "group": "dialogue",
+  "text": "Sleep is just your brain's garbage collector. I've optimized mine. No need for sleep when you're... becoming... the algorithm...",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_118452e5be",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Almost have AGI. Just need more compute.",
+  "group": "bark",
+  "text": "Almost have AGI. Just need more compute.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_75c46632b8",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Sleep is a skill issue.",
+  "group": "bark",
+  "text": "Sleep is a skill issue.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_c4a96ef7e1",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "My model is SO close to sentient. So close.",
+  "group": "bark",
+  "text": "My model is SO close to sentient. So close.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_213684a68c",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "More data. I just need MORE data.",
+  "group": "bark",
+  "text": "More data. I just need MORE data.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_26849736e5",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "Don't talk to me, I'm in the zone.",
+  "group": "bark",
+  "text": "Don't talk to me, I'm in the zone.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_alex_9d0c402279",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "TRAINING EPOCH ∞",
+  "group": "corrupt",
+  "text": "[whispers] training epoch... infinity...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_07b2d31b21",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "loss = NaN",
+  "group": "corrupt",
+  "text": "[whispers] loss equals... nan...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_4c3b200335",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "model.predict(FLESH)",
+  "group": "corrupt",
+  "text": "[whispers] model dot predict... flesh...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_c318201c1a",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "tensor overflow in cortex",
+  "group": "corrupt",
+  "text": "[whispers] tensor overflow in cortex",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_0d97bec504",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "backpropagating through reality",
+  "group": "corrupt",
+  "text": "[whispers] backpropagating through reality",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_alex_6ff22d9d57",
+  "kind": "tts",
+  "voice": "C8K9JJVjHwiEeRSJNLCk",
+  "speaker": "alex",
+  "caption": "gradient descent into madness",
+  "group": "corrupt",
+  "text": "[whispers] gradient descent into madness",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_jordan_099017756f",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Hey there! I'm Jordan from MegaCorp. We're sponsoring the API challenge. Build something cool with our SDK and win a prize!",
+  "group": "dialogue",
+  "text": "Hey there! I'm Jordan from MegaCorp. We're sponsoring the API challenge. Build something cool with our SDK and win a prize!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_5a3991a7a9",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Top prize is a year of free cloud credits and... well, the real prize is the experience, right? *corporate smile*",
+  "group": "dialogue",
+  "text": "Top prize is a year of free cloud credits and... well, the real prize is the experience, right? [corporate smile]",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_35d36d5281",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "We provide enterprise solutions for... actually, between you and me, even I don't fully understand what we do. But the API is solid!",
+  "group": "dialogue",
+  "text": "We provide enterprise solutions for... actually, between you and me, even I don't fully understand what we do. But the API is solid!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_bdaef30b88",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Ask me about the MegaCorp API challenge!",
+  "group": "bark",
+  "text": "Ask me about the MegaCorp API challenge!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_ae71d1237d",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "We're hiring, by the way. Always hiring.",
+  "group": "bark",
+  "text": "We're hiring, by the way. Always hiring.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_fd913d0c6e",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Synergy. Disruption. Blockchain. You get it.",
+  "group": "bark",
+  "text": "Synergy. Disruption. Blockchain. You get it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_594814874c",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Swing by our booth for free stickers!",
+  "group": "bark",
+  "text": "Swing by our booth for free stickers!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_9b2eacb598",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Per my last email... wait, wrong crowd.",
+  "group": "bark",
+  "text": "Per my last email... wait, wrong crowd.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_54ac45b2cc",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "I'm one of the judges. I've reviewed nine hundred demos in my career, and I can tell you the secret to a winning project in three words.",
+  "group": "dialogue",
+  "text": "I'm one of the judges. I've reviewed nine hundred demos in my career, and I can tell you the secret to a winning project in three words.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_8675ff8b5b",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "\"Make it work.\" A flashy slide deck won't save a broken build. Ship something that runs (at YOUR desk, follow the marker) and you're already ahead of half the room.",
+  "group": "dialogue",
+  "text": "\"Make it work.\" A flashy slide deck won't save a broken build. Ship something that runs (at YOUR desk, follow the marker) and you're already ahead of half the room.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_dd6b4cac4b",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "We score on completion, originality and... survival. That last one's new this year. Management insisted. I didn't ask why.",
+  "group": "dialogue",
+  "text": "We score on completion, originality and... survival. That last one's new this year. Management insisted. I didn't ask why.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_864c114a3c",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Just... finish your project before the second night. The judges who stayed late last year didn't submit anything. We never found their entries. Or them.",
+  "group": "dialogue",
+  "text": "Just... finish your project before the second night. The judges who stayed late last year didn't submit anything. We never found their entries. Or them.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_54a005c41f",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Completion beats ambition. Every time.",
+  "group": "bark",
+  "text": "Completion beats ambition. Every time.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_e972e3de5e",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "I've seen a to-do app win. It worked, that's why.",
+  "group": "bark",
+  "text": "I've seen a to-do app win. It worked, that's why.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_9fc3e24957",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Demos at four. Working demos.",
+  "group": "bark",
+  "text": "Demos at four. Working demos.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_priya_9cf501ceca",
+  "kind": "tts",
+  "voice": "YI9278NQVg4olEoHnvq3",
+  "speaker": "priya",
+  "caption": "Don't gold-plate a sinking ship.",
+  "group": "bark",
+  "text": "Don't gold-plate a sinking ship.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_c45aa2ab99",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Coffee bar's that way, but between us the machine's been making the weirdest noises since last night. Want a cup anyway?",
+  "group": "dialogue",
+  "text": "Coffee bar's that way, but between us the machine's been making the weirdest noises since last night. Want a cup anyway?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_e5ed2a84da",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Atta dev. Pro tip: grab an energy bar from the supply rooms too. It instantly refills your sprint energy when you're running on empty. Or running, period.",
+  "group": "dialogue",
+  "text": "Atta dev. Pro tip: grab an energy bar from the supply rooms too. It instantly refills your sprint energy when you're running on empty. Or running, period.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_edb1a455c7",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Like... whispering? In the grinder? I keep telling the organizers and they keep changing the subject. I'm a volunteer, man, this is above my pay grade. Which is zero.",
+  "group": "dialogue",
+  "text": "Like... whispering? In the grinder? I keep telling the organizers and they keep changing the subject. I'm a volunteer, man, this is above my pay grade. Which is zero.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_7b11ae0c30",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Fresh pot's brewing! Probably.",
+  "group": "bark",
+  "text": "Fresh pot's brewing! Probably.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_a0f560ab3b",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Refills are free, sleep is not.",
+  "group": "bark",
+  "text": "Refills are free, sleep is not.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_95bf3ca859",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Energy bars by the supply closet, folks.",
+  "group": "bark",
+  "text": "Energy bars by the supply closet, folks.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_max_182b7aeb16",
+  "kind": "tts",
+  "voice": "SDlwbeZQMLDdsNh3kQ9F",
+  "speaker": "max",
+  "caption": "Did the lights just flicker, or is that me?",
+  "group": "bark",
+  "text": "Did the lights just flicker, or is that me?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_b01a83e47d",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "Oh, YOU'RE the competition? Cute. I've got a forty-thousand-line monorepo and zero working features. We're basically the same.",
+  "group": "dialogue",
+  "text": "Oh, YOU'RE the competition? Cute. I've got a forty-thousand-line monorepo and zero working features. We're basically the same.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_4099265c41",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "Most of it's auto-generated. Some of it generated itself. I didn't write the last commit. I... don't remember writing the last commit. Have you slept? I haven't slept.",
+  "group": "dialogue",
+  "text": "Most of it's auto-generated. Some of it generated itself. I didn't write the last commit. I... don't remember writing the last commit. Have you slept? I haven't slept.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_358ffea924",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "Rest is for projects that compile. I'll sleep when it ships, or when it ships ME. Ha. Ha. ...that wasn't a joke. Why isn't it a joke?",
+  "group": "dialogue",
+  "text": "Rest is for projects that compile. I'll sleep when it ships, or when it ships ME. Ha. Ha. ...that wasn't a joke. Why isn't it a joke?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_ca84f63f7f",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "My repo is bigger than yours.",
+  "group": "bark",
+  "text": "My repo is bigger than yours.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_2c86919f2c",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "Sleep is a merge conflict I keep deferring.",
+  "group": "bark",
+  "text": "Sleep is a merge conflict I keep deferring.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_36a32b43fd",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "I'm not behind, YOU'RE behind.",
+  "group": "bark",
+  "text": "I'm not behind, YOU'RE behind.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_c531fa6cab",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "The commit history is... watching me.",
+  "group": "bark",
+  "text": "The commit history is... watching me.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sam_52fdd32f4e",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "merge conflict in self/identity",
+  "group": "corrupt",
+  "text": "[whispers] merge conflict in self... identity...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sam_ef0a151769",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "rm -rf ~/conscience",
+  "group": "corrupt",
+  "text": "[whispers] r m, r f... conscience...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sam_3788599b44",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "40000 lines, 0 humans",
+  "group": "corrupt",
+  "text": "[whispers] forty thousand lines. zero humans.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sam_a9940781e5",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "who wrote this. who wrote ME.",
+  "group": "corrupt",
+  "text": "[whispers] who wrote this. who wrote ME.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_sam_a0d4fdb583",
+  "kind": "tts",
+  "voice": "LSUE0XaheqiXP0uOahvt",
+  "speaker": "sam",
+  "caption": "fork(): cannot allocate soul",
+  "group": "corrupt",
+  "text": "[whispers] fork... cannot allocate soul...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ron_8719cd9c0b",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Evening. I work the night shift here. Word of advice: learn where the exits and hiding spots are NOW, while the lights are still on.",
+  "group": "dialogue",
+  "text": "Evening. I work the night shift here. Word of advice: learn where the exits and hiding spots are NOW, while the lights are still on.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_f1ce3d9b6f",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Couldn't tell you. But I've patrolled this building twelve years and the third floor never used to have a third floor. During Night Two, if the power drops, you do NOT want to be caught in the open.",
+  "group": "dialogue",
+  "text": "Couldn't tell you. But I've patrolled this building twelve years and the third floor never used to have a third floor. During Night Two, if the power drops, you do NOT want to be caught in the open.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_0e8a86ee87",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Electrical panels are in the supply rooms, one per floor. If something trips the power at night, you repair the panel to bring the lights back. Lights matter. Trust me on that.",
+  "group": "dialogue",
+  "text": "Electrical panels are in the supply rooms, one per floor. If something trips the power at night, you repair the panel to bring the lights back. Lights matter. Trust me on that.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_220924753d",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Deodorant. I know how that sounds, but a faceful stuns 'em long enough to run. Keep one on you at all times after dark. And SPRINT, don't try to be a hero.",
+  "group": "dialogue",
+  "text": "Deodorant. I know how that sounds, but a faceful stuns 'em long enough to run. Keep one on you at all times after dark. And SPRINT, don't try to be a hero.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_fb0a5aab2d",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Keep them exits clear, people.",
+  "group": "bark",
+  "text": "Keep them exits clear, people.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_a6d5751161",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Twelve years here. Never seen a third floor till now.",
+  "group": "bark",
+  "text": "Twelve years here. Never seen a third floor till now.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_5298acac83",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Lights go out, you find a hiding spot. Simple.",
+  "group": "bark",
+  "text": "Lights go out, you find a hiding spot. Simple.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_a7efd8c385",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Badge stays on you at all times.",
+  "group": "bark",
+  "text": "Badge stays on you at all times.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_f8d3ac5469",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "SyntaxError: unexpected token...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] SyntaxError: unexpected token...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_142e0886cc",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "why won't it compile...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] why won't it compile...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_95c3312bf9",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "undefined... undefined...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] undefined... undefined...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_3c62b8d668",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Cannot read property 'soul'...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] Cannot read property 'soul'...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_83b2c4b3fd",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "NaN... NaN... NaN...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] nan... nan... nan...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_b7e4295c48",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "fatal: not a git repository...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] fatal: not a git repository...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_60e87ee86d",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Segmentation fault (core dumped)...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] segmentation fault... core dumped...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_2d5c83c1bc",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "TypeError: 'NoneType' is not iterable...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] type error... none type is not iterable...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_fcebc1bf4a",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "error[E0382]: borrow of moved value...",
+  "group": "ngmi_mumble",
+  "text": "[whispers] error... borrow of moved value...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_320dbe0d0b",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Uncaught ReferenceError!",
+  "group": "ngmi_chase",
+  "text": "[screaming] Uncaught ReferenceError!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_2889759cbe",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "SEGMENTATION FAULT!",
+  "group": "ngmi_chase",
+  "text": "[screaming] SEGMENTATION FAULT!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_08c2a8ea5f",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "You're not making it out!",
+  "group": "ngmi_chase",
+  "text": "[screaming] You're not making it out!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_69a33e6912",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Your code will never compile!",
+  "group": "ngmi_chase",
+  "text": "[screaming] Your code will never compile!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_f2d9280f42",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "NULL POINTER EXCEPTION!",
+  "group": "ngmi_chase",
+  "text": "[screaming] NULL POINTER EXCEPTION!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_f4d9f4b4e4",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "404: HOPE NOT FOUND!",
+  "group": "ngmi_chase",
+  "text": "[screaming] four oh four! HOPE NOT FOUND!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_4dc2cf42d4",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "*cough* *cough* Is that... hygiene?!",
+  "group": "ngmi_stun",
+  "text": "[coughs] [coughs] Is that... hygiene?!",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_3b9da1b160_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "it works on my machine... it works on my machine...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] it works on my machine... it works on my machine...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_3b9da1b160_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "it works on my machine... it works on my machine...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] it works on my machine... it works on my machine...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_bfc6f5b0f6_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "just one more commit... one more...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] just one more commit... one more...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_bfc6f5b0f6_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "just one more commit... one more...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] just one more commit... one more...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6e8c3e9f89_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "i'll fix it in prod...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] i'll fix it in prod...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6e8c3e9f89_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "i'll fix it in prod...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] i'll fix it in prod...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_dc820da66f_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "five more minutes... five more minutes...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] five more minutes... five more minutes...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_dc820da66f_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "five more minutes... five more minutes...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] five more minutes... five more minutes...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_15e2e5afe8_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "who needs sleep... who needs sleep...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] who needs sleep... who needs sleep...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_15e2e5afe8_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "who needs sleep... who needs sleep...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] who needs sleep... who needs sleep...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_109e667eb0_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "not gonna make it... not gonna make it...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] not gonna make it... not gonna make it...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_109e667eb0_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "not gonna make it... not gonna make it...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] not gonna make it... not gonna make it...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_e42fe7e140_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "ship it... ship it... ship it...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] ship it... ship it... ship it...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_e42fe7e140_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "ship it... ship it... ship it...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] ship it... ship it... ship it...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_61b320de76_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "it compiled... it compiled... why doesn't it work...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] it compiled... it compiled... why doesn't it work...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_61b320de76_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "it compiled... it compiled... why doesn't it work...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] it compiled... it compiled... why doesn't it work...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_b85d7f8bee_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "deadline... deadline...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] deadline... deadline...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_b85d7f8bee_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "deadline... deadline...",
+  "group": "ngmi_mutter",
+  "text": "[whispers] deadline... deadline...",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_173b2bd580_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "can you see my screen...? can you see my screen...?",
+  "group": "ngmi_mutter",
+  "text": "[whispers] can you see my screen...? can you see my screen...?",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_173b2bd580_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "can you see my screen...? can you see my screen...?",
+  "group": "ngmi_mutter",
+  "text": "[whispers] can you see my screen...? can you see my screen...?",
+  "stability": 0.0
+ }
+]

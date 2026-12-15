@@ -32,6 +32,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CursorManager = require(Shared:WaitForChild("CursorManager"))
 local NPCConfig = require(Shared:WaitForChild("NPCConfig"))
 local UITheme = require(Shared:WaitForChild("UITheme"))
+local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 local Gestures = require(script.Parent:WaitForChild("Talk"):WaitForChild("Gestures"))
 
 local player = Players.LocalPlayer
@@ -345,6 +346,16 @@ local function finishLine()
 	end
 end
 
+-- The recorded line being spoken, stopped when the next line starts or the
+-- conversation closes.
+local voiced: Sound? = nil
+local function stopVoice()
+	if voiced then
+		voiced:Stop()
+		voiced = nil
+	end
+end
+
 local function sayLine(text: string)
 	clearOptions()
 	lineLabel.Text = richLine(text)
@@ -352,13 +363,26 @@ local function sayLine(text: string)
 	if typing then
 		task.cancel(typing)
 	end
+	stopVoice()
+	local speaker = if npcId then string.match(npcId, "_(%a+)$") else nil
+	local head = npcModel and npcModel:FindFirstChild("Head")
+	voiced = AudioPlayer.voice(text, speaker, {
+		parent = if head and head:IsA("BasePart") then head else nil,
+		maxDistance = 60,
+	})
 	typing = task.spawn(function()
 		local shown = 0
 		local total = utf8.len(lineLabel.ContentText) or #text
+		-- With a recording, the text keeps pace with the voice (done at 85%).
+		local rate = CHARS_PER_SEC
+		if voiced then
+			local spoken = voiced.PlaybackRegion.Max - voiced.PlaybackRegion.Min
+			rate = math.max(CHARS_PER_SEC * 0.5, total / math.max(0.5, spoken * 0.85))
+		end
 		local t0 = os.clock()
 		while shown < total do
 			RunService.Heartbeat:Wait()
-			shown = math.min(total, math.floor((os.clock() - t0) * CHARS_PER_SEC))
+			shown = math.min(total, math.floor((os.clock() - t0) * rate))
 			lineLabel.MaxVisibleGraphemes = shown
 		end
 		typing = nil
@@ -450,6 +474,7 @@ local function close(tellServer: boolean)
 		task.cancel(typing)
 		typing = nil
 	end
+	stopVoice()
 	clearOptions()
 	if watchConn then
 		watchConn:Disconnect()

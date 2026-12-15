@@ -64,9 +64,9 @@ local INTRO_SECONDS = 4.5
 local READY_TIMEOUT = 45
 -- Seconds between the go signal and the first frame, so it reaches everyone.
 local GO_LEAD = 0.4
--- Seconds each caption stays on screen. The welcome and sign-off are short;
--- the instructions in between stay up long enough to read twice.
-local LINE_SECONDS = { 4, 6.5, 6, 5.5, 6, 8.5, 5 }
+-- Seconds each caption stays on screen. Each slot fits Sarah's recorded
+-- line (tools/audio) with a breath after it.
+local LINE_SECONDS = { 6, 6.5, 6, 5.5, 6, 8.6, 5.3 }
 local talkSeconds = 0
 for _, s in LINE_SECONDS do
 	talkSeconds += s

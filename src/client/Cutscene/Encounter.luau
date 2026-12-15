@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RigPose = require(Shared:WaitForChild("RigPose"))
 local NGMIMutation = require(Shared:WaitForChild("NGMIMutation"))
 local UITheme = require(Shared:WaitForChild("UITheme"))
+local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 
 type Pose = RigPose.Pose
 local V = Vector3.new
@@ -348,7 +349,10 @@ end
 -- Overlay: letterbox, subtitles, a thought line, and the black
 --------------------------------------------------------------------------------
 
-export type Overlay = { gui: ScreenGui, say: (string?, string?) -> (), think: (string?) -> (), black: Frame, bars: (boolean) -> () }
+-- `say` also speaks the line when it was recorded for that speaker, cutting off
+-- the line before it, and returns the recording's length in seconds (0 when
+-- there is none) so the scene can hold until it is said.
+export type Overlay = { gui: ScreenGui, say: (string?, string?) -> number, think: (string?) -> (), black: Frame, bars: (boolean) -> () }
 
 function Encounter.overlay(playerGui: Instance): Overlay
 	local gui = Instance.new("ScreenGui")
@@ -400,8 +404,21 @@ function Encounter.overlay(playerGui: Instance): Overlay
 	local o = {} :: any
 	o.gui = gui
 	o.black = black
-	function o.say(who: string?, text: string?)
+	local voiced: Sound? = nil
+	function o.say(who: string?, text: string?): number
 		line.Text = if text then string.format('<font color="#E24848">%s</font>   %s', string.upper(who or ""), text) else ""
+		if not text then
+			return 0 -- the caption goes, the line being said finishes
+		end
+		if voiced then
+			voiced:Stop()
+		end
+		local speaker = if who then string.lower(string.match(who, "^%a+") or who) else nil
+		voiced = AudioPlayer.voice(text, speaker)
+		if voiced then
+			return voiced.PlaybackRegion.Max - voiced.PlaybackRegion.Min
+		end
+		return 0
 	end
 	function o.think(text: string?)
 		thought.Text = text or ""

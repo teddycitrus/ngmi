@@ -1,0 +1,50 @@
+[
+ {
+  "id": "music_lobby",
+  "kind": "music",
+  "text": "Dark minimalist menu theme for a horror video game set at a university at night during a storm. Slow felt piano motif, warm analog synth pad, distant rain texture, sparse and melancholic, seamless loop, 70 bpm",
+  "seconds": 100
+ },
+ {
+  "id": "music_day",
+  "kind": "music",
+  "text": "Upbeat lo-fi electronic beat for a hackathon, bright plucky synths, soft drums, focused coding energy with a hint of something slightly off in the chords, seamless loop, 95 bpm",
+  "seconds": 120
+ },
+ {
+  "id": "music_corruption",
+  "kind": "music",
+  "text": "The cheerful lo-fi beat slowly falling apart: tape slowdown, detuned synths, glitches, rising dissonant drone, ends in a low ominous swell",
+  "seconds": 60
+ },
+ {
+  "id": "music_night",
+  "kind": "music",
+  "text": "Tense horror ambient score, low cello drones, sparse metallic hits, reversed piano notes, heartbeat-like sub pulse, very little melody, dark and patient, seamless loop",
+  "seconds": 150
+ },
+ {
+  "id": "music_chase",
+  "kind": "music",
+  "text": "Intense horror chase music, fast pounding taiko and industrial percussion, screeching strings, distorted bass ostinato, 150 bpm, seamless loop",
+  "seconds": 60
+ },
+ {
+  "id": "music_true_ending",
+  "kind": "music",
+  "text": "Emotional hopeful ending theme, sunrise after a long night, warm piano and strings building to a gentle triumphant swell, cinematic",
+  "seconds": 90
+ },
+ {
+  "id": "music_bad_ending",
+  "kind": "music",
+  "text": "Bleak horror ending theme, a broken music box melody over a deep drone, slow, hopeless, fades into static",
+  "seconds": 70
+ },
+ {
+  "id": "music_victory_sting",
+  "kind": "music",
+  "text": "Short triumphant orchestral sting, success",
+  "seconds": 8
+ }
+]

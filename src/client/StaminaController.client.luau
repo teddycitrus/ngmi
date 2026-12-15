@@ -251,6 +251,58 @@ UserInputService.InputEnded:Connect(function(input: InputObject)
 	end
 end)
 
+-- Touch: a hold-to-sprint button above the jump button, shown only while the
+-- player is using touch (it follows them switching to a keyboard and back).
+local touchGui = Instance.new("ScreenGui")
+touchGui.Name = "SprintTouch"
+touchGui.DisplayOrder = 20
+touchGui.ResetOnSpawn = false
+touchGui.IgnoreGuiInset = true
+touchGui.Parent = playerGui
+
+local sprintButton = Instance.new("TextButton")
+sprintButton.Name = "Sprint"
+sprintButton.AutoButtonColor = false
+sprintButton.AnchorPoint = Vector2.new(1, 1)
+sprintButton.Size = UDim2.fromOffset(64, 64)
+sprintButton.Position = UDim2.new(1, -(UITheme.Margin + 12), 1, -170)
+sprintButton.BorderSizePixel = 0
+sprintButton.BackgroundColor3 = UITheme.Color.Surface
+sprintButton.BackgroundTransparency = UITheme.Alpha.Surface
+sprintButton.TextColor3 = UITheme.Color.Text
+sprintButton.Text = "RUN"
+sprintButton.TextSize = 12
+sprintButton.FontFace = UITheme.Font.Bold
+sprintButton.Parent = touchGui
+UITheme.corner(sprintButton, 32)
+UITheme.outline(sprintButton)
+
+local function setTouchHeld(on: boolean)
+	sprintHeld = on
+	sprintButton.BackgroundColor3 = if on then UITheme.Color.Text else UITheme.Color.Surface
+	sprintButton.TextColor3 = if on then UITheme.Color.Surface else UITheme.Color.Text
+end
+sprintButton.InputBegan:Connect(function(input: InputObject)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		setTouchHeld(true)
+	end
+end)
+sprintButton.InputEnded:Connect(function(input: InputObject)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		setTouchHeld(false)
+	end
+end)
+
+local function syncTouchButton()
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	touchGui.Enabled = touch
+	if not touch and sprintButton.BackgroundColor3 == UITheme.Color.Text then
+		setTouchHeld(false)
+	end
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(syncTouchButton)
+syncTouchButton()
+
 --------------------------------------------------------------------------------
 -- Character lifecycle — reset base speed and sprint state on (re)spawn
 --------------------------------------------------------------------------------

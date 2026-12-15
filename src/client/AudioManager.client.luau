@@ -156,6 +156,8 @@ local function createAllSounds()
 	createSound("BGM_Day2", ASSET_IDS.BGM_Day2, "Music", true)
 	createSound("BGM_Night2", ASSET_IDS.BGM_Night2, "Music", true)
 	createSound("BGM_Day3", ASSET_IDS.BGM_Day3, "Music", true)
+	-- The bad ending's own track; the horror track until the recording is uploaded.
+	createSound("BGM_Bad", ASSET_IDS.BGM_Night2, "Music", true)
 
 	-- SFX (one-shot)
 	createSound("SFX_Thunder", ASSET_IDS.SFX_Thunder, "SFX", false)
@@ -225,7 +227,7 @@ end
 
 --- Stop all BGM tracks immediately.
 local function stopAllBGM()
-	for _, name in { "BGM_Day1", "BGM_Day2", "BGM_Night2", "BGM_Day3" } do
+	for _, name in { "BGM_Day1", "BGM_Day2", "BGM_Night2", "BGM_Day3", "BGM_Bad" } do
 		local sound = sounds[name]
 		if sound and sound.IsPlaying then
 			sound:Stop()
@@ -554,7 +556,8 @@ local function playFlashlightClick(isOn: boolean?)
 	if s then
 		s.TimePosition = 0
 		s.Volume = 0.55 + math.random() * 0.1
-		s.PlaybackSpeed = (if isOn then 1.25 else 1.05) + (math.random() - 0.5) * 0.06
+		local base = if s.PlaybackRegionsEnabled then (if isOn then 1.06 else 0.94) else (if isOn then 1.25 else 1.05)
+		s.PlaybackSpeed = base + (math.random() - 0.5) * 0.06
 		s:Play()
 	end
 end
@@ -657,6 +660,36 @@ end
 -- Set up all sound infrastructure
 createSoundGroups()
 createAllSounds()
+
+-- The game's own recordings (tools/audio) replace the stock sounds above once
+-- they are uploaded; until then each keeps its stock id.
+do
+	local Audio = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Audio")
+	local AudioPlayer = require(Audio:WaitForChild("Player"))
+	local RECORDED: { [string]: string } = {
+		BGM_Day1 = "music_day",
+		BGM_Day2 = "music_day",
+		BGM_Night2 = "music_night",
+		BGM_Day3 = "music_true_ending",
+		BGM_Bad = "music_bad_ending",
+		SFX_Thunder = "sfx_thunder_close_1",
+		SFX_Heartbeat = "sfx_heartbeat",
+		SFX_Spray = "sfx_spray_1",
+		SFX_Scream = "sfx_scream_far_1",
+		SFX_PowerDown = "sfx_power_down",
+		SFX_Click = "sfx_ui_confirm",
+		SFX_FlashlightClick = "sfx_flashlight_click",
+		SFX_Achievement = "sfx_quest_complete",
+		SFX_Breathing = "sfx_ngmi_breath_1",
+	}
+	for name, key in RECORDED do
+		local sound = sounds[name]
+		if sound then
+			AudioPlayer.apply(sound, key)
+		end
+	end
+	AudioPlayer.preload()
+end
 createBindableAPI()
 
 -- Wire up remote events
@@ -689,7 +722,7 @@ CutsceneTrigger.OnClientEvent:Connect(function(data: any)
 end)
 EndingTrigger.OnClientEvent:Connect(function(data: any)
 	if type(data) == "table" and data.ending == "bad" then
-		crossfadeBGM("BGM_Night2")
+		crossfadeBGM("BGM_Bad")
 	end
 end)
 

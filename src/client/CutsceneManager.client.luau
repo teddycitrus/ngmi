@@ -25,6 +25,7 @@ local NGMIChoreo = require(Shared:WaitForChild("NGMIChoreo"))
 local NGMIFit = require(Shared:WaitForChild("NGMIFit"))
 local OpeningCinematic = require(Shared:WaitForChild("OpeningCinematic"))
 local Lounge = require(script.Parent:WaitForChild("Cutscene"):WaitForChild("Lounge"))
+local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 local WorldIndex = require(script.Parent:WaitForChild("Cutscene"):WaitForChild("WorldIndex"))
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -590,9 +591,7 @@ local function playTrueEnding()
     credits.Text = table.concat({
         "NOT GONNA MAKE IT",
         "",
-        "A game about shipping code under pressure",
-        "",
-        "Built with Antigravity 2.0",
+        "A game by teddycitrus",
         "",
         "Thank you for playing!",
         "",
@@ -712,8 +711,15 @@ local function playNightTransition()
     local ProximityPromptService = game:GetService("ProximityPromptService")
     ProximityPromptService.Enabled = false
 
+    -- A quoted caption is the breaking hacker's line: speak the recording,
+    -- cutting off the one before it, and let it run on under the next shot.
+    local voiced: Sound? = nil
     local function showCaption(text: string, hold: number)
         caption.Text = text
+        if string.sub(text, 1, 1) == '"' then
+            if voiced then voiced:Stop() end
+            voiced = AudioPlayer.voice(text, "hacker", { volume = 1.15 })
+        end
         TweenService:Create(caption, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
         task.wait(hold)
         TweenService:Create(caption, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
