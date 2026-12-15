@@ -16,6 +16,7 @@
 --   Hour 1 to 5              hour chime and Sarah's line; 4 AM adds Jordan's
 --                            voicemail, 5 AM is the crunch line
 --   Clock 0.5, 3.5           Ron on the radio
+--   Clock 1.75               a monitor says hi to the player by name, once
 --   Clock 5.5                "Thirty minutes to demos"
 --   Commits == CommitsNeeded "Project shipped", once
 --
@@ -33,6 +34,7 @@ local ColdOpen = require(CutsceneFolder:WaitForChild("ColdOpen"))
 local FirstTurn = require(CutsceneFolder:WaitForChild("FirstTurn"))
 local Doze = require(CutsceneFolder:WaitForChild("Doze"))
 local Glimpse = require(CutsceneFolder:WaitForChild("Glimpse"))
+local NimbusHello = require(CutsceneFolder:WaitForChild("NimbusHello"))
 local Common = require(CutsceneFolder:WaitForChild("Common"))
 local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
 local Lighting = game:GetService("Lighting")
@@ -40,6 +42,9 @@ local Lighting = game:GetService("Lighting")
 local NIGHT2 = 3 -- GameConfig.Phase.NIGHT2
 local POWER_LINE_DELAY = 10 -- seconds after midnight, once the turn has played
 local RON_FIRST, RON_SECOND, LAST_CALL = 0.5, 3.5, 5.5
+-- 1:45 AM: a nearby monitor types to the player by name (Cutscene/NimbusHello),
+-- tried for up to the given seconds
+local NIMBUS_HELLO, NIMBUS_HELLO_WINDOW = 1.75, 300
 
 local SARAH_HOUR: { [number]: string } = {
 	[1] = "It's one A.M. The storm may trip a breaker or two. Please don't panic.",
@@ -173,7 +178,7 @@ local night: Instance? = nil
 local nightConns: { RBXScriptConnection } = {}
 local session = 0 -- bumped whenever the night restarts, to drop delayed lines
 local lastHour = -1
-local said = { ronFirst = false, ronSecond = false, lastCall = false, shipped = false }
+local said = { ronFirst = false, ronSecond = false, lastCall = false, shipped = false, hello = false }
 local coldOpened = false
 
 local function num(name: string): number?
@@ -190,8 +195,9 @@ end
 local function reset()
 	session += 1
 	Glimpse.reset()
+	NimbusHello.reset()
 	lastHour = -1
-	said.ronFirst, said.ronSecond, said.lastCall, said.shipped = false, false, false, false
+	said.ronFirst, said.ronSecond, said.lastCall, said.shipped, said.hello = false, false, false, false, false
 	beatsDone = 0
 	dozed = false
 end
@@ -300,6 +306,10 @@ local function onClock()
 	if clock >= RON_FIRST and not said.ronFirst then
 		said.ronFirst = true
 		ron("Ron, night security. Somebody's typing on the ground floor. Loud. Keep it down.")
+	end
+	if clock >= NIMBUS_HELLO and not said.hello then
+		said.hello = true
+		NimbusHello.attempt(NIMBUS_HELLO_WINDOW)
 	end
 	if clock >= RON_SECOND and not said.ronSecond then
 		said.ronSecond = true
