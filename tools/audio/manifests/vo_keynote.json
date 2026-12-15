@@ -1,0 +1,122 @@
+[
+ {
+  "id": "vo_sarah_283ba00753",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Welcome to VesperHacks! Tonight you build an app, and at six A.M. you show it off.",
+  "group": "opening",
+  "text": "[enthusiastic] Welcome to VesperHacks! Tonight you build an app, and at six A.M. you show it off.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_7dd8364f84",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Your desk has a glowing marker over it. Go there and type the code on the screen.",
+  "group": "opening",
+  "text": "Your desk has a glowing marker over it. Go there and type the code on the screen.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_538c6ec7f2",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Finish five parts of your app before six A.M., then bring it back to this stage.",
+  "group": "opening",
+  "text": "Finish five parts of your app before six A.M., then bring it back to this stage.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ff144fc613",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Stuck? Ask a mentor. There's one on every floor.",
+  "group": "opening",
+  "text": "Stuck? Ask a mentor. There's one on every floor.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_4cfeaa0828",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Hold Shift to run. Just watch your energy bar.",
+  "group": "opening",
+  "text": "Hold Shift to run. Just watch your energy bar.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_68001ff63d",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "And a huge thank you to our sponsor, NimbusCloud. Their AI is helping every team tonight.",
+  "group": "opening",
+  "text": "[cheerful] And a huge thank you to our sponsor, NimbusCloud. Their AI is helping every team tonight.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_045db8e74e",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "That's it! Demos are at six. Now go build something. Good luck, everyone!",
+  "group": "opening",
+  "text": "[warm] That's it! Demos are at six. Now go build something. [excited] Good luck, everyone!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_0397b927c6",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Keep coding, and stay at your desks.",
+  "group": "pa",
+  "text": "Keep coding, and stay at your desks.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_0b85b8ffd5",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Nice work! That's all you can code for now. The next part unlocks at midnight.",
+  "group": "pa",
+  "text": "Nice work! That's all you can code for now. The next part unlocks at midnight.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_04a387ce8a",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Your app is done! Get to the auditorium before six.",
+  "group": "pa",
+  "text": "[excited] Your app is done! Get to the auditorium before six.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_8da00e284f",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "We've lost power. Fix the power panels in the supply rooms on every floor.",
+  "group": "pa",
+  "text": "[nervous] We've lost power. Fix the power panels in the supply rooms on every floor.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_38c886c92d",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "It writes code. It's been at every hackathon this year, reading everyone's code. Tonight it's learning from all of you.",
+  "group": "dialogue",
+  "text": "[proud] It writes code. It's been at every hackathon this year, reading everyone's code. [softer] Tonight it's learning from all of you.",
+  "stability": 0.45
+ }
+]

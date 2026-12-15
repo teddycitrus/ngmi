@@ -29,6 +29,7 @@ export type Line = {
 }
 
 local MAX_WAIT = 25 -- a queued line older than this is dropped as stale
+local LOAD_WAIT = 3 -- longest a caption waits for its voice to start
 
 local Captions = {}
 
@@ -102,6 +103,13 @@ local function run()
 			sound = AudioPlayer.voice(line.text, line.speaker, { volume = line.volume or 1, parent = line.parent })
 		end
 		current = sound
+		if sound then
+			-- Show the caption with the voice, not before it while it loads.
+			AudioPlayer.waitLoaded(sound, LOAD_WAIT)
+			if mine ~= generation then
+				break
+			end
+		end
 		show(line)
 		task.wait(Common.lineSeconds(sound, line.text) + 0.35)
 		if mine ~= generation then

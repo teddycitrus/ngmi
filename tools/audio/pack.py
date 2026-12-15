@@ -45,6 +45,10 @@ STORY = set()
 _path = os.path.join(HERE, "manifests", "vo_story.json")
 if os.path.exists(_path):
     STORY.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
+KEYNOTE = set()
+_path = os.path.join(HERE, "manifests", "vo_keynote.json")
+if os.path.exists(_path):
+    KEYNOTE.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
 LOOPS = ("sfx_amb_", "sfx_typing_", "sfx_heartbeat", "sfx_breath_panic", "sfx_elevator_motor", "music_")
 
 
@@ -63,6 +67,8 @@ def sheet_of(clip: str) -> str | None:
         return "vo_evening"
     if clip in STORY:
         return "vo_story"
+    if clip in KEYNOTE:
+        return "vo_keynote"
     if clip in NIGHT:
         return "vo_night" if clip.startswith("vo_") else "sfx_night"
     if clip.startswith("vo_"):

@@ -3,7 +3,7 @@
     HUDController.client.luau
     Master HUD managing all persistent on-screen elements:
     - Clock display, project meter, phase banner, first-person reticle
-    - In the night the clock reads "3:12 AM   Commits 2/5" (HUD/NightClock)
+    - In the night the clock reads "3:12 AM   App 2/5" (HUD/NightClock)
       and every new hour gets a banner
     - Mobile controls (touch joystick placeholder)
     - Phase-aware visibility management

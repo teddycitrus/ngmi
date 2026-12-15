@@ -2,7 +2,7 @@
 --------------------------------------------------------------------------------
 -- HUD/NightClock.luau
 -- The night's clock readout for HUDController, read from the replicated
--- Night folder: "3:12 AM   Commits 2/5", and a callback on every hour change
+-- Night folder: "3:12 AM   App 2/5", and a callback on every hour change
 -- for the banner.
 --------------------------------------------------------------------------------
 
@@ -33,13 +33,13 @@ function NightClock.format(clock: number): string
 	return string.format("%d:%02d %s", h12, minutes, if h24 >= 12 then "PM" else "AM")
 end
 
---- The readout as it stands, e.g. "3:12 AM   Commits 2/5".
+--- The readout as it stands, e.g. "3:12 AM   App 2/5".
 function NightClock.text(): string
 	local night = nightFolder()
 	local clock = numberAttr(night, "Clock", NightConfig.Clock.eveningStartHour)
 	local commits = numberAttr(night, "Commits", 0)
 	local needed = numberAttr(night, "CommitsNeeded", NightConfig.Project.commits)
-	return string.format("%s   Commits %d/%d", NightClock.format(clock), math.min(commits, needed), needed)
+	return string.format("%s   App %d/%d", NightClock.format(clock), math.min(commits, needed), needed)
 end
 
 function NightClock.isCrunch(): boolean

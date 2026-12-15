@@ -109,10 +109,10 @@ local function commitText(): string
 	local done = folder and folder:GetAttribute("Commits")
 	local needed = folder and folder:GetAttribute("CommitsNeeded")
 	if typeof(done) ~= "number" then
-		return "commit"
+		return "part"
 	end
 	local target = if typeof(needed) == "number" and needed > 0 then needed else NightConfig.Project.commits
-	return string.format("commit %d/%d", math.min(done + 1, target), target)
+	return string.format("part %d/%d", math.min(done + 1, target), target)
 end
 
 local function typedPrefix(s: Session): string
@@ -383,14 +383,14 @@ local function onSync(s: Session, data: { [string]: any })
 end
 
 local CLOSE_TOAST: { [string]: { text: string, bad: boolean } } = {
-	shipped = { text = "Commit shipped", bad = false },
-	done = { text = "Project shipped", bad = false },
+	shipped = { text = "Part finished", bad = false },
+	done = { text = "App finished", bad = false },
 	power = { text = "Power lost", bad = true },
-	frozen = { text = "Main is frozen until midnight", bad = false },
+	frozen = { text = "Next part unlocks at midnight", bad = false },
 }
 
 -- Sarah explains the freeze once a night, the first time anyone hits it.
-local FROZEN_LINE = "Main is frozen for review until midnight. Your next commit can wait."
+local FROZEN_LINE = "Nice work! That's all you can code for now. The next part unlocks at midnight."
 local frozenSaid = false
 task.spawn(function()
 	local night = ReplicatedStorage:WaitForChild("Night", 120)

@@ -21,7 +21,7 @@ export type Level = { name: string, modifier: string, extraCommits: number }
 -- Night ladder. Other systems read only the Modifier attribute.
 local LEVELS: { Level } = {
 	{ name = "Crunch", modifier = "", extraCommits = 0 },
-	{ name = "Prod Is Down", modifier = "prod_down", extraCommits = 2 },
+	{ name = "Server Crash", modifier = "prod_down", extraCommits = 2 },
 	{ name = "Lights Out", modifier = "lights_out", extraCommits = 0 },
 	{ name = "Double Storm", modifier = "double_storm", extraCommits = 0 },
 	{ name = "Everyone's NGMI", modifier = "everyone", extraCommits = 2 },

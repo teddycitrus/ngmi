@@ -221,7 +221,7 @@ local function coldOpen()
 	task.delay(1.2, function()
 		if mine == session and inNight() then
 			sarah("Attention hackers. It is eleven fifty-eight. Demos are at six A.M. sharp.", "sfx_pa_chime")
-			sarah("Commit early, commit often. And stay at your desks.")
+			sarah("Keep coding, and stay at your desks.")
 		end
 	end)
 end
@@ -254,10 +254,7 @@ local function onHour()
 		end
 		task.delay(POWER_LINE_DELAY, function()
 			if mine == session and inNight() then
-				sarah(
-					"We seem to have lost power. Breaker panels are in the supply rooms on every floor.",
-					"sfx_pa_chime"
-				)
+				sarah("We've lost power. Fix the power panels in the supply rooms on every floor.", "sfx_pa_chime")
 			end
 		end)
 		return
@@ -329,7 +326,7 @@ local function onCommits()
 		return
 	end
 	said.shipped = true
-	sarah("Project shipped. Get to the auditorium before six.", "sfx_pa_chime")
+	sarah("Your app is done! Get to the auditorium before six.", "sfx_pa_chime")
 end
 
 --- Follow a Night folder. A folder joined mid-night starts from where the

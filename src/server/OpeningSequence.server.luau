@@ -43,25 +43,27 @@ local STAGE_Z1 = AUD.minZ + 19 -- -73  (front edge of the stage)
 local SPEAKER_POS = Vector3.new(CX - 14, FLOOR_Y + 5, STAGE_Z1 - 5.5)
 
 -- The organizer's welcome lines (shown as captions during the cinematic).
--- The opening is a new-player guide: schedule, your desk, mentors, sprinting,
--- and the supplies + how they help. (Deliberately says nothing about the NGMIs.)
+-- The opening is a new-player guide in plain words, for players who have
+-- never coded: the goal, your desk, mentors, running. (Deliberately says
+-- nothing about the NGMIs.) Each line is recorded (tools/audio/keynote.py);
+-- the caption text must match the recording's caption exactly.
 local ORG_LINES = {
-	"Welcome to VesperHacks! One night, one demo, no sleep.",
-	"Your team's desk has a glowing marker over it. Find it and start building.",
-	"Ship five commits before six A.M., then bring your demo to this stage.",
-	"Stuck? Mentors and judges are on every floor. Go talk to them.",
-	"To move fast, hold Shift to sprint, just keep an eye on your energy bar.",
-	"And a huge thank you to our sponsor, NimbusCloud. Free compute for every team, all night long.",
-	"That is everything. Demos are at six. Now go build something. Good luck, hackers!",
+	"Welcome to VesperHacks! Tonight you build an app, and at six A.M. you show it off.",
+	"Your desk has a glowing marker over it. Go there and type the code on the screen.",
+	"Finish five parts of your app before six A.M., then bring it back to this stage.",
+	"Stuck? Ask a mentor. There's one on every floor.",
+	"Hold Shift to run. Just watch your energy bar.",
+	"And a huge thank you to our sponsor, NimbusCloud. Their AI is helping every team tonight.",
+	"That's it! Demos are at six. Now go build something. Good luck, everyone!",
 }
 
 -- What the projector shows behind her, one slide per line.
 local ORG_SLIDES = {
-	"VesperHacks 2026\nWelcome, hackers.",
+	"VesperHacks 2026\nBuild an app tonight.",
 	"Find your desk.\nFollow the marker.",
-	"5 commits.\nDemos at 6:00 AM.",
+	"Finish 5 parts.\nDemos at 6:00 AM.",
 	"Stuck?\nAsk a mentor.",
-	"Hold SHIFT to sprint.\nMind your energy.",
+	"Hold SHIFT to run.\nWatch your energy.",
 	"Powered by\nNimbusCloud",
 	"Go build something.",
 }
@@ -79,8 +81,9 @@ local READY_TIMEOUT = 45
 -- Seconds between the go signal and the first frame, so it reaches everyone.
 local GO_LEAD = 0.4
 -- Seconds each caption stays on screen. Each slot fits Sarah's recorded
--- line (tools/audio) with a breath after it.
-local LINE_SECONDS = { 6.3, 5.8, 5.9, 5.4, 5.7, 8.3, 7.0 }
+-- line (5.8, 4.3, 5.2, 3.2, 2.5, 6.1, 5.1 s) with a breath after it, and is
+-- long enough to read.
+local LINE_SECONDS = { 7.2, 5.8, 6.6, 4.6, 4.6, 7.6, 7.0 }
 local talkSeconds = 0
 for _, s in LINE_SECONDS do
 	talkSeconds += s

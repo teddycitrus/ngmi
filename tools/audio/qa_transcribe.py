@@ -43,7 +43,7 @@ def words(text: str) -> list[str]:
 def main() -> None:
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 10_000
     entries = []
-    for name in ("vo.json", "vo_night.json", "vo_evening.json", "vo_story.json"):
+    for name in ("vo.json", "vo_night.json", "vo_evening.json", "vo_story.json", "vo_keynote.json"):
         path = os.path.join(ROOT, "tools", "audio", "manifests", name)
         if os.path.exists(path):
             entries += json.load(open(path, encoding="utf-8"))

@@ -49,6 +49,7 @@ export type Context = {
 
 local PER_LINE = 3.4 -- per caption when the server sends no durations
 local LINE_LEAD = 0.3
+local VOICE_LOAD_WAIT = 0.6 -- longest a caption holds for its voice to start
 local OUTRO = 1.4
 local PREP_TIMEOUT = 40 -- last-resort cap on loading and warming the set
 local WARM_FRAMES = 4 -- frames each shot is rendered under the cover
@@ -344,15 +345,36 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 	-- composites clothing, wraps layered accessories and picks mesh detail
 	-- only for what the camera actually sees, so a crowd that was never on
 	-- screen pops in on its first shot even with its assets downloaded.
+	local voiceClips: { string? } = {}
+	local voiceAssets: { string } = {}
+	local voiceProbes: { Sound } = {}
+	for i, ln in lines do
+		local clip = AudioPlayer.voiceClip(ln, "sarah")
+		voiceClips[i] = clip
+		local id = if clip then AudioPlayer.assetOf(clip) else ""
+		if id ~= "" and not table.find(voiceAssets, id) then
+			table.insert(voiceAssets, id)
+		end
+	end
 	local preloadDone = false
 	task.spawn(function()
 		local list: { Instance } = { set, walla, applause }
 		if organizer then
 			table.insert(list, organizer)
 		end
+		-- The voice audio too, so no line starts late and loses its end.
+		for _, id in voiceAssets do
+			local s = Instance.new("Sound")
+			s.SoundId = id
+			table.insert(list, s)
+			table.insert(voiceProbes, s)
+		end
 		pcall(function()
 			ContentProvider:PreloadAsync(list)
 		end)
+		for _, probe in voiceProbes do
+			probe:Destroy()
+		end
 		preloadDone = true
 	end)
 	local warmShots: { { CFrame | number } } = {}
@@ -543,17 +565,26 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 				slideLabel.BackgroundColor3 = if nimbus then Color3.fromRGB(30, 70, 170) else Color3.fromRGB(235, 238, 245)
 				slideLabel.TextColor3 = if nimbus then Color3.fromRGB(240, 245, 255) else Color3.fromRGB(30, 32, 40)
 			end
-			AudioPlayer.voice(ln, "sarah", { volume = 1.1 })
+			local clip = voiceClips[i]
+			local voice = if clip then AudioPlayer.play(clip, { volume = 1.1 }) else nil
+			local lineStart = os.clock()
+			local spoken = 0
+			if voice then
+				-- The caption comes up with her voice, never ahead of it.
+				AudioPlayer.waitLoaded(voice, VOICE_LOAD_WAIT)
+				spoken = voice.PlaybackRegion.Max - voice.PlaybackRegion.Min
+			end
 			TweenService:Create(caption, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
+			-- The room claps once she has finished the line, not over it.
 			if i == 1 then
-				swellApplause(0.55, 1.6)
+				task.delay(spoken, swellApplause, 0.55, 1.6)
 			elseif i == n then
-				task.delay(1.3, function()
+				task.delay(spoken, function()
 					swellApplause(0.8, 2.4)
 					TweenService:Create(walla, TweenInfo.new(0.8), { Volume = 0.35 }):Play()
 				end)
 			end
-			task.wait(durations[i] - 0.35)
+			task.wait(math.max(0.5, durations[i] - 0.35 - (os.clock() - lineStart)))
 			TweenService:Create(caption, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
 			task.wait(0.35)
 		end

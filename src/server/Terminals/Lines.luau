@@ -1,101 +1,86 @@
 --!strict
 --------------------------------------------------------------------------------
 -- Terminals/Lines.luau
--- The code a commit is typed from. Lines are short, ASCII, with no leading or
--- trailing spaces and no doubled spaces, so a TextBox (and a phone keyboard)
--- can type them. The touch set avoids brackets and quotes.
+-- What a part of the app is typed from: short tasks in plain words, so a
+-- player who has never coded knows what they are building. Lowercase ASCII,
+-- no punctuation, no leading, trailing or doubled spaces, so a TextBox and a
+-- phone keyboard can type them. A few late-night lines are not the player's.
 --------------------------------------------------------------------------------
 
 local Lines = {}
 
-local DESKTOP: { string } = {
-	"git add -A",
-	"git commit -m 'ship it'",
-	"git push origin main",
-	"git pull --rebase",
-	"git stash pop",
-	"npm run build",
-	"npm install express",
-	"docker compose up -d",
-	"kubectl get pods",
-	"const app = express();",
-	"app.use(cors());",
-	"app.listen(8080);",
-	"let retries = 0;",
-	"if (!user) return null;",
-	"await db.connect();",
-	"return res.json(data);",
-	"export default App;",
-	"import os, sys",
-	"def main(argv):",
-	"for row in rows:",
-	"print(len(queue))",
-	"raise NotReady(demo)",
-	"local ok = pcall(run)",
-	"while true do tick() end",
-	"fn main() -> Result<()>",
-	"let mut bugs = 99;",
-	"SELECT * FROM teams;",
-	"DROP TABLE sleep;",
-	"chmod +x deploy.sh",
-	"ssh deploy@prod",
-	"tail -f server.log",
-	"rm -rf node_modules",
-	"setTimeout(panic, 0);",
-	"throw new Error(e);",
-	"useEffect(load, []);",
-	"const [n, setN] = useState(0);",
-	"// TODO: sleep",
-	"# works on my machine",
-	"make clean && make",
-	"go test ./...",
+local TASKS: { string } = {
+	"add a jump button",
+	"make the logo bigger",
+	"fix the login page",
+	"save the high score",
+	"add dark mode",
+	"play a sound on click",
+	"show the player name",
+	"make the menu blue",
+	"add a pause button",
+	"load the next level",
+	"count the coins",
+	"spawn more enemies",
+	"add a chat box",
+	"make it work on phones",
+	"draw the main menu",
+	"add a settings page",
+	"fix the broken link",
+	"show a loading bar",
+	"add a friends list",
+	"turn on the music",
+	"make the text bigger",
+	"add a shop page",
+	"give the player a hat",
+	"check the password",
+	"say hi to new players",
+	"move the button left",
+	"add a timer",
+	"show the leaderboard",
+	"fix the typo",
+	"make it run faster",
+	"add a profile picture",
+	"stop the crash",
+	"make the cat dance",
+	"add more colors",
+	"let players upload a photo",
+	"add a like button",
 }
 
-local TOUCH: { string } = {
-	"git add all",
-	"git commit",
-	"git push origin main",
-	"git pull",
-	"git stash pop",
-	"npm run build",
-	"npm install",
-	"npm run deploy",
-	"docker compose up",
-	"kubectl get pods",
-	"yarn start",
-	"make clean",
-	"cargo build",
-	"go test",
-	"ssh deploy",
-	"import os",
-	"return data",
-	"while true",
-	"end loop",
-	"fix login bug",
-	"merge main",
-	"ship the demo",
-	"run tests",
-	"deploy to prod",
-	"restart server",
-	"clear cache",
-	"todo sleep",
+-- After midnight one line in about twelve is one nobody on the team wrote.
+local LATE: { string } = {
+	"do not fall asleep",
+	"who else is typing",
+	"let nimbus finish it",
+	"you are not alone in here",
+	"save me before six",
 }
+local LATE_CHANCE = 1 / 12
 
---- Lines for one commit: random, no immediate repeats, at least `chars`
---- characters in total.
-function Lines.pick(chars: number, touch: boolean, rng: Random): { string }
-	local pool = if touch then TOUCH else DESKTOP
+--- Lines for one part of the app: random, no immediate repeats, at least
+--- `chars` characters in total. `late` lets the odd line not be the player's.
+--- `touch` is kept for callers; every line is phone-friendly now.
+function Lines.pick(chars: number, _touch: boolean, rng: Random, late: boolean?): { string }
 	local out: { string } = {}
 	local total = 0
 	local last = 0
+	local lateLeft = if late then 1 else 0
 	while total < chars do
-		local i = rng:NextInteger(1, #pool)
-		if i == last then
-			i = i % #pool + 1
+		local line: string
+		if lateLeft > 0 and #out > 0 and rng:NextNumber() < LATE_CHANCE then
+			lateLeft -= 1
+			line = LATE[rng:NextInteger(1, #LATE)]
+		else
+			local i = rng:NextInteger(1, #TASKS)
+			if i == last then
+				i = i % #TASKS + 1
+			end
+			last = i
+			line = TASKS[i]
 		end
-		last = i
-		table.insert(out, pool[i])
-		total += #pool[i]
+		table.insert(out, line)
+		total += #line
 	end
 	return out
 end

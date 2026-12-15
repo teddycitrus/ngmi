@@ -2,7 +2,7 @@
 -- NimbusHello.luau
 -- Once a night, after the first hours, a monitor the player is looking at
 -- types a line to them by name ("hi <DisplayName>."). When they have read it,
--- it adds "i read your commits." and the screen cuts back to its code.
+-- it adds "i read your code." and the screen cuts back to its code.
 --
 -- Client only, nothing on the server: each player gets their own monitor at
 -- their own moment, and nobody else sees it. The name is the player's own
@@ -180,7 +180,7 @@ local function run(screen: BasePart, side: number)
 	if read then
 		shown = true
 		task.wait(0.8)
-		typeInto(label, first .. "\n", "i read your commits.", screen)
+		typeInto(label, first .. "\n", "i read your code.", screen)
 		task.wait(1.8)
 		AudioPlayer.playAny("sfx_ngmi_glitch_", { parent = screen, volume = 0.5 })
 		for _ = 1, 3 do

@@ -115,8 +115,8 @@ function Credits.compute(
 	local typed = math.max(tally.typedBus, tally.typedStat)
 	local revives = math.min(math.max(tally.revivesBus, tally.revivesStat), MetaConfig.MAX_PAID_REVIVES)
 
-	add("Commits shipped", commits, commits * RATES.perCommitTeam)
-	add("Commits you typed", typed, typed * RATES.perCommitTyped)
+	add("App parts finished", commits, commits * RATES.perCommitTeam)
+	add("Parts you typed", typed, typed * RATES.perCommitTyped)
 	add("Revives", revives, revives * RATES.perRevive)
 	add("Lore found", tally.lore, tally.lore * RATES.perLore)
 	add("Bathroom boss defeated", nil, math.min(tally.bossKills, 1) * RATES.bossKill)

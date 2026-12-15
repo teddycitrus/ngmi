@@ -375,8 +375,10 @@ local function sayLine(text: string)
 		local total = utf8.len(lineLabel.ContentText) or #text
 		-- With a recording, the text keeps pace with the voice (done at 85%).
 		local rate = CHARS_PER_SEC
-		if voiced then
-			local spoken = voiced.PlaybackRegion.Max - voiced.PlaybackRegion.Min
+		local voice = voiced
+		if voice then
+			AudioPlayer.waitLoaded(voice, 2) -- type along with the voice once it starts
+			local spoken = voice.PlaybackRegion.Max - voice.PlaybackRegion.Min
 			rate = math.max(CHARS_PER_SEC * 0.5, total / math.max(0.5, spoken * 0.85))
 		end
 		local t0 = os.clock()

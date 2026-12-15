@@ -59,7 +59,7 @@ function NightObjectives.list(): { Objective }
 		table.insert(out, objective("evening_desk", "Find your desk", found))
 		if found then
 			local first = numberAttr(night, "Commits", 0) >= cap
-			table.insert(out, objective("evening_commit", "Ship your first commit", first))
+			table.insert(out, objective("evening_commit", "Code the first part of your app", first))
 		end
 		return out
 	end
@@ -81,7 +81,7 @@ function NightObjectives.list(): { Objective }
 	local shipped = commits >= needed
 	table.insert(
 		out,
-		objective("night_commits", string.format("Ship commits %d/%d", math.min(commits, needed), needed), shipped)
+		objective("night_commits", string.format("Code your app %d/%d", math.min(commits, needed), needed), shipped)
 	)
 
 	if shipped or (night ~= nil and night:GetAttribute("DemoOpen") == true) then

@@ -35,12 +35,12 @@ MetaConfig.STACK_PRICE = 250
 MetaConfig.MAX_PAID_REVIVES = 5
 
 MetaConfig.Stacks = table.freeze({
-	{ id = "frontend", name = "Frontend", price = 0, effect = "Types commits 25% faster" },
+	{ id = "frontend", name = "Speed Typer", price = 0, effect = "Types code 25% faster" },
 	{ id = "intern", name = "Intern", price = 0, effect = "Carries one extra item" },
-	{ id = "backend", name = "Backend", price = 250, effect = "Repairs a breaker panel with a short hold, no puzzle" },
-	{ id = "devops", name = "DevOps", price = 250, effect = "Sees a power and terminal map on the HUD" },
-	{ id = "designer", name = "Designer", price = 250, effect = "Sprinting and footsteps make far less noise" },
-	{ id = "pm", name = "PM", price = 250, effect = "Pings show through walls" },
+	{ id = "backend", name = "Fixer", price = 250, effect = "Fixes power panels with a short hold, no puzzle" },
+	{ id = "devops", name = "Scout", price = 250, effect = "Sees which floors have power and free computers" },
+	{ id = "designer", name = "Sneaky", price = 250, effect = "Running and footsteps make far less noise" },
+	{ id = "pm", name = "Leader", price = 250, effect = "Pings show through walls" },
 } :: { Item })
 
 -- "none" is the free default in every swag slot except the keyboard, where it
@@ -73,7 +73,7 @@ MetaConfig.Keyboards = table.freeze({
 MetaConfig.Kinds = table.freeze({ "stack", "hoodie", "lanyard", "keyboard" } :: { Kind })
 
 MetaConfig.KindTitle = table.freeze({
-	stack = "Stack",
+	stack = "Role",
 	hoodie = "Hoodie",
 	lanyard = "Lanyard",
 	keyboard = "Keyboard",
@@ -90,11 +90,11 @@ MetaConfig.MAX_NIGHT = 6
 MetaConfig.OVERTIME_LEVEL = 6
 
 MetaConfig.Nights = table.freeze({
-	{ level = 1, name = "Crunch", modifier = "", effect = "5 commits before 6 AM" },
-	{ level = 2, name = "Prod Is Down", modifier = "prod_down", effect = "7 commits before 6 AM" },
+	{ level = 1, name = "Crunch", modifier = "", effect = "Code 5 app parts before 6 AM" },
+	{ level = 2, name = "Server Crash", modifier = "prod_down", effect = "Code 7 app parts before 6 AM" },
 	{ level = 3, name = "Lights Out", modifier = "lights_out", effect = "No flashlights" },
-	{ level = 4, name = "Double Storm", modifier = "double_storm", effect = "A breaker trips every half hour" },
-	{ level = 5, name = "Everyone's NGMI", modifier = "everyone", effect = "Every type from midnight, 7 commits" },
+	{ level = 4, name = "Double Storm", modifier = "double_storm", effect = "The power cuts out every half hour" },
+	{ level = 5, name = "Everyone's NGMI", modifier = "everyone", effect = "Every monster from midnight, 7 app parts" },
 	{ level = 6, name = "Overtime", modifier = "overtime", effect = "No 6 AM. Score is hours survived" },
 } :: { Night })
 

@@ -8,6 +8,7 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 |---|---|---|---|
 | before 2026-12 | Multi-day structure (Day 1, Day 2, Night 2, Day 3) with danger only around minute 8 | Boring: no stakes, nothing to do early, no reason to replay | One night per match, commits as the goal, ladder of nights, credits and lore |
 | 2026-12-15 | All-Nighter cold open: wake at 11:58 PM, blackout 40 s later, monsters 2 minutes in | "No intro, no buildup, immediately puts you into the game" | Evening act (9 PM keynote, calm lit free roam, escalating beats, doze at 11:54). Never cut the slow build without asking |
+| 2026-12-15 | Coder jargon in the goal and UI: "ship commits", git and npm commands to type, "Main is frozen for review", roles named Frontend, DevOps, PM | Most players are kids who do not know what JS or a commit is | Plain words: "Code your app 3/5", tasks like "add a jump button", roles named for what they do. Jargon only as flavour in lore and NPC banter |
 | before 2026-12 | Taglines, subtitles, death screen subtext in menus | User rule: no filler subtext in UI | Titles and real content only |
 | before 2026-12 | Night transition filmed in a plain-part room off map | Did not look like the venue | Build cutscene sets from the real Venue furniture templates |
 | before 2026-12 | Friend avatars as NPCs, short NPCs | Looked wrong | Layered-clothing outfits at adult height |
@@ -27,6 +28,11 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 - `Clone()` of a named NPC comes out black. Copy part colours from the source.
 - Roblox draws at most 31 Highlights at once. Server-side AlwaysOnTop panel highlights with a fill showed every tripped panel on every floor as unexplained orange boxes and used up that budget. Panel markers are now client-side, outline only, same floor and within 90 studs.
 - A UIStroke ignores TextTransparency, so faded labels left a dark ghost of the text. `UITheme.textShadow` now ties the stroke to the text.
+
+## Audio sync
+
+- Voice lines "cut out" in the keynote. `AudioPlayer.play` started its Debris timer at the Play call, so a sheet still loading lost the end of its line, and captions hid on the same clock. The clean-up and captions now start from `AudioPlayer.waitLoaded`, and the opening preloads its voice sheet under the cover.
+- Applause swelled over the organizer's first and last lines and buried her words. Crowd reactions start when the line ends.
 
 ## Tooling mistakes
 

@@ -872,6 +872,60 @@
     ]
    }
   },
+  "vo_keynote": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_keynote.ogg",
+   "seconds": 56.1,
+   "clips": {
+    "vo_jordan_38c886c92d": [
+     0.0,
+     6.2
+    ],
+    "vo_sarah_0397b927c6": [
+     6.5,
+     8.335
+    ],
+    "vo_sarah_045db8e74e": [
+     8.635,
+     13.735
+    ],
+    "vo_sarah_04a387ce8a": [
+     14.035,
+     17.158
+    ],
+    "vo_sarah_0b85b8ffd5": [
+     17.458,
+     21.758
+    ],
+    "vo_sarah_283ba00753": [
+     22.058,
+     27.858
+    ],
+    "vo_sarah_4cfeaa0828": [
+     28.158,
+     30.632
+    ],
+    "vo_sarah_538c6ec7f2": [
+     30.932,
+     36.132
+    ],
+    "vo_sarah_68001ff63d": [
+     36.432,
+     42.532
+    ],
+    "vo_sarah_7dd8364f84": [
+     42.832,
+     47.132
+    ],
+    "vo_sarah_8da00e284f": [
+     47.432,
+     52.332
+    ],
+    "vo_sarah_ff144fc613": [
+     52.632,
+     55.841
+    ]
+   }
+  },
   "vo_max": {
    "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_max.ogg",
    "seconds": 62.4,

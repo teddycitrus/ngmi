@@ -3,7 +3,7 @@
 -- Lobby/MetaBar.luau
 -- The strip along the bottom of the lobby menu and the panel it opens:
 --
---   CREDITS | NIGHT n: name | STACK: name | SWAG TABLE | LEADERBOARD
+--   CREDITS | NIGHT n: name | ROLE: name | SWAG TABLE | LEADERBOARD
 --           | LORE n/16 | WATCH THE OPENING
 --
 -- Each button except the last opens its panel above the bar (Lobby/
@@ -46,7 +46,7 @@ type Tab = { id: string, width: number, title: string }
 
 local TABS: { Tab } = {
 	{ id = "night", width = 0.20, title = "Night ladder" },
-	{ id = "stack", width = 0.17, title = "Stack" },
+	{ id = "stack", width = 0.17, title = "Role" },
 	{ id = "swag", width = 0.12, title = "Swag table" },
 	{ id = "ranks", width = 0.13, title = "Leaderboard" },
 	{ id = "lore", width = 0.10, title = "Lore board" },
@@ -259,7 +259,7 @@ function MetaBar.build(
 		local profile = ProfileClient.get()
 		credits.Text = ProfileClient.formatNumber(profile.credits) .. " CR"
 		local stack = MetaConfig.find("stack", profile.equipped.stack or "")
-		buttons.stack.Text = "STACK: " .. string.upper(if stack then stack.name else "none")
+		buttons.stack.Text = "ROLE: " .. string.upper(if stack then stack.name else "none")
 		buttons.lore.Text = string.format("LORE %d/%d", ProfileClient.loreCount(), LoreConfig.COUNT)
 		local party = if typeof(lastState) == "table" then lastState.party else nil
 		local level = if typeof(party) == "table" and typeof(party.night) == "number" then party.night else 1

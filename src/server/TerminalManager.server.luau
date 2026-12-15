@@ -162,7 +162,7 @@ local function refresh(t: Terminal)
 	local usable = active and floorPowered(station.floor) and not projectDone()
 	-- a frozen terminal keeps its prompt, so pressing it can say why
 	station.prompt.Enabled = usable and #t.members < MAX_MEMBERS
-	station.prompt.ActionText = if #t.members > 0 then "Pair up" else "Commit"
+	station.prompt.ActionText = if #t.members > 0 then "Help code" else "Code"
 	Picker.setCue(station, if not usable then "off" elseif #t.members > 0 then "busy" else "free")
 	station.model:SetAttribute("InUse", #t.members > 0)
 end
@@ -232,7 +232,10 @@ local function join(player: Player, t: Terminal)
 		return
 	end
 	if #t.lines == 0 then
-		t.lines = Lines.pick(NEED, touchPlayers[player] == true, rng)
+		local folder = nightFolder()
+		local hour = folder and folder:GetAttribute("Hour")
+		local late = typeof(hour) == "number" and hour >= 1
+		t.lines = Lines.pick(NEED, touchPlayers[player] == true, rng, late)
 		t.line, t.pos, t.work = 1, 0, 0
 	end
 	table.insert(t.members, player)

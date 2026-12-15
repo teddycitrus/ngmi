@@ -322,7 +322,7 @@ local NPCConfig: NPCConfigType = {
 					},
 				},
 				megacorp = {
-					text = "It writes code. It's been at every hackathon this year, reading every commit. Tonight it's learning from all of you.",
+					text = "It writes code. It's been at every hackathon this year, reading everyone's code. Tonight it's learning from all of you.",
 					gestures = { "explain", "shrug", "neck" },
 					listen = "rest",
 					options = {

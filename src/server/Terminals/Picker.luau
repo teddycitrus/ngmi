@@ -143,8 +143,8 @@ function Picker.dress(model: Model, desk: BasePart, floor: number, id: string): 
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TerminalPrompt"
-	prompt.ActionText = "Commit"
-	prompt.ObjectText = "Terminal"
+	prompt.ActionText = "Code"
+	prompt.ObjectText = "Computer"
 	prompt.HoldDuration = 0.3
 	prompt.MaxActivationDistance = 7
 	prompt.RequiresLineOfSight = false

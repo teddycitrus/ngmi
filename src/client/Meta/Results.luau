@@ -47,10 +47,10 @@ local function outcomeText(payload: Payload): (string, Color3)
 	elseif payload.outcome == "true" then
 		return if payload.madeIt then "Nimbus shut down" else "Nimbus shut down without you", C.Good
 	elseif payload.outcome == "won" then
-		return if payload.madeIt then "Demo shipped" else "The team shipped without you",
+		return if payload.madeIt then "App finished" else "The team finished without you",
 			if payload.madeIt then C.Good else C.Warn
 	end
-	return "Not shipped", C.Danger
+	return "App not finished", C.Danger
 end
 
 local function row(parent: Instance, order: number, left: string, right: string, color: Color3, bold: boolean?): Frame

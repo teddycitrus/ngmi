@@ -70,11 +70,11 @@ whisper.TextTransparency = 1
 local lesson = centered("Lesson", 0.3, 22, { size = 16, color = UITheme.Color.Text })
 lesson.Position = UDim2.new(0.5, 0, 0.3, 210)
 local LESSONS: { [string]: string } = {
-	crunch = "The Crunch is blind. It hunts noise. Walk, don't sprint.",
-	merge = "Merge Conflicts come in pairs. Watch one, and the other comes from behind.",
-	loop = "When a corridor's lights flicker, the Loop rushes it. Get into a room.",
-	bloom = "Sleepers wake to running and to light. Walk past them, flashlight off.",
-	turned = "That was a teammate. Turned players hunt the living.",
+	crunch = "The Crunch is blind but hears everything. Walk, don't run.",
+	merge = "Merge Conflicts come in twos. While you watch one, the other sneaks up behind you.",
+	loop = "When the hallway lights flicker, the Loop is coming. Get into a room.",
+	bloom = "Running and flashlights wake the sleepers. Walk past them with your light off.",
+	turned = "That was a teammate. Players who turn hunt everyone else.",
 }
 
 local track = Instance.new("Frame")

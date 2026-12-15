@@ -8,7 +8,6 @@
 --------------------------------------------------------------------------------
 
 local ContentProvider = game:GetService("ContentProvider")
-local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 
 local Library = require(script.Parent:WaitForChild("Library"))
@@ -24,6 +23,8 @@ export type Opts = {
 }
 
 -- clip id prefix -> clip ids, built on first use
+local LOAD_TIMEOUT = 15 -- a sound that has not loaded by then is dropped
+
 local prefixCache: { [string]: { string } } = {}
 local rng = Random.new()
 
@@ -80,9 +81,30 @@ function AudioPlayer.play(key: string, opts: Opts?): Sound?
 	sound.Parent = o.parent or SoundService
 	sound:Play()
 	local clip = Library.clips[key]
-	local length = if clip then clip.to - clip.from else 30
-	Debris:AddItem(sound, length / sound.PlaybackSpeed + 0.5)
+	-- The clean-up timer starts once the audio has loaded, not now: a sheet
+	-- still downloading would otherwise lose the end of its line.
+	task.spawn(function()
+		AudioPlayer.waitLoaded(sound, LOAD_TIMEOUT)
+		local length = if clip then clip.to - clip.from elseif sound.TimeLength > 0 then sound.TimeLength else 30
+		task.wait(length / math.max(0.05, sound.PlaybackSpeed) + 0.5)
+		if sound.Parent then
+			sound:Destroy()
+		end
+	end)
 	return sound
+end
+
+--- Yield until a sound's audio has loaded (so it is really playing), at most
+--- `timeout` seconds. Returns whether it loaded.
+function AudioPlayer.waitLoaded(sound: Sound, timeout: number): boolean
+	if sound.IsLoaded then
+		return true
+	end
+	local by = os.clock() + timeout
+	while not sound.IsLoaded and sound.Parent ~= nil and os.clock() < by do
+		task.wait()
+	end
+	return sound.IsLoaded
 end
 
 --- Every clip id that starts with a prefix ("sfx_step_tile_" -> its takes).
