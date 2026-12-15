@@ -13,7 +13,7 @@
 --
 -- Ceiling and emergency fixtures are left alone: VenueLights, PowerManager
 -- and the emergency strobe own those. Exit signs are battery backed, so they
--- keep their glow and their lit text. Everything is put back when the night
+-- keep their glow and their lit text, and anything marked KeepsGlow is skipped. Everything is put back when the night
 -- ends.
 --------------------------------------------------------------------------------
 
@@ -29,6 +29,10 @@ local active = false
 local function ownedFixture(inst: Instance): boolean
 	local node: Instance? = inst
 	while node and node ~= workspace do
+		-- something that glows on purpose through the blackout (ProjectorNight)
+		if node:GetAttribute("KeepsGlow") == true then
+			return true
+		end
 		for _, tag in OWNED_TAGS do
 			if CollectionService:HasTag(node, tag) then
 				return true
