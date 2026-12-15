@@ -4,25 +4,27 @@
 -- A lightweight, testing-only admin/debug overlay.
 --
 -- Features:
---   • Side panel (collapsible) with buttons to skip the match to any phase
---     (LOBBY → DAY1 → DAY2 → NIGHT2 → DAY3), i.e. "jump to different times".
---   • Fly toggle    — anchors the HumanoidRootPart and flies via WASD + Space/Ctrl.
---   • Noclip toggle — walk through walls without flying.
---   • Speed control — adjusts fly speed.
+--   • Side panel (collapsible) with buttons to skip the match to any phase.
+--     A match is LOBBY, NIGHT2, DAY3; DAY1 and DAY2 are reachable only here.
+--   • Night tools: skip the night clock to the next hour, and set the night
+--     ladder level (1 to 6; applies to the running night at once).
+--   • Fly toggle   , anchors the HumanoidRootPart and flies via WASD + Space/Ctrl.
+--   • Noclip toggle, walk through walls without flying.
+--   • Speed control, adjusts fly speed.
 --   • Press V to free / lock the mouse cursor (so you can click these buttons
 --     while the game is in its normal first-person mouse-lock).
 --
--- Only drawn for admins (see DebugConfig — always on in Studio, allowlist on a
+-- Only drawn for admins (see DebugConfig, always on in Studio, allowlist on a
 -- live server). Phase skips are validated again server-side, so this panel
 -- existing on a non-admin client would still do nothing.
 --------------------------------------------------------------------------------
 
-local Players           = game:GetService("Players")
-local RunService        = game:GetService("RunService")
-local UserInputService  = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local GameConfig  = require(ReplicatedStorage.Shared.GameConfig)
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local DebugConfig = require(ReplicatedStorage.Shared.DebugConfig)
 local CursorManager = require(ReplicatedStorage.Shared.CursorManager)
 local UITheme = require(ReplicatedStorage.Shared.UITheme)
@@ -35,17 +37,17 @@ if not DebugConfig.isAdmin(localPlayer) then
 end
 
 local playerGui = localPlayer:WaitForChild("PlayerGui")
-local Remotes   = ReplicatedStorage:WaitForChild("Remotes")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local AdminCommand = Remotes:WaitForChild("AdminCommand") :: RemoteEvent
 
 --------------------------------------------------------------------------------
 -- Theme
 --------------------------------------------------------------------------------
-local COL_HEADER  = UITheme.Color.Danger
+local COL_HEADER = UITheme.Color.Danger
 local COL_SUBTEXT = UITheme.Color.Faint
-local COL_TEXT    = UITheme.Color.Text
+local COL_TEXT = UITheme.Color.Text
 local PANEL_WIDTH = 176
-local ROW_HEIGHT  = 24
+local ROW_HEIGHT = 24
 
 --- Toggle buttons tint green while on; everything else stays neutral.
 local function setToggleLook(btn: TextButton, on: boolean)
@@ -82,7 +84,9 @@ end
 --- flying, as a belt-and-braces measure on top of anchoring the root).
 local function setCharacterCanCollide(canCollide: boolean)
 	local char = getCharacter()
-	if not char then return end
+	if not char then
+		return
+	end
 	for _, part in char:GetDescendants() do
 		if part:IsA("BasePart") then
 			-- The HumanoidRootPart is non-collidable by default; leave it that way
@@ -124,12 +128,18 @@ end
 
 -- Per-frame fly movement (WASD relative to camera, Space up, LeftCtrl down).
 RunService.RenderStepped:Connect(function(dt: number)
-	if not flying then return end
+	if not flying then
+		return
+	end
 	local root = getRoot()
-	if not root then return end
+	if not root then
+		return
+	end
 
 	local cam = workspace.CurrentCamera
-	if not cam then return end
+	if not cam then
+		return
+	end
 
 	local dir = Vector3.zero
 	local function held(key: Enum.KeyCode): boolean
@@ -164,7 +174,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 end)
 
 --------------------------------------------------------------------------------
--- Noclip — re-assert CanCollide=false every step while active (the Humanoid
+-- Noclip, re-assert CanCollide=false every step while active (the Humanoid
 -- keeps trying to turn collisions back on).
 --------------------------------------------------------------------------------
 RunService.Stepped:Connect(function()
@@ -201,7 +211,9 @@ local function setCursorFree(free: boolean)
 end
 
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-	if gameProcessed then return end
+	if gameProcessed then
+		return
+	end
 	if input.KeyCode == Enum.KeyCode.V then
 		setCursorFree(not cursorFree)
 	end
@@ -317,16 +329,53 @@ minimizeBtn.TextSize = 12
 makeLabel("PHASE", COL_SUBTEXT, 10, 18)
 
 local PHASES = {
-	{ name = "Lobby",            id = GameConfig.Phase.LOBBY },
-	{ name = "Day 1, dusk",      id = GameConfig.Phase.DAY1 },
-	{ name = "Day 2, daytime",   id = GameConfig.Phase.DAY2 },
-	{ name = "Night 2, 12 AM",   id = GameConfig.Phase.NIGHT2 },
-	{ name = "Day 3, ending",    id = GameConfig.Phase.DAY3 },
+	{ name = "Lobby", id = GameConfig.Phase.LOBBY },
+	{ name = "Night, 11:58 PM", id = GameConfig.Phase.NIGHT2 },
+	{ name = "Results", id = GameConfig.Phase.DAY3 },
+	{ name = "Day 1 (legacy)", id = GameConfig.Phase.DAY1 },
+	{ name = "Day 2 (legacy)", id = GameConfig.Phase.DAY2 },
 }
 
 for _, phase in PHASES do
 	makeButton(phase.name, ROW_HEIGHT, function()
 		AdminCommand:FireServer({ cmd = "setPhase", phase = phase.id })
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- Night section: hour skip and the night ladder level
+--------------------------------------------------------------------------------
+makeLabel("NIGHT", COL_SUBTEXT, 10, 18)
+
+makeButton("Skip to next hour", ROW_HEIGHT, function()
+	AdminCommand:FireServer({ cmd = "skipHour" })
+end)
+
+do
+	-- One button that cycles the ladder level 1 to 6. The label follows the
+	-- level the server actually runs (ReplicatedStorage.Night.Level).
+	local MAX_LEVEL = 6
+	local level = 1
+	local levelBtn: TextButton
+	levelBtn = makeButton("Night level: 1", ROW_HEIGHT, function()
+		level = level % MAX_LEVEL + 1
+		levelBtn.Text = "Night level: " .. level
+		AdminCommand:FireServer({ cmd = "setNightLevel", level = level })
+	end)
+	task.spawn(function()
+		local night = ReplicatedStorage:WaitForChild("Night", 120)
+		if not night then
+			return
+		end
+		local function sync()
+			local current = night:GetAttribute("Level")
+			if typeof(current) == "number" then
+				level = math.clamp(current, 1, MAX_LEVEL)
+				levelBtn.Text = "Night level: " .. level
+			end
+		end
+		night:GetAttributeChangedSignal("Level"):Connect(sync)
+		sync()
 	end)
 end
 
@@ -418,7 +467,7 @@ local hint = makeLabel("Press V to click these buttons.", COL_SUBTEXT, 10, 16)
 hint.FontFace = UITheme.Font.Regular
 
 --------------------------------------------------------------------------------
--- Minimize / expand — collapse to just the header bar to get it out of the way.
+-- Minimize / expand, collapse to just the header bar to get it out of the way.
 --------------------------------------------------------------------------------
 local minimized = false
 local function setMinimized(m: boolean)
@@ -434,4 +483,4 @@ minimizeBtn.Activated:Connect(function()
 	setMinimized(not minimized)
 end)
 
-print("[AdminPanel] Debug tools ready — press V to free the cursor.")
+print("[AdminPanel] Debug tools ready, press V to free the cursor.")

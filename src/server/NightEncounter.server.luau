@@ -1,7 +1,12 @@
 --!strict
 --------------------------------------------------------------------------------
 -- NightEncounter.server.luau
--- The last night's first scare, once per player.
+-- The old night's first scare, once per player. RETIRED from the match: the
+-- All-Nighter opens with the cold open and the midnight first turn instead
+-- (Night/Director owns NightReleased now). This script stays dormant unless
+-- the ServerComm attribute StaffEncounter is set to true before NIGHT2
+-- starts, and it must not be switched on in a real match: it would hold
+-- NightReleased back from the Director.
 --
 -- A little after Night 2 begins, the first of the sane NPCs a player sees
 -- (one of the staff still cowering somewhere) runs up to them. When it
@@ -124,7 +129,11 @@ local function seenBy(player: Player, list: { Candidate }): Candidate?
 		local nr = rootOf(c.model)
 		if nr and levelOf(nr.Position.Y) == levelOf(root.Position.Y) then
 			local to = nr.Position + Vector3.new(0, 1.5, 0) - head.Position
-			if to.Magnitude <= SIGHT_RANGE and to.Unit:Dot(look) > SIGHT_DOT and clearLine(head.Position, head.Position + to, { char :: Model, c.model }) then
+			if
+				to.Magnitude <= SIGHT_RANGE
+				and to.Unit:Dot(look) > SIGHT_DOT
+				and clearLine(head.Position, head.Position + to, { char :: Model, c.model })
+			then
 				return c
 			end
 		end
@@ -354,7 +363,7 @@ Remote.OnServerEvent:Connect(function(player: Player, msg: any)
 end)
 
 phaseBus.Event:Connect(function(phase: number)
-	if phase == NIGHT2 and not active then
+	if phase == NIGHT2 and not active and serverComm:GetAttribute("StaffEncounter") == true then
 		active = true
 		workspace:SetAttribute("NightReleased", nil)
 		graceOver = false
@@ -389,4 +398,4 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	done[player] = nil
 end)
 
-print("[NightEncounter] Ready")
+print("[NightEncounter] Dormant (retired from the match path)")

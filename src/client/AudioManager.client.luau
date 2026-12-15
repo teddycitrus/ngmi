@@ -43,23 +43,23 @@ local localPlayer = Players.LocalPlayer
 -- into SFX_Breathing.
 local ASSET_IDS = {
 	-- Background music (APM Music — long licensed tracks, mood-matched)
-	BGM_Day1       = "rbxassetid://1838030000", -- "Neon Lights" — synthy hackathon energy
-	BGM_Day2       = "rbxassetid://1845695000", -- "Bright And Carefree" — daytime coding
-	BGM_Night2     = "rbxassetid://1847725000", -- "Disturbed Mind" — dark/tense horror
-	BGM_Day3       = "rbxassetid://1840515000", -- "Glory" — triumphant ending
+	BGM_Day1 = "rbxassetid://1838030000", -- "Neon Lights" — synthy hackathon energy
+	BGM_Day2 = "rbxassetid://1845695000", -- "Bright And Carefree" — daytime coding
+	BGM_Night2 = "rbxassetid://1847725000", -- "Disturbed Mind" — dark/tense horror
+	BGM_Day3 = "rbxassetid://1840515000", -- "Glory" — triumphant ending
 
 	-- Sound effects (Roblox first-party unless noted)
-	SFX_Thunder    = "rbxassetid://12222030",    -- Roblox HalloweenThunder
-	SFX_Heartbeat  = "rbxassetid://9125402735",  -- ProSoundEffects deep distant thumping
-	SFX_Footstep   = "rbxassetid://12221962",    -- Roblox minifig footsteps
-	SFX_Spray      = "rbxassetid://12222095",    -- Roblox rocket whoosh (aerosol hiss)
-	SFX_Scream     = "rbxassetid://12222242",    -- Roblox vocal "uuhhh"
-	SFX_PowerDown  = "rbxassetid://11984254",    -- Roblox CinematicBoom
-	SFX_StaticBuzz = "rbxassetid://12222019",    -- Roblox HalloweenLightning crackle
-	SFX_Click      = "rbxassetid://12221967",    -- Roblox button.wav
+	SFX_Thunder = "rbxassetid://12222030", -- Roblox HalloweenThunder
+	SFX_Heartbeat = "rbxassetid://9125402735", -- ProSoundEffects deep distant thumping
+	SFX_Footstep = "rbxassetid://12221962", -- Roblox minifig footsteps
+	SFX_Spray = "rbxassetid://12222095", -- Roblox rocket whoosh (aerosol hiss)
+	SFX_Scream = "rbxassetid://12222242", -- Roblox vocal "uuhhh"
+	SFX_PowerDown = "rbxassetid://11984254", -- Roblox CinematicBoom
+	SFX_StaticBuzz = "rbxassetid://12222019", -- Roblox HalloweenLightning crackle
+	SFX_Click = "rbxassetid://12221967", -- Roblox button.wav
 	SFX_FlashlightClick = "rbxassetid://12221967", -- button.wav pitched per press; swap for a dedicated switch click
-	SFX_Achievement = "rbxassetid://12222253",   -- Roblox victory.wav
-	SFX_Breathing  = "rbxassetid://9125402735",  -- ProSoundEffects deep thumping (NGMI dread)
+	SFX_Achievement = "rbxassetid://12222253", -- Roblox victory.wav
+	SFX_Breathing = "rbxassetid://9125402735", -- ProSoundEffects deep thumping (NGMI dread)
 }
 
 --------------------------------------------------------------------------------
@@ -67,10 +67,10 @@ local ASSET_IDS = {
 --------------------------------------------------------------------------------
 
 local SOUND_GROUPS = {
-	Music   = { Volume = 0.4 },
-	SFX     = { Volume = 0.7 },
+	Music = { Volume = 0.4 },
+	SFX = { Volume = 0.7 },
 	Ambient = { Volume = 0.5 },
-	Voice   = { Volume = 0.8 },
+	Voice = { Volume = 0.8 },
 }
 
 --------------------------------------------------------------------------------
@@ -108,8 +108,6 @@ local sounds: { [string]: Sound } = {}
 
 -- Currently playing BGM track name (or nil)
 local currentBGMName: string? = nil
--- The night transition cutscene is running (set on its trigger, cleared at NIGHT2).
-local nightIntroPlaying = false
 
 -- Night2 loop control flags
 local nightAudioActive: boolean = false
@@ -158,6 +156,8 @@ local function createAllSounds()
 	createSound("BGM_Day3", ASSET_IDS.BGM_Day3, "Music", true)
 	-- The bad ending's own track; the horror track until the recording is uploaded.
 	createSound("BGM_Bad", ASSET_IDS.BGM_Night2, "Music", true)
+	-- 5 AM crunch time; the horror track until the recording is uploaded.
+	createSound("BGM_Crunch", ASSET_IDS.BGM_Night2, "Music", true)
 
 	-- SFX (one-shot)
 	createSound("SFX_Thunder", ASSET_IDS.SFX_Thunder, "SFX", false)
@@ -227,7 +227,7 @@ end
 
 --- Stop all BGM tracks immediately.
 local function stopAllBGM()
-	for _, name in { "BGM_Day1", "BGM_Day2", "BGM_Night2", "BGM_Day3", "BGM_Bad" } do
+	for _, name in { "BGM_Day1", "BGM_Day2", "BGM_Night2", "BGM_Day3", "BGM_Bad", "BGM_Crunch" } do
 		local sound = sounds[name]
 		if sound and sound.IsPlaying then
 			sound:Stop()
@@ -279,8 +279,7 @@ local function getNearestNGMIDistance(): number?
 
 	for entity in ngmiSet do
 		if entity:IsA("Model") then
-			local root = entity:FindFirstChild("HumanoidRootPart") :: BasePart?
-				or entity.PrimaryPart
+			local root = entity:FindFirstChild("HumanoidRootPart") :: BasePart? or entity.PrimaryPart
 			if root then
 				local dist = (root.Position - playerPos).Magnitude
 				if nearestDist == nil or dist < (nearestDist :: number) then
@@ -347,20 +346,16 @@ local function startProximityAudio()
 		-- Distorted breathing — only audible inside BREATHING_NEAR_DISTANCE, and
 		-- it ramps up hard (and breathes faster) the closer the NGMI gets.
 		if breathing then
-			local bt = 1 - math.clamp(
-				(dist - PROXIMITY_MIN_DISTANCE) / (BREATHING_NEAR_DISTANCE - PROXIMITY_MIN_DISTANCE),
-				0, 1
-			)
+			local bt = 1
+				- math.clamp((dist - PROXIMITY_MIN_DISTANCE) / (BREATHING_NEAR_DISTANCE - PROXIMITY_MIN_DISTANCE), 0, 1)
 			local bIntensity = bt * bt
 			breathing.Volume = BREATHING_MAX_VOLUME * bIntensity
 			breathing.PlaybackSpeed = 0.85 + bIntensity * 0.45
 		end
 
 		-- Calculate intensity: 1.0 at min distance, 0.0 at max distance
-		local t = 1 - math.clamp(
-			(dist - PROXIMITY_MIN_DISTANCE) / (PROXIMITY_MAX_DISTANCE - PROXIMITY_MIN_DISTANCE),
-			0, 1
-		)
+		local t = 1
+			- math.clamp((dist - PROXIMITY_MIN_DISTANCE) / (PROXIMITY_MAX_DISTANCE - PROXIMITY_MIN_DISTANCE), 0, 1)
 
 		-- Apply with easing for more dramatic ramp-up at close range
 		local intensity = t * t -- quadratic for more punch when close
@@ -486,10 +481,7 @@ local function applyCorruptionDistortion()
 			elapsed += dt
 
 			if distortionEffect then
-				distortionEffect.Level = math.clamp(
-					(elapsed / rampDuration) * targetLevel,
-					0, 1
-				)
+				distortionEffect.Level = math.clamp((elapsed / rampDuration) * targetLevel, 0, 1)
 			end
 		end
 	end)
@@ -573,6 +565,88 @@ local function playFootstep()
 end
 
 --------------------------------------------------------------------------------
+-- The All-Nighter timeline (ReplicatedStorage.Night, written by the Director)
+--------------------------------------------------------------------------------
+
+-- Crunch time alarm: a distant looping alarm under the crunch track.
+local alarm: Sound? = nil
+local function setAlarm(on: boolean)
+	if on and not alarm then
+		local AudioPlayer =
+			require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Audio"):WaitForChild("Player"))
+		local sound = Instance.new("Sound")
+		sound.Name = "CrunchAlarm"
+		sound.Looped = true
+		sound.Volume = 0
+		sound.SoundGroup = soundGroups["Ambient"]
+		if not AudioPlayer.apply(sound, "sfx_alarm_crunch") then
+			sound:Destroy()
+			return
+		end
+		sound.Parent = SoundService
+		sound:Play()
+		fadeVolume(sound, 0.22, 3)
+		alarm = sound
+	elseif not on and alarm then
+		local sound = alarm
+		alarm = nil
+		fadeVolume(sound, 0, 1.5).Completed:Connect(function()
+			sound:Destroy()
+		end)
+	end
+end
+
+local lastHour = -1
+local function onNightHour(hour: number)
+	if currentPhase ~= 3 then -- NIGHT2
+		lastHour = hour
+		return
+	end
+	if lastHour < 0 and hour >= 0 then
+		-- Midnight: the blackout. Horror track and the night loops start.
+		playPowerDown()
+		task.delay(1, function()
+			if currentPhase == 3 and currentBGMName ~= "BGM_Crunch" then
+				crossfadeBGM("BGM_Night2")
+				startNightAudio()
+			end
+		end)
+	end
+	lastHour = hour
+end
+
+local function watchNight(night: Instance)
+	night:GetAttributeChangedSignal("Hour"):Connect(function()
+		local hour = night:GetAttribute("Hour")
+		if type(hour) == "number" then
+			onNightHour(hour)
+		end
+	end)
+	night:GetAttributeChangedSignal("Crunch"):Connect(function()
+		local on = night:GetAttribute("Crunch") == true
+		if on and currentPhase == 3 then
+			crossfadeBGM("BGM_Crunch")
+			setAlarm(true)
+		elseif not on then
+			setAlarm(false)
+		end
+	end)
+	night:GetAttributeChangedSignal("Outcome"):Connect(function()
+		local outcome = night:GetAttribute("Outcome")
+		if outcome ~= nil and outcome ~= "" then
+			setAlarm(false)
+		end
+	end)
+end
+
+task.spawn(function()
+	local night = ReplicatedStorage:WaitForChild("Night", math.huge)
+	if night then
+		watchNight(night)
+	end
+end)
+
+--------------------------------------------------------------------------------
 -- Phase Transition Handler
 --------------------------------------------------------------------------------
 
@@ -590,33 +664,34 @@ local function onPhaseChanged(phase: number)
 
 	if phase == 1 then -- DAY1
 		crossfadeBGM("BGM_Day1")
-
 	elseif phase == 2 then -- DAY2
 		crossfadeBGM("BGM_Day2")
-
 	elseif phase == 3 then -- NIGHT2
-		-- Power-down boom, unless the night transition cutscene is still
-		-- playing: NIGHT2 starts mid-scene and the scene has its own strike.
-		if not nightIntroPlaying then
-			playPowerDown()
+		-- The All-Nighter opens at 11:58 PM with the lights on (Night.Hour -1):
+		-- no music, just room tone. The blackout at midnight (onNightHour)
+		-- brings the power-down boom and the horror track. An admin jump that
+		-- lands past midnight starts the night audio at once.
+		local night = ReplicatedStorage:FindFirstChild("Night")
+		local hour = night and night:GetAttribute("Hour")
+		if type(hour) ~= "number" or hour >= 0 then
+			task.delay(1, function()
+				if currentPhase == 3 then -- NIGHT2
+					crossfadeBGM("BGM_Night2")
+					startNightAudio()
+				end
+			end)
+		else
+			stopAllBGM()
 		end
-		nightIntroPlaying = false
-
-		-- Short delay then start horror BGM
-		task.delay(1, function()
-			if currentPhase == 3 then -- NIGHT2
-				crossfadeBGM("BGM_Night2")
-				startNightAudio()
-			end
-		end)
-
 	elseif phase == 4 then -- DAY3
 		crossfadeBGM("BGM_Day3")
-
 	elseif phase == 0 then -- LOBBY
 		stopAllBGM()
 		stopNightAudio()
 		removeCorruptionDistortion()
+	end
+	if phase ~= 3 then
+		setAlarm(false)
 	end
 end
 
@@ -672,6 +747,7 @@ do
 		BGM_Night2 = "music_night",
 		BGM_Day3 = "music_true_ending",
 		BGM_Bad = "music_bad_ending",
+		BGM_Crunch = "music_crunch_time",
 		SFX_Thunder = "sfx_thunder_close_1",
 		SFX_Heartbeat = "sfx_heartbeat",
 		SFX_Spray = "sfx_spray_1",
@@ -715,14 +791,16 @@ end)
 -- triumphant track for the horror one.
 CutsceneTrigger.OnClientEvent:Connect(function(data: any)
 	if type(data) == "table" and data.cutscene == "nightTransition" then
-		nightIntroPlaying = true
 		removeCorruptionDistortion()
 		crossfadeBGM("BGM_Night2")
 	end
 end)
 EndingTrigger.OnClientEvent:Connect(function(data: any)
-	if type(data) == "table" and data.ending == "bad" then
+	-- The All-Nighter sends won / true / lost; "bad" is the old Day 3 name.
+	if type(data) == "table" and (data.ending == "bad" or data.ending == "lost") then
 		crossfadeBGM("BGM_Bad")
+	elseif type(data) == "table" and (data.ending == "won" or data.ending == "true") then
+		crossfadeBGM("BGM_Day3")
 	end
 end)
 

@@ -4,22 +4,22 @@
 -- Drives the working elevator cars that MapBuilder constructs.
 --
 -- Contract (set up by MapBuilder.buildElevators):
---   • Each car is a Model tagged TAGS.ELEVATOR_CAR, with attribute ElevatorId and
+--   * Each car is a Model tagged TAGS.ELEVATOR_CAR, with attribute ElevatorId and
 --     a PrimaryPart named "CarFloor".
---   • Every button (per-floor call buttons in the shaft + destination buttons
+--   * Every button (per-floor call buttons in the shaft + destination buttons
 --     inside the car) is a BasePart tagged TAGS.ELEVATOR_CALL carrying a child
 --     ProximityPrompt plus attributes ElevatorId (string) and TargetY (number =
 --     the world-Y the CarFloor should travel to).
 --
 -- Pressing any button rides that elevator to the requested Y, carrying along any
--- player standing inside the car. Load order with MapBuilder doesn't matter — we
+-- player standing inside the car. Load order with MapBuilder doesn't matter, we
 -- pick up existing tagged instances and also listen for ones added later.
 --------------------------------------------------------------------------------
 
 local CollectionService = game:GetService("CollectionService")
-local RunService        = game:GetService("RunService")
-local TweenService      = game:GetService("TweenService")
-local Players           = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
@@ -115,7 +115,7 @@ local function ride(id: string, targetY: number)
 		if a >= 1 then
 			conn:Disconnect()
 			moving[id] = false
-			-- arrived — open the doors at this floor
+			-- arrived, open the doors at this floor
 			setDoors(id, targetY, true)
 		end
 	end)

@@ -1,7 +1,8 @@
 --!strict
 --------------------------------------------------------------------------------
 -- Objectives/ObjectivePlan.luau
--- What ObjectivesUI shows each phase. The list is generated per phase from a
+-- What ObjectivesUI shows in the admin-only day phases (the night's list is
+-- Objectives/NightObjectives). The list is generated per phase from a
 -- plan of anchors (always first), a pool of required tasks, and optional bonus
 -- tasks that are randomly included and shuffled, so no two runs read exactly
 -- the same. Each coding phase also has a gated final task that stays hidden
@@ -55,15 +56,6 @@ local PHASE_PLAN: { [number]: PhasePlan } = {
 			{ id = "chair_hoarder", text = "Bonus: hoard folding chairs (0/4)" },
 		},
 		final = { id = "code_wave2", text = "Ship it: finish your project (100%)" },
-	},
-	[3] = {
-		anchors = { { id = "survive", text = "SURVIVE until dawn", passive = true } },
-		pool = {
-			{ id = "repair_panels", text = "Restore the power: fix panels" },
-			{ id = "repair_servers", text = "Repair the servers" },
-		},
-		bonus = {},
-		final = { id = "keep_coding", text = "Recompile: finish your project" },
 	},
 	[4] = {
 		anchors = { { id = "present", text = "Present your project" } },

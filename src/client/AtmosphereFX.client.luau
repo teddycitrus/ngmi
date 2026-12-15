@@ -64,6 +64,9 @@ local FLICKER_GAP: { [number]: { number } } = {
 	[PHASE_NIGHT2] = { 3, 8 },
 }
 local FLICKER_GAP_CORRUPTION = { 2, 6 }
+-- 11:58 PM to midnight the power is still on: the storm only troubles the
+-- lights now and then, and there is no ground fog yet.
+local FLICKER_GAP_LATE = { 6, 14 }
 local FLICKER_RANGE = 55
 local SPARK_CHANCE = 0.35
 
@@ -173,10 +176,28 @@ local filterChar: Model | false | nil = false
 -- Phase application
 --------------------------------------------------------------------------------
 
+--- True from midnight on (Night.Hour >= 0). Without the Night folder the
+--- whole night counts as dark, as it used to.
+local function nightIsDark(): boolean
+	local night = ReplicatedStorage:FindFirstChild("Night")
+	local hour = night and night:GetAttribute("Hour")
+	return not (typeof(hour) == "number" and hour < 0)
+end
+
+local function flickerGap(): { number }?
+	if corruption then
+		return FLICKER_GAP_CORRUPTION
+	end
+	if currentPhase == PHASE_NIGHT2 and not nightIsDark() then
+		return FLICKER_GAP_LATE
+	end
+	return FLICKER_GAP[currentPhase]
+end
+
 local function applyPhase()
 	dust.Rate = if corruption then DUST_RATE_CORRUPTION else (DUST_RATE[currentPhase] or 0)
 
-	fogOn = corruption or currentPhase == PHASE_NIGHT2
+	fogOn = corruption or (currentPhase == PHASE_NIGHT2 and nightIsDark())
 	fog.Rate = if fogOn then FOG_RATE else 0
 	fog.Color = ColorSequence.new(if corruption then Color3.fromRGB(70, 86, 78) else Color3.fromRGB(42, 48, 62))
 end
@@ -199,7 +220,9 @@ RunService.Heartbeat:Connect(function()
 			local character = Players.LocalPlayer.Character
 			if character ~= filterChar then
 				filterChar = character
-				fogParams.FilterDescendantsInstances = if character then { character, dustPart, fogPart } else { dustPart, fogPart }
+				fogParams.FilterDescendantsInstances = if character
+					then { character, dustPart, fogPart }
+					else { dustPart, fogPart }
 			end
 			local hit = workspace:Raycast(camPos, Vector3.new(0, -20, 0), fogParams)
 			if hit then
@@ -362,11 +385,11 @@ end
 
 task.spawn(function()
 	while true do
-		local gap = if corruption then FLICKER_GAP_CORRUPTION else FLICKER_GAP[currentPhase]
+		local gap = flickerGap()
 		if gap then
 			task.wait(rng:NextNumber(gap[1], gap[2]))
 			-- Re-check: the phase may have moved on while waiting.
-			if corruption or FLICKER_GAP[currentPhase] then
+			if flickerGap() then
 				local fixture = pickFixture()
 				if fixture then
 					flicker(fixture)
@@ -401,6 +424,15 @@ end)
 CorruptionStarted.OnClientEvent:Connect(function()
 	if currentPhase == PHASE_DAY2 then
 		corruption = true
+		applyPhase()
+	end
+end)
+
+-- Midnight turns the ground fog on.
+task.spawn(function()
+	local night = ReplicatedStorage:WaitForChild("Night", 120)
+	if night then
+		night:GetAttributeChangedSignal("Hour"):Connect(applyPhase)
 		applyPhase()
 	end
 end)

@@ -44,9 +44,14 @@ local function currentPhase(): number
 	return if value and value:IsA("IntValue") then value.Value else GameConfig.Phase.LOBBY
 end
 
---- A loaded character whose humanoid is at 0 health. No character (between
---- loads, or a lobby-only player) is not dead.
+--- A loaded character whose humanoid is at 0 health, or a player who has
+--- Turned (at night nobody dies: a downed human's health is pinned at 1 and
+--- bleeding out turns them). No character (between loads, or a lobby-only
+--- player) is not dead.
 local function isDead(player: Player): boolean
+	if player:GetAttribute("Turned") == true then
+		return true
+	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	return humanoid ~= nil and humanoid.Health <= 0

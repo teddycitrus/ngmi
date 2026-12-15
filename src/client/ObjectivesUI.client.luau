@@ -5,13 +5,11 @@
 	screen. Shows phase-specific objectives that update as the game phase changes.
 
 	Behaviour:
-	  * Procedural per phase: the objective list is generated each phase from a
-	    plan of anchors (always first), a pool of required tasks, and optional
-	    bonus tasks that are randomly included and shuffled, so no two runs read
-	    exactly the same.
-	  * Gated final task: each coding phase has a final coding task that stays
-	    hidden until every required (non-bonus) objective is complete, then pops
-	    into the bar with a pulse.
+	  * The night (NIGHT2, the whole match): restore power, ship commits, get to
+	    the demo room. Built from replicated state by Objectives/NightObjectives.
+	  * The admin-only day phases: generated per phase from a plan of anchors,
+	    required tasks and shuffled bonus tasks (Objectives/ObjectivePlan), with
+	    a gated final coding task that appears once everything required is done.
 	  * Toggle with J: press J to hide/show the whole panel. A small hint above
 	    the panel always shows the keybind while objectives are active.
 	  * Collapsible via header click; checkboxes fill green on completion.
@@ -27,6 +25,7 @@ local UITheme = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("U
 local Objectives = script.Parent:WaitForChild("Objectives")
 local ObjectivePlan = require(Objectives:WaitForChild("ObjectivePlan"))
 local ObjectivesPanel = require(Objectives:WaitForChild("ObjectivesPanel"))
+local NightObjectives = require(Objectives:WaitForChild("NightObjectives"))
 
 type Objective = ObjectivePlan.Objective
 
@@ -304,15 +303,18 @@ end
 -- ============================================================
 -- PHASE TRANSITION
 -- ============================================================
+local PHASE_NIGHT = 3
+
 local function setPhase(phase: number)
 	currentPhase = phase
 
 	-- Header turns red during NIGHT2.
-	local headerTarget = if phase == 3 then HEADER_COLOR_NIGHT else HEADER_COLOR_DEFAULT
+	local headerTarget = if phase == PHASE_NIGHT then HEADER_COLOR_NIGHT else HEADER_COLOR_DEFAULT
 	TweenService:Create(headerLabel, TweenInfo.new(0.5), { TextColor3 = headerTarget }):Play()
 
-	-- Regenerate this phase's objectives procedurally and rebuild the rows.
-	objectives = ObjectivePlan.generate(phase)
+	-- The night's list comes from replicated state; the day phases generate
+	-- theirs procedurally.
+	objectives = if phase == PHASE_NIGHT then NightObjectives.list() else ObjectivePlan.generate(phase)
 	rebuildRows()
 	layoutPanel(false)
 	applyVisibility()
@@ -336,6 +338,41 @@ local function setPhase(phase: number)
 		end
 	end
 end
+
+-- Night state changed: update rows in place, or rebuild when a row was added
+-- or dropped (the new one pulses).
+NightObjectives.watch(function()
+	if currentPhase ~= PHASE_NIGHT then
+		return
+	end
+	local fresh = NightObjectives.list()
+	local same = #fresh == #objectives
+	for i, obj in fresh do
+		if not same or objectives[i].id ~= obj.id then
+			same = false
+			break
+		end
+	end
+	if same then
+		objectives = fresh
+		for _, obj in fresh do
+			refreshObjective(obj.id)
+		end
+		return
+	end
+	local had: { [string]: boolean } = {}
+	for _, obj in objectives do
+		had[obj.id] = true
+	end
+	objectives = fresh
+	rebuildRows()
+	layoutPanel(true)
+	for _, obj in fresh do
+		if not had[obj.id] then
+			pulseRow(obj.id)
+		end
+	end
+end)
 
 -- ============================================================
 -- COLLAPSE / EXPAND + J TOGGLE
@@ -407,15 +444,6 @@ CodingProgress.OnClientEvent:Connect(function(data: { completion: number?, block
 			w2.completed = true
 		end
 		refreshObjective("code_wave2")
-	end
-
-	local kc = findObjective("keep_coding")
-	if kc then
-		kc.dynamicText = string.format("Recompile: finish your project (%d%%)", pct)
-		if pct >= 100 then
-			kc.completed = true
-		end
-		refreshObjective("keep_coding")
 	end
 
 	maybeRevealGated()

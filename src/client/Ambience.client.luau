@@ -69,7 +69,14 @@ end
 
 local function kindAt(pos: Vector3): string
 	for _, r in rooms do
-		if pos.X >= r.minX and pos.X <= r.maxX and pos.Z >= r.minZ and pos.Z <= r.maxZ and pos.Y >= r.y - 1 and pos.Y <= r.y + 14 then
+		if
+			pos.X >= r.minX
+			and pos.X <= r.maxX
+			and pos.Z >= r.minZ
+			and pos.Z <= r.maxZ
+			and pos.Y >= r.y - 1
+			and pos.Y <= r.y + 14
+		then
 			return r.kind
 		end
 	end
@@ -100,7 +107,12 @@ local function mixFor(kind: string): { [string]: number }
 		return {}
 	end
 	local mix: { [string]: number }
-	if phase == GameConfig.Phase.NIGHT2 then
+	-- The All-Nighter's cold open (Night.Hour -1, 11:58 PM) still has the
+	-- lights on and the crowd typing: the day mix until the midnight blackout.
+	local night = ReplicatedStorage:FindFirstChild("Night")
+	local hour = night and night:GetAttribute("Hour")
+	local coldOpen = type(hour) == "number" and hour < 0
+	if phase == GameConfig.Phase.NIGHT2 and not coldOpen then
 		mix = table.clone(NIGHT[kind] or NIGHT.default)
 	else
 		mix = table.clone(DAY[kind] or DAY.corridor)

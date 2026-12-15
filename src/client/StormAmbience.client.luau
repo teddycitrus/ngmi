@@ -7,7 +7,9 @@
 --   rain     heavy rainfall, always there, much louder at the outer walls
 --   glass    rain hitting a window, only close to an exterior pane
 --   rumble   a distant thunder bed under everything
---   claps    a thunderclap every 15-40 s, loudest at the perimeter
+--   claps    a thunderclap every 15-40 s, loudest at the perimeter, and one
+--            on cue at midnight and whenever the storm trips a breaker
+--            (a floor's FloorPower going false)
 --
 -- Deep inside the building the storm is quiet and muffled (an equalizer cuts
 -- the highs), and it opens up as the player nears the perimeter ring and the
@@ -155,6 +157,46 @@ RunService.Heartbeat:Connect(function(dt: number)
 		clap.PlaybackSpeed = 0.85 + math.random() * 0.25
 		clap:Play()
 	end
+end)
+
+--- A thunderclap now (the Heartbeat loop plays it and schedules the next).
+local lastCue = 0
+local function clapNow()
+	local now = os.clock()
+	if active and now - lastCue > 2 then
+		lastCue = now
+		nextClap = now
+	end
+end
+
+local function nightHour(): number
+	local night = ReplicatedStorage:FindFirstChild("Night")
+	local hour = night and night:GetAttribute("Hour")
+	return if typeof(hour) == "number" then hour else -1
+end
+
+for floor = 0, 2 do
+	local name = "FloorPower" .. floor
+	workspace:GetAttributeChangedSignal(name):Connect(function()
+		if workspace:GetAttribute(name) == false and nightHour() >= 0 then
+			clapNow()
+		end
+	end)
+end
+
+task.spawn(function()
+	local night = ReplicatedStorage:WaitForChild("Night", 120)
+	if not night then
+		return
+	end
+	local last = nightHour()
+	night:GetAttributeChangedSignal("Hour"):Connect(function()
+		local hour = nightHour()
+		if last < 0 and hour >= 0 then
+			clapNow() -- midnight: the strike that takes the power
+		end
+		last = hour
+	end)
 end)
 
 local function onPhase(phase: number)

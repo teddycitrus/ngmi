@@ -19,8 +19,10 @@
 --   • Owns exactly three effect instances, named GameColorCorrection / GameBloom
 --     / GameBlur. Other systems layer their OWN separately-named effects on top
 --     (NGMIProximityCC, DamageColorCorrection, VFXGlitchCC), never reuse these.
---   • Emergency strobe + glitch loops during corruption and NIGHT2
---   • Ceiling lights off / emergency lights on for NIGHT2
+--   • The night has three looks (Lighting/NightLook, from the Night folder):
+--     lights on at 11:58 PM, the blackout at midnight (a lightning flash, then
+--     ceiling lights off on unpowered floors, emergency lights, strobe and
+--     glitch loops), and the alarm from 5 AM
 --------------------------------------------------------------------------------
 
 local Lighting = game:GetService("Lighting")
@@ -31,6 +33,7 @@ local TweenService = game:GetService("TweenService")
 local LightingProfiles = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LightingProfiles"))
 local VenueLights = require(script.Parent:WaitForChild("Lighting"):WaitForChild("VenueLights"))
 local Blackout = require(script.Parent:WaitForChild("Lighting"):WaitForChild("Blackout"))
+local NightLook = require(script.Parent:WaitForChild("Lighting"):WaitForChild("NightLook"))
 
 -- Remotes
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -50,6 +53,11 @@ local PHASE_NIGHT2 = 3
 local TRANSITION_SECONDS = 2.5 -- every normal phase change
 local CORRUPTION_SECONDS = 10 -- the DAY2 corruption creep
 local BOOT_SECONDS = 0 -- initial apply, no tween
+local BLACKOUT_SECONDS = 0.35 -- midnight: the lights die fast
+local BLACKOUT_FLASH = 0.12 -- the lightning flash just before they do
+-- The server sets Night.Hour and then cuts the floor power in the same
+-- frame; wait for both to arrive before reading FloorPower.
+local BLACKOUT_SETTLE = 0.3
 
 -- Effect instance names. CutsceneManager resolves these by name, do not rename.
 local NAME_COLOR_CORRECTION = "GameColorCorrection"
@@ -57,16 +65,13 @@ local NAME_BLOOM = "GameBloom"
 local NAME_BLUR = "GameBlur"
 local NAME_ATMOSPHERE = "GameAtmosphere"
 
--- Glitch effect timing
-local GLITCH_MIN_INTERVAL = 5
+local GLITCH_MIN_INTERVAL = 5 -- glitch effect timing
 local GLITCH_MAX_INTERVAL = 20
-
---------------------------------------------------------------------------------
--- State
---------------------------------------------------------------------------------
 
 local currentPhase: number = PHASE_LOBBY
 local corruptionActive: boolean = false
+local nightStage: NightLook.Stage? = nil -- the night look applied right now
+local nightToken: number = 0
 local glitchToken: number = 0
 local activeTweens: { Tween } = {}
 
@@ -312,6 +317,73 @@ local function runGlitchLoop()
 end
 
 --------------------------------------------------------------------------------
+-- The night's looks
+--------------------------------------------------------------------------------
+
+local function applyNightStage(stage: NightLook.Stage, duration: number)
+	nightStage = stage
+	stopGlitchLoop()
+	VenueLights.stopStrobe()
+	NightLook.setAlarm(false)
+
+	if stage == "late" then
+		-- 11:58 PM: the power is still on.
+		applyProfile(NightLook.LATE_NIGHT, duration)
+		VenueLights.setCeiling(true)
+		VenueLights.setEmergency(false)
+		Blackout.set(false)
+		return
+	end
+
+	applyPhaseProfile(PHASE_NIGHT2, duration)
+	VenueLights.cutUnpowered()
+	VenueLights.setEmergency(true)
+	Blackout.set(true)
+	runGlitchLoop()
+	if stage == "crunch" then
+		VenueLights.startAlarm()
+		NightLook.setAlarm(true)
+	else
+		VenueLights.startStrobe()
+	end
+end
+
+--- The Night folder moved on (midnight, crunch time, or an admin skip).
+local function onNightStageChanged()
+	if currentPhase ~= PHASE_NIGHT2 then
+		return
+	end
+	local stage = NightLook.stage()
+	if stage == nightStage then
+		return
+	end
+	nightToken += 1
+	local token = nightToken
+	if nightStage == "late" then
+		-- Midnight: one flash of lightning, then every floor goes dark.
+		nightStage = stage
+		task.delay(BLACKOUT_SETTLE, function()
+			if token ~= nightToken or currentPhase ~= PHASE_NIGHT2 then
+				return
+			end
+			cancelActiveTweens()
+			colorCorrection.Brightness = 0.35
+			task.wait(BLACKOUT_FLASH)
+			if token == nightToken and currentPhase == PHASE_NIGHT2 then
+				applyNightStage(NightLook.stage(), BLACKOUT_SECONDS)
+			end
+		end)
+	elseif stage == "crunch" and nightStage == "dark" then
+		-- Already dark: only the alarm comes on.
+		nightStage = stage
+		VenueLights.startAlarm()
+		NightLook.setAlarm(true)
+	else
+		applyNightStage(stage, TRANSITION_SECONDS)
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Phase transition handler
 --------------------------------------------------------------------------------
 
@@ -325,19 +397,23 @@ local function onPhaseChanged(phase: number)
 	currentPhase = phase
 	corruptionActive = false
 
+	nightToken += 1
+	if phase == PHASE_NIGHT2 then
+		applyNightStage(NightLook.stage(), TRANSITION_SECONDS)
+		print("[LightingController] Night look: " .. tostring(nightStage))
+		return
+	end
+	nightStage = nil
+
 	stopGlitchLoop()
 	VenueLights.stopStrobe()
+	NightLook.setAlarm(false)
 
 	applyPhaseProfile(phase, TRANSITION_SECONDS)
 
-	local night = phase == PHASE_NIGHT2
-	VenueLights.setCeiling(not night)
-	VenueLights.setEmergency(night)
-	Blackout.set(night)
-	if night then
-		runGlitchLoop()
-		VenueLights.startStrobe()
-	end
+	VenueLights.setCeiling(true)
+	VenueLights.setEmergency(false)
+	Blackout.set(false)
 
 	print(string.format("[LightingController] Phase %d → profile %s", phase, LightingProfiles.getProfileName(phase)))
 end
@@ -415,5 +491,6 @@ GameStateChanged.OnClientEvent:Connect(function(data: any)
 end)
 
 CorruptionStarted.OnClientEvent:Connect(onCorruptionStarted)
+NightLook.watch(onNightStageChanged)
 
 print("[LightingController] Initialised, Future lighting, atmosphere and post-processing ready")

@@ -9,17 +9,19 @@
 	All tables are deep-frozen to prevent accidental mutation at runtime.
 ]]
 
+local NightConfig = require(script.Parent:WaitForChild("NightConfig"))
+
 export type PhaseId = number
 
 ----------------------------------------------------------------------
 -- Phase Enum
 ----------------------------------------------------------------------
--- Represents the five distinct stages of a match:
+-- A match is one night: LOBBY, then NIGHT2, then DAY3.
 --   LOBBY  → waiting room / queue screen
---   DAY1   → 3rd-person exploration, meet NPCs, learn the venue
---   DAY2   → coding & scavenging; corruption begins halfway through
---   NIGHT2 → 1st-person survival horror against NGMI entities
---   DAY3   → ending cutscene determined by player performance
+--   NIGHT2 → the All-Nighter, 11:58 PM to 6:00 AM (server/Night/Director)
+--   DAY3   → results: ending cutscene, results screen, back to the lobby
+--   DAY1   → exploration, meet NPCs (admin panel only; no match passes here)
+--   DAY2   → coding & scavenging (admin panel only)
 ----------------------------------------------------------------------
 local Phase: { [string]: PhaseId } = {
 	LOBBY = 0,
@@ -38,12 +40,14 @@ local PHASE_ORDER: { PhaseId } = { Phase.LOBBY, Phase.DAY1, Phase.DAY2, Phase.NI
 -- Phase Timing (real-world seconds each phase lasts)
 ----------------------------------------------------------------------
 -- DAY3 is 0 because it's a non-interactive cutscene whose length is
--- driven by the cinematic system, not a countdown timer.
+-- driven by the cinematic system, not a countdown timer. NIGHT2 follows
+-- NightConfig.Clock: the cold open plus six in-game hours (760 s). The
+-- Director ends the night; on Overtime it never expires.
 ----------------------------------------------------------------------
 local PhaseDuration: { [PhaseId]: number } = {
 	[Phase.DAY1] = 180, -- 3 minutes
 	[Phase.DAY2] = 600, -- 10 minutes
-	[Phase.NIGHT2] = 900, -- 15 minutes
+	[Phase.NIGHT2] = NightConfig.Clock.coldOpen + NightConfig.Clock.endHour * NightConfig.Clock.secondsPerHour,
 	[Phase.DAY3] = 0, -- cutscene (no timer)
 }
 
@@ -61,7 +65,7 @@ export type TimeRange = {
 local PhaseTimeRanges: { [PhaseId]: TimeRange } = {
 	[Phase.DAY1] = { Start = 18, End = 21 }, -- late afternoon → dusk
 	[Phase.DAY2] = { Start = 9, End = 24 }, -- morning → midnight
-	[Phase.NIGHT2] = { Start = 0, End = 8 }, -- midnight → dawn
+	[Phase.NIGHT2] = { Start = 0, End = 6 }, -- the Director's clock replaces this in a match
 	[Phase.DAY3] = { Start = 8, End = 16 }, -- morning → afternoon
 }
 
@@ -132,7 +136,7 @@ local NGMI: NGMIConfig = {
 -- Match Queue Sizes
 ----------------------------------------------------------------------
 -- Supported party sizes for matchmaking. Solo is valid; duos or full
--- squads of 4 are also supported. No trios — odd numbers are cursed.
+-- squads of 4 are also supported. No trios, odd numbers are cursed.
 ----------------------------------------------------------------------
 local QueueSizes: { number } = { 1, 2, 4 }
 
@@ -226,7 +230,7 @@ local NGMISpawn: NGMISpawnConfig = {
 }
 
 ----------------------------------------------------------------------
--- Map dimensions (studs) — used by MapBuilder
+-- Map dimensions (studs), used by MapBuilder
 ----------------------------------------------------------------------
 local MAP = {
 	MAIN_HALL = { width = 200, depth = 150, wallHeight = 20, wallThickness = 2 },
@@ -242,7 +246,7 @@ local MAP = {
 }
 
 ----------------------------------------------------------------------
--- Colors — corporate conference-centre palette
+-- Colors, corporate conference-centre palette
 ----------------------------------------------------------------------
 local COLORS = {
 	WALL = Color3.fromRGB(220, 220, 225),

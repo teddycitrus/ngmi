@@ -1,23 +1,33 @@
 --!strict
 --------------------------------------------------------------------------------
 -- GameStateManager.server.luau
--- Central server-side game controller for "Not Gonna Make It"
+-- Central server-side game controller for "Not Gonna Make It".
 --
--- Implements the core state machine: LOBBY → DAY1 → DAY2 → NIGHT2 → DAY3
--- Manages per-match state, per-player data, phase transitions, timers,
--- in-game clock computation, NGMI spawning, sabotage events, and ending
--- evaluation.
+-- A match is one night: LOBBY, then NIGHT2 (the All-Nighter, 11:58 PM to
+-- 6:00 AM, run by Night/Director), then DAY3 (results). DAY1 and DAY2 stay in
+-- the state machine for the admin panel only; no match passes through them.
+--
+-- This script owns the phase and the match roster. Everything inside the
+-- night (clock, hours, storm, outcome) belongs to Night/Director, which
+-- calls back here when the outcome is decided.
 --------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CollectionService = game:GetService("CollectionService")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local DebugConfig = require(ReplicatedStorage.Shared.DebugConfig)
 local ServerRole = require(script.Parent:WaitForChild("ServerRole"))
 local BadgeManager = require(script.Parent:WaitForChild("BadgeManager"))
+local ServerComm = require(script.Parent:WaitForChild("ServerComm"))
+
+local Night = script.Parent:WaitForChild("Night")
+local Director = require(Night:WaitForChild("Director"))
+local Desks = require(Night:WaitForChild("DirectorDesks"))
+local Bootstrap = require(Night:WaitForChild("DirectorBootstrap"))
+
+local Phase = GameConfig.Phase
 
 --------------------------------------------------------------------------------
 -- Remote references (created by Rojo from default.project.json)
@@ -29,34 +39,25 @@ local PhaseTimerSync = Remotes:WaitForChild("PhaseTimerSync") :: RemoteEvent
 local CorruptionStarted = Remotes:WaitForChild("CorruptionStarted") :: RemoteEvent
 local CutsceneTrigger = Remotes:WaitForChild("CutsceneTrigger") :: RemoteEvent
 local EndingTrigger = Remotes:WaitForChild("EndingTrigger") :: RemoteEvent
-local SabotageEvent = Remotes:WaitForChild("SabotageEvent") :: RemoteEvent
 local AdminCommand = Remotes:WaitForChild("AdminCommand") :: RemoteEvent
 
 --------------------------------------------------------------------------------
 -- Server-internal phase bus
+-- The other server subsystems each learn the phase a different way, so the
+-- phase is published through all of them:
+--   ServerStorage.ServerComm.PhaseChanged  (BindableEvent, number)
+--   ReplicatedStorage.CurrentPhase         (IntValue, also read by clients)
+--   GameStateChanged:FireClient            (RemoteEvent)
 --------------------------------------------------------------------------------
--- The other server subsystems (NPCs, NGMIs, Quests, Survival, Coding,
--- Interactions) were each written to learn the current phase a different way.
--- This authority publishes through ALL of them so every subsystem stays in
--- sync without needing to require this Script (which isn't possible):
---   • ServerStorage.ServerComm.PhaseChanged  (BindableEvent, number)
---   • ServerStorage.ServerComm.CorruptionTriggered (BindableEvent)
---   • ReplicatedStorage.CurrentPhase (IntValue)
---   • GameStateChanged:FireClient (RemoteEvent → clients)
---------------------------------------------------------------------------------
-
-local ServerComm = require(script.Parent:WaitForChild("ServerComm"))
 local serverComm = ServerComm.folder()
-local ensureBindable = ServerComm.bus
+local PhaseChangedBus = ServerComm.bus("PhaseChanged")
+local CorruptionBus = ServerComm.bus("CorruptionTriggered")
+local StartMatchBus = ServerComm.bus("StartMatch")
+local AdvanceBus = ServerComm.bus("RequestAdvance")
+-- PowerManager's flicker bus. The storm (Night/DirectorStorm) fires it now;
+-- created here so a listener that waits for it at load still finds it.
+ServerComm.bus("SabotageTriggered")
 
-local PhaseChangedBus = ensureBindable("PhaseChanged")
-local CorruptionBus = ensureBindable("CorruptionTriggered")
-local StartMatchBus = ensureBindable("StartMatch")
--- Server-side twin of the SabotageEvent remote. A server script can't receive its
--- own FireClient, so PowerManager listens here to drive the light flicker.
-local SabotageBus = ensureBindable("SabotageTriggered")
-
--- Replicated mirror of the phase so QuestManager (and any client) can read it.
 local CurrentPhaseValue: IntValue
 do
 	local existing = ReplicatedStorage:FindFirstChild("CurrentPhase")
@@ -65,488 +66,236 @@ do
 	else
 		local iv = Instance.new("IntValue")
 		iv.Name = "CurrentPhase"
-		iv.Value = GameConfig.Phase.LOBBY
+		iv.Value = Phase.LOBBY
 		iv.Parent = ReplicatedStorage
 		CurrentPhaseValue = iv
 	end
 end
 
---- Publish a phase change to every server subsystem.
+--- Publish a phase change to every server subsystem. Leaving the night halts
+--- the Director; the lobby also puts the Night folder back to its defaults.
 local function publishPhase(phase: number)
+	if phase ~= Phase.NIGHT2 then
+		Director.stop()
+	end
+	if phase == Phase.LOBBY then
+		Director.reset()
+	end
 	CurrentPhaseValue.Value = phase
 	PhaseChangedBus:Fire(phase)
 end
 
 --------------------------------------------------------------------------------
--- Type definitions
+-- Match state
 --------------------------------------------------------------------------------
 export type MatchState = {
 	matchId: string,
 	players: { Player },
 	currentPhase: number,
-	phaseStartTime: number, -- os.clock() when phase began
-	phaseTimer: number, -- seconds remaining in phase
-	gameTime: number, -- in‑game clock hour (0‑24)
+	phaseStartTime: number, -- os.clock() when the phase began
+	phaseTimer: number, -- seconds remaining in the phase
+	gameTime: number, -- in-game clock hour (0 to 24)
 	corruptionTriggered: boolean,
-	sabotageTimer: number,
 	ended: boolean,
 }
 
---------------------------------------------------------------------------------
--- Module‑level state
---------------------------------------------------------------------------------
 local activeMatch: MatchState? = nil
-
--- Unique match IDs
 local matchCounter = 0
 
--- Defined under "Ending evaluation"; transitionTo calls it on DAY3.
-local evaluateEndings: (MatchState) -> ()
+local GameStateManager = {}
 
---------------------------------------------------------------------------------
--- Helpers
---------------------------------------------------------------------------------
-
---- Generate a simple unique match ID
 local function generateMatchId(): string
 	matchCounter += 1
 	return "match_" .. tostring(matchCounter) .. "_" .. tostring(math.floor(os.clock()))
 end
 
---- Compute the in‑game clock hour for the current phase & elapsed time.
---- Uses the linear mapping defined in GameConfig.PhaseTimeRanges.
---- For NIGHT2 the clock wraps past midnight (0→8).
+--- In-game clock hour for the admin-only day phases (linear over the phase).
 local function computeGameClock(phase: number, elapsed: number): number
 	local clockInfo = GameConfig.PhaseTimeRanges[phase]
 	if not clockInfo then
-		return 12 -- safe fallback: noon
+		return 12
 	end
-
 	local duration = GameConfig.PhaseDuration[phase]
 	if not duration or duration <= 0 then
 		return clockInfo.Start
 	end
-
-	local t = math.clamp(elapsed / duration, 0, 1) -- normalised progress
-
-	local startH = clockInfo.Start
-	local endH = clockInfo.End
-
-	-- Handle wrap‑around for night (e.g. 20→6 means 20→30 in linear space)
-	if endH < startH then
-		endH += 24
-	end
-
-	local hour = startH + (endH - startH) * t
-	-- Wrap back into [0, 24) range
-	if hour >= 24 then
-		hour -= 24
-	end
-
-	return hour
+	local t = math.clamp(elapsed / duration, 0, 1)
+	local endH = if clockInfo.End < clockInfo.Start then clockInfo.End + 24 else clockInfo.End
+	return (clockInfo.Start + (endH - clockInfo.Start) * t) % 24
 end
 
---- Format an hour float into "HH:MM" (24‑h) — useful for debug logging
-local function formatClock(hour: number): string
-	local h = math.floor(hour) % 24
-	local m = math.floor((hour % 1) * 60)
-	return string.format("%02d:%02d", h, m)
-end
-
---------------------------------------------------------------------------------
--- Broadcasting
---------------------------------------------------------------------------------
-
---- Send the phase timer sync packet to every player in the match.
---- Fired once per second from the Heartbeat loop.
-local function broadcastTimerSync(match: MatchState)
-	local data = {
-		currentPhase = match.currentPhase,
-		timeRemaining = math.max(0, math.floor(match.phaseTimer)),
-		gameClockTime = match.gameTime,
-	}
-	for _, player in match.players do
-		PhaseTimerSync:FireClient(player, data)
-	end
-end
-
---- Notify all match players of a phase change
-local function broadcastPhaseChange(match: MatchState, newPhase: number)
-	for _, player in match.players do
-		GameStateChanged:FireClient(player, {
-			phase = newPhase,
-			matchId = match.matchId,
-		})
-	end
-end
-
---- Fire a remote to all match players
 local function fireToAll(remote: RemoteEvent, match: MatchState, ...: any)
 	for _, player in match.players do
 		remote:FireClient(player, ...)
 	end
 end
 
-local GameStateManager = {}
-
 --------------------------------------------------------------------------------
--- Phase transition logic
+-- Endings (DAY3)
+-- The Director decided the outcome; each player is told it, plus how they
+-- personally came out of the night.
 --------------------------------------------------------------------------------
-
---- Transition to a new phase. Handles cleanup of the old phase and setup of
---- the new one.
-local function transitionTo(match: MatchState, newPhase: number)
-	print("[GameState] Transitioning from", match.currentPhase, "→", newPhase)
-
-	match.currentPhase = newPhase
-	match.phaseStartTime = os.clock()
-	match.phaseTimer = GameConfig.PhaseDuration[newPhase] or 0
-
-	-- Reset phase‑specific flags
-	if newPhase == GameConfig.Phase.DAY2 then
-		match.corruptionTriggered = false
-	elseif newPhase == GameConfig.Phase.NIGHT2 then
-		match.sabotageTimer = GameConfig.Sabotage.intervalMin
-	end
-
-	-- Broadcast the change to clients…
-	broadcastPhaseChange(match, newPhase)
-	-- …and to every server-side subsystem listening on the phase bus.
-	publishPhase(newPhase)
-
-	-- Phase‑specific entry actions
-	if newPhase == GameConfig.Phase.DAY1 then
-		print("[GameState] DAY1 started — exploration phase (" .. (GameConfig.PhaseDuration[newPhase] or 0) .. "s)")
-	elseif newPhase == GameConfig.Phase.DAY2 then
-		print("[GameState] DAY2 started — coding phase (" .. (GameConfig.PhaseDuration[newPhase] or 0) .. "s)")
-	elseif newPhase == GameConfig.Phase.NIGHT2 then
-		print("[GameState] NIGHT2 started — survival horror (" .. (GameConfig.PhaseDuration[newPhase] or 0) .. "s)")
-	elseif newPhase == GameConfig.Phase.DAY3 then
-		print("[GameState] DAY3 started — evaluating endings")
-		evaluateEndings(match) -- forward‑declared; defined below
-	end
-end
-
---------------------------------------------------------------------------------
--- NIGHT2 sub‑systems: NGMI spawning & sabotage
---------------------------------------------------------------------------------
-
---- Fire a random sabotage event to all players
-local function triggerSabotage(match: MatchState)
-	local sabotageType = GameConfig.SABOTAGE_TYPES[math.random(#GameConfig.SABOTAGE_TYPES)]
-	print("[GameState] Sabotage event:", sabotageType)
-	fireToAll(SabotageEvent, match, { sabotageType = sabotageType })
-	-- Only power sabotages brown out the lights (a WiFi drop leaves them alone).
-	-- nil floor = venue-wide brown-out (this sabotage isn't scoped to a level).
-	if sabotageType == "PowerOutage" or sabotageType == "ServerCrash" then
-		SabotageBus:Fire(nil, 6)
-	end
-end
-
---------------------------------------------------------------------------------
--- Ending evaluation
---------------------------------------------------------------------------------
-
---- Evaluate each player's outcome and fire the EndingTrigger remote.
---- Called upon entering DAY3.
-evaluateEndings = function(match: MatchState)
+local function fireEndings(match: MatchState)
 	match.ended = true
+	local results = Director.lastResults()
+	local outcome = if results then results.outcome else "lost"
+	local needed = if results then math.max(results.commitsNeeded, 1) else 1
+	local completion = if results then math.clamp(results.commits / needed * 100, 0, 100) else 0
+	local won = outcome == "won" or outcome == "true"
 
 	for _, player in match.players do
 		if not player.Parent then
 			continue
-		end -- player left
-
-		-- Completion is CodingGameServer's (locked when the coding phases end);
-		-- alive is the character right now. The old PlayerData fields were
-		-- never written, so every survivor used to get the bad ending.
-		local completion = (player:GetAttribute("FinalProjectCompletion") :: number?)
-			or (player:GetAttribute("ProjectCompletion") :: number?)
-			or 0
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local alive = humanoid ~= nil and humanoid.Health > 0
-
-		local endingType: string
-
-		-- A player who died during the night already saw their death screen (and
-		-- got the matching death badge) — don't replay an ending cutscene on top.
-		-- Of the survivors: shipping 100% is the true ending; anyone who lived but
-		-- shipped nothing has "become an NGMI" (the bad ending).
-		if not alive then
-			continue
-		elseif completion >= GameConfig.COMPLETION_THRESHOLD then
-			endingType = "true"
+		end
+		local entry = results and results.players[player]
+		local human = if entry then entry.human else player:GetAttribute("Turned") ~= true
+		local inDemo = if entry then entry.inDemo else false
+		local madeIt = won and human and inDemo
+		if madeIt then
 			BadgeManager.award(player, GameConfig.BADGES.trueEnding)
-		else
-			endingType = "bad"
+		elseif not human then
 			BadgeManager.award(player, GameConfig.BADGES.becameNGMI)
 		end
-
-		print(
-			"[GameState] Player",
-			player.Name,
-			"→",
-			endingType,
-			"(completion:",
-			completion,
-			"%)"
-		)
-
+		print("[GameState] Ending for", player.Name, "is", outcome, "made it:", madeIt)
 		EndingTrigger:FireClient(player, {
-			ending = endingType,
+			ending = outcome, -- "won", "true" or "lost"
 			projectCompletion = completion,
+			human = human,
+			inDemo = inDemo,
+			madeIt = madeIt,
+			level = if results then results.level else 1,
+			hours = if results then results.hours else 0,
+			commits = if results then results.commits else 0,
+			commitsNeeded = needed,
 		})
 	end
 end
 
 --------------------------------------------------------------------------------
--- Day1 → Day2 sleep transition helper
--- Fires a cutscene trigger so the client can fade‑to‑black / "sleeping…"
+-- Phase transitions
 --------------------------------------------------------------------------------
-local function triggerSleepCutscene(match: MatchState)
-	fireToAll(CutsceneTrigger, match, { cutscene = "sleep" })
-	-- Hold DAY1 until the client cinematic has the player asleep (screen black),
-	-- then DAY2 begins so they wake straight into the morning. (Matches the
-	-- timing of CutsceneManager.playSleepCutscene.)
-	task.wait(9)
+local function transitionTo(match: MatchState, newPhase: number)
+	print("[GameState] Phase", match.currentPhase, "to", newPhase)
+	match.currentPhase = newPhase
+	match.phaseStartTime = os.clock()
+	match.phaseTimer = GameConfig.PhaseDuration[newPhase] or 0
+	if newPhase == Phase.DAY2 then
+		match.corruptionTriggered = false
+	end
+
+	fireToAll(GameStateChanged, match, { phase = newPhase, matchId = match.matchId })
+	publishPhase(newPhase)
+
+	if newPhase == Phase.DAY3 then
+		fireEndings(match)
+	end
 end
 
---------------------------------------------------------------------------------
--- Day2 → Night2 transition cutscene.
--- The client plays a long cinematic (CutsceneManager "nightTransition"): the
--- player dozes off, one hacker turns NGMI and attacks another while a third
--- watches and turns too, a storm kills the power, and the player wakes into
--- the dark. We hold the phase for NIGHT_TRANSITION_HOLD so the flip to NIGHT2
--- lands mid-scene, while the
--- camera is on the off-map cutscene set and the real venue is hidden — the
--- venue is already dark (Night2_Horror lighting) by the time the eyes open.
---------------------------------------------------------------------------------
-local NIGHT_TRANSITION_HOLD = 19 -- seconds; lands as the witness watches, while the venue is still hidden
-
-local function triggerNightTransitionCutscene(match: MatchState)
-	fireToAll(CutsceneTrigger, match, { cutscene = "nightTransition" })
-end
-
---- Open the final night with its transition cutscene: roll the cinematic on
---- every client, hold the current phase while it plays, then begin NIGHT2.
---- Shared by the objective-driven DAY2 completion and the admin "skip to
---- Night 2" command, so a skipped run starts exactly like a played one.
-local function beginNight2WithCutscene(match: MatchState)
+--- Start the night: the Night folder is fresh before any system hears
+--- NIGHT2, every player stands at their desk, then the clock runs.
+local function beginNight(match: MatchState)
+	match.ended = false
+	Director.prepare(match.players)
+	-- Runs inline when the desks already exist (the usual case), so players
+	-- are at their desks before the phase goes out.
 	task.spawn(function()
-		triggerNightTransitionCutscene(match)
-		task.wait(NIGHT_TRANSITION_HOLD)
-		if not match.ended then
-			transitionTo(match, GameConfig.Phase.NIGHT2)
+		Desks.assign(match.players)
+		if activeMatch == match and not match.ended then
+			Desks.place(match.players)
+		end
+	end)
+	transitionTo(match, Phase.NIGHT2)
+	Director.start(function(_results: Director.Results)
+		if activeMatch == match and match.currentPhase == Phase.NIGHT2 then
+			transitionTo(match, Phase.DAY3)
 		end
 	end)
 end
 
---- Open DAY2 with its Day1→Day2 sleep cutscene: roll it on every client, hold
---- DAY1 while it plays, then begin DAY2. Shared by the objective-driven DAY1
---- completion and the admin "skip to Day 2" command, so a skipped run starts
---- exactly like a played one.
+--- Admin-only DAY1 to DAY2: roll the sleep cutscene, hold DAY1 until the
+--- client has the player asleep (CutsceneManager.playSleepCutscene), then DAY2.
 local function beginDay2WithCutscene(match: MatchState)
 	task.spawn(function()
-		triggerSleepCutscene(match) -- fires "sleep" + holds ~9s (player asleep)
-		if not match.ended then
-			transitionTo(match, GameConfig.Phase.DAY2)
+		fireToAll(CutsceneTrigger, match, { cutscene = "sleep" })
+		task.wait(9)
+		if activeMatch == match and not match.ended then
+			transitionTo(match, Phase.DAY2)
 		end
 	end)
 end
 
 --------------------------------------------------------------------------------
--- Main game loop — runs inside a Heartbeat connection
+-- Main loop
 --------------------------------------------------------------------------------
 local lastSyncTime = 0
-local SYNC_INTERVAL = 1 -- broadcast timer sync every 1 second
+local SYNC_INTERVAL = 1
 
-local function onHeartbeat(dt: number)
+RunService.Heartbeat:Connect(function(dt: number)
 	local match = activeMatch
-	if not match or match.ended then
+	if not match or match.ended or match.currentPhase == Phase.LOBBY then
 		return
 	end
-
 	local phase = match.currentPhase
-	if phase == GameConfig.Phase.LOBBY then
-		return
-	end -- lobby doesn't tick
-
 	local elapsed = os.clock() - match.phaseStartTime
-	local duration = GameConfig.PhaseDuration[phase] or 0
 
-	-- Update remaining timer
-	match.phaseTimer = math.max(0, duration - elapsed)
-
-	-- Compute in‑game clock
-	match.gameTime = computeGameClock(phase, elapsed)
-
-	--------------------------------------------------------------------
-	-- Phase‑specific per‑frame logic
-	--------------------------------------------------------------------
-
-	if phase == GameConfig.Phase.DAY2 then
-		-- Corruption trigger at the halfway point
-		if not match.corruptionTriggered and elapsed >= GameConfig.DAY2_CORRUPTION_START then
-			match.corruptionTriggered = true
-			print("[GameState] CORRUPTION triggered at", formatClock(match.gameTime))
-			fireToAll(CorruptionStarted, match)
-			CorruptionBus:Fire()
-		end
-	elseif phase == GameConfig.Phase.NIGHT2 then
-		-- Sabotage events
-		match.sabotageTimer -= dt
-		if match.sabotageTimer <= 0 then
-			match.sabotageTimer = math.random(GameConfig.Sabotage.intervalMin, GameConfig.Sabotage.intervalMax)
-			triggerSabotage(match)
-		end
+	if phase == Phase.NIGHT2 then
+		-- The Director keeps the night's clock and ends the night itself.
+		match.gameTime = Director.clock()
+		match.phaseTimer = Director.timeRemaining()
+	else
+		match.phaseTimer = math.max(0, (GameConfig.PhaseDuration[phase] or 0) - elapsed)
+		match.gameTime = computeGameClock(phase, elapsed)
 	end
 
-	--------------------------------------------------------------------
-	-- Broadcast timer sync every SYNC_INTERVAL seconds
-	--------------------------------------------------------------------
+	-- Admin-only DAY2: corruption at the halfway point.
+	if phase == Phase.DAY2 and not match.corruptionTriggered and elapsed >= GameConfig.DAY2_CORRUPTION_START then
+		match.corruptionTriggered = true
+		fireToAll(CorruptionStarted, match)
+		CorruptionBus:Fire()
+	end
+
 	lastSyncTime += dt
 	if lastSyncTime >= SYNC_INTERVAL then
 		lastSyncTime -= SYNC_INTERVAL
-		broadcastTimerSync(match)
+		fireToAll(PhaseTimerSync, match, {
+			currentPhase = phase,
+			timeRemaining = math.max(0, math.floor(match.phaseTimer)),
+			gameClockTime = match.gameTime,
+		})
 	end
-
-	--------------------------------------------------------------------
-	-- Phase expiry → next phase
-	--------------------------------------------------------------------
-	if duration > 0 and match.phaseTimer <= 0 then
-		-- Only the final night is time-gated. DAY1 and DAY2 advance when their
-		-- objectives are completed (ProgressionManager → RequestAdvance bus below),
-		-- not on a timer.
-		if phase == GameConfig.Phase.NIGHT2 then
-			transitionTo(match, GameConfig.Phase.DAY3)
-		end
-	end
-end
-
-RunService.Heartbeat:Connect(onHeartbeat)
+end)
 
 --------------------------------------------------------------------------------
 -- Match lifecycle
 --------------------------------------------------------------------------------
-
---- Assign each player their own PlayerDesk and publish it so the client can
---- draw a personal "your desk" beacon. Desks are tagged by MapBuilder (which
---- runs asynchronously), so we poll briefly until they exist. Each player gets
---- a free desk (keeping any desk they already hold); the assignment is mirrored onto both the
---- player (AssignedDeskId attribute → replicates to that client) and the desk
---- (OwnerUserId attribute).
-local function assignDesks(players: { Player })
-	local desks: { Instance } = {}
-	for _ = 1, 50 do
-		desks = CollectionService:GetTagged(GameConfig.TAGS.PLAYER_DESK)
-		if #desks > 0 then
-			break
-		end
-		task.wait(0.2)
+local function createMatch(players: { Player }): MatchState?
+	-- Never run two matches at once on a single server.
+	if activeMatch or #players == 0 then
+		return nil
 	end
-	if #desks == 0 then
-		warn("[GameState] No PlayerDesks found — cannot assign desks")
-		return
-	end
-
-	-- Stable order by DeskId so assignment is deterministic
-	table.sort(desks, function(a, b)
-		local ida = (a:GetAttribute("DeskId") :: string?) or a.Name
-		local idb = (b:GetAttribute("DeskId") :: string?) or b.Name
-		return ida < idb
-	end)
-
-	local function idOf(desk: Instance): string
-		return (desk:GetAttribute("DeskId") :: string?) or desk.Name
-	end
-
-	-- Re-run when someone joins mid-match: players who already have a desk
-	-- keep it, newcomers get a free one. Owners who left lose theirs.
-	local taken: { [Instance]: Player } = {}
-	local pending: { Player } = {}
-	for _, player in players do
-		local current = player:GetAttribute("AssignedDeskId")
-		local kept = false
-		for _, desk in desks do
-			if idOf(desk) == current and not taken[desk] then
-				taken[desk] = player
-				kept = true
-				break
-			end
-		end
-		if not kept then
-			table.insert(pending, player)
-		end
-	end
-	for _, player in pending do
-		local desk: Instance? = nil
-		for _, d in desks do
-			if not taken[d] then
-				desk = d
-				break
-			end
-		end
-		-- More players than desks: share, round robin.
-		local index = table.find(players, player) or 1
-		local chosen = desk or desks[(index - 1) % #desks + 1]
-		taken[chosen] = taken[chosen] or player
-		player:SetAttribute("AssignedDeskId", idOf(chosen))
-	end
-	for _, desk in desks do
-		local owner = taken[desk]
-		desk:SetAttribute("OwnerUserId", if owner then owner.UserId else nil)
-	end
-end
-
---- Start a new match with the given players.
---- This is called by the MatchmakingManager once a lobby fills up.
-function GameStateManager.startMatch(players: { Player })
-	-- Idempotent: never run two matches at once on a single server.
-	if activeMatch then
-		return
-	end
-	if #players == 0 then
-		return
-	end
-
 	local match: MatchState = {
 		matchId = generateMatchId(),
 		players = players,
-		currentPhase = GameConfig.Phase.LOBBY,
+		currentPhase = Phase.LOBBY,
 		phaseStartTime = os.clock(),
 		phaseTimer = 0,
-		gameTime = 18, -- 6 PM lobby
+		gameTime = 18,
 		corruptionTriggered = false,
-		sabotageTimer = GameConfig.Sabotage.intervalMin,
 		ended = false,
 	}
-
 	activeMatch = match
 	print("[GameState] Match", match.matchId, "created with", #players, "player(s)")
-
-	-- Give every player their own desk + beacon (async; desks build on a delay)
-	task.spawn(assignDesks, players)
-
-	-- Immediately transition to DAY1
-	transitionTo(match, GameConfig.Phase.DAY1)
+	return match
 end
 
---- Drop a player from the active match roster. Returns true when that left
---- the roster empty.
-local function removeFromMatch(player: Player): boolean
-	local match = activeMatch
-	if not match then
-		return false
+--- Start a new match with the given players: straight into the night.
+function GameStateManager.startMatch(players: { Player })
+	local match = createMatch(players)
+	if match then
+		beginNight(match)
 	end
-	local idx = table.find(match.players, player)
-	if idx then
-		table.remove(match.players, idx)
-	end
-	return #match.players == 0
 end
 
---- Clean up after a match ends or a player leaves
 function GameStateManager.endMatch()
 	if activeMatch then
 		print("[GameState] Match", activeMatch.matchId, "ended")
@@ -555,250 +304,166 @@ function GameStateManager.endMatch()
 	end
 end
 
---------------------------------------------------------------------------------
--- Player connection handling
---------------------------------------------------------------------------------
-
-Players.PlayerRemoving:Connect(function(player)
-	if removeFromMatch(player) then
-		GameStateManager.endMatch()
-	end
-end)
-
---------------------------------------------------------------------------------
--- Reserved match-server bootstrap
--- On a reserved server the matched party is teleported in to play immediately.
--- Wait a short grace period for everyone to arrive, then start the match once.
--- (On a lobby server / in Studio this stays dormant — matches there are kicked
--- off by LobbyManager through the StartMatch bus below.)
---------------------------------------------------------------------------------
-if ServerRole.isMatchServer then
-	local MATCH_START_GRACE = 0.5 -- seconds after the whole party has loaded
-	local MAX_PARTY_WAIT = 20 -- stop waiting for a party member who never arrives
-	local MAX_LOAD_WAIT = 60 -- start anyway if someone's client never reports loaded
-
-	-- Clients fire ClientReady from their loading screen once the venue and
-	-- its assets have loaded. The opening only starts when everyone has.
-	local ClientReady = Remotes:WaitForChild("ClientReady") :: RemoteEvent
-	local loaded: { [Player]: boolean } = {}
-
-	-- The lobby sends the party size along as teleport data.
-	local expectedPartySize = 1
-	local firstArrival: number? = nil
-	local startScheduled = false
-
-	local function readPartySize(player: Player)
-		local ok, joinData = pcall(function()
-			return player:GetJoinData()
-		end)
-		local teleportData = ok and typeof(joinData) == "table" and (joinData :: any).TeleportData
-		local size = typeof(teleportData) == "table" and (teleportData :: any).queueSize
-		if typeof(size) == "number" then
-			expectedPartySize = math.max(expectedPartySize, math.clamp(math.floor(size), 1, 4))
-		end
-	end
-
-	local function startNow()
-		if activeMatch then
-			return
-		end
-		local present = Players:GetPlayers()
-		if #present > 0 then
-			GameStateManager.startMatch(present)
-		end
-	end
-
-	local function scheduleStart()
-		if activeMatch or startScheduled then
-			return
-		end
-		local present = Players:GetPlayers()
-		if #present < expectedPartySize then
-			return
-		end
-		for _, p in present do
-			if not loaded[p] then
-				return
-			end
-		end
-		startScheduled = true
-		task.delay(MATCH_START_GRACE, startNow)
-	end
-
-	-- A party member who loads in after the match started joins it in progress
-	-- instead of being left out of the roster with no phase.
-	local function joinInProgress(player: Player)
-		local match = activeMatch
-		if not match or match.ended or table.find(match.players, player) then
-			return
-		end
-		table.insert(match.players, player)
-		print("[GameState]", player.Name, "joined match", match.matchId, "in progress")
-		task.spawn(assignDesks, match.players)
-		GameStateChanged:FireClient(player, { phase = match.currentPhase, matchId = match.matchId })
-	end
-
-	local function onMatchServerPlayer(player: Player)
-		if activeMatch then
-			joinInProgress(player)
-			return
-		end
-		readPartySize(player)
-		if not firstArrival then
-			firstArrival = os.clock()
-			-- a missing party member: go with whoever made it, once they load
-			task.delay(MAX_PARTY_WAIT, function()
-				expectedPartySize = math.min(expectedPartySize, math.max(#Players:GetPlayers(), 1))
-				scheduleStart()
-			end)
-			task.delay(MAX_LOAD_WAIT, startNow)
-		end
-		scheduleStart()
-	end
-
-	ClientReady.OnServerEvent:Connect(function(player: Player)
-		if loaded[player] then
-			return
-		end
-		loaded[player] = true
-		scheduleStart()
-	end)
-	Players.PlayerRemoving:Connect(function(player: Player)
-		loaded[player] = nil
-		-- the one holding everyone up may have just left
-		task.defer(scheduleStart)
-	end)
-
-	Players.PlayerAdded:Connect(onMatchServerPlayer)
-	for _, existing in Players:GetPlayers() do
-		task.spawn(onMatchServerPlayer, existing)
-	end
-end
-
---------------------------------------------------------------------------------
--- Match start requests from LobbyManager (via the StartMatch bus).
--- Payload is the array of players that filled the queue.
---------------------------------------------------------------------------------
-StartMatchBus.Event:Connect(function(players: { Player })
-	if typeof(players) ~= "table" then
+Players.PlayerRemoving:Connect(function(player: Player)
+	local match = activeMatch
+	if not match then
 		return
 	end
-	GameStateManager.startMatch(players)
+	local idx = table.find(match.players, player)
+	if idx then
+		table.remove(match.players, idx)
+	end
+	if #match.players == 0 then
+		-- Nobody left in it: the world goes back to the lobby for whoever
+		-- is still on this server.
+		GameStateManager.endMatch()
+		publishPhase(Phase.LOBBY)
+	end
 end)
 
---------------------------------------------------------------------------------
--- Objective-driven advancement (ProgressionManager fires this when the current
--- phase's quests are all complete). DAY1 → sleep cutscene → DAY2 → NIGHT2.
---------------------------------------------------------------------------------
-local AdvanceBus = ensureBindable("RequestAdvance")
+-- Reserved match server: the party is teleported in and the night starts once
+-- everyone has loaded. A late party member joins it in progress.
+if ServerRole.isMatchServer then
+	Bootstrap.run({
+		hasMatch = function(): boolean
+			return activeMatch ~= nil
+		end,
+		start = GameStateManager.startMatch,
+		join = function(player: Player)
+			local match = activeMatch
+			if not match or match.ended or table.find(match.players, player) then
+				return
+			end
+			table.insert(match.players, player)
+			print("[GameState]", player.Name, "joined match", match.matchId, "in progress")
+			GameStateChanged:FireClient(player, { phase = match.currentPhase, matchId = match.matchId })
+			task.spawn(function()
+				Desks.assign(match.players)
+				if activeMatch == match and match.currentPhase == Phase.NIGHT2 and player.Parent then
+					Desks.place({ player })
+				end
+			end)
+		end,
+	})
+end
+
+-- Match start requests from LobbyManager: the players that filled the queue.
+StartMatchBus.Event:Connect(function(players: { Player })
+	if typeof(players) == "table" then
+		GameStateManager.startMatch(players)
+	end
+end)
+
+-- Objective-driven advancement of the admin-only day phases
+-- (ProgressionManager): DAY1, sleep cutscene, DAY2, then the night.
 AdvanceBus.Event:Connect(function()
 	local match = activeMatch
 	if not match or match.ended then
 		return
 	end
-	local phase = match.currentPhase
-	if phase == GameConfig.Phase.DAY1 then
+	if match.currentPhase == Phase.DAY1 then
 		beginDay2WithCutscene(match)
-	elseif phase == GameConfig.Phase.DAY2 then
-		beginNight2WithCutscene(match)
+	elseif match.currentPhase == Phase.DAY2 then
+		beginNight(match)
 	end
 end)
 
 --------------------------------------------------------------------------------
--- Admin / testing commands (gated by DebugConfig.isAdmin)
--- The client AdminPanel fires AdminCommand with { cmd = "...", ... }. Phase
--- transitions are server-authoritative, so jumping to a phase has to go through
--- here rather than the client poking the clock directly.
---------------------------------------------------------------------------------
-
---- True if `phase` is a real phase in the state machine.
-local function isValidPhase(phase: any): boolean
-	if type(phase) ~= "number" then
-		return false
-	end
-	for _, p in GameConfig.PHASE_ORDER do
-		if p == phase then
-			return true
-		end
-	end
-	return false
-end
-
---- Force the match to a specific phase. Spins up a match with everyone present
---- if none is running yet (common when testing solo in Studio), and clears the
---- `ended` flag so you can keep skipping even after DAY3 evaluated an ending.
-local function adminSetPhase(targetPhase: number)
-	-- Cold-starting a match runs through DAY1, which fires the DAY1 opening
-	-- ceremony. When the admin jumps straight to DAY2 or the final night, suppress
-	-- that opening so it can't collide with the transition cutscene.
-	local coldStart = not activeMatch
-	if coldStart and (targetPhase == GameConfig.Phase.DAY2 or targetPhase == GameConfig.Phase.NIGHT2) then
-		serverComm:SetAttribute("SkipOpening", true)
-	end
-	if coldStart then
-		GameStateManager.startMatch(Players:GetPlayers()) -- lands on DAY1
-	end
-	local match = activeMatch
-	if not match then
-		return
-	end
-
-	match.ended = false
-
-	-- A cold start already lands on DAY1, so "skip to Day 1" is a no-op here;
-	-- re-transitioning would re-spawn the whole NPC cast (two of each).
-	if match.currentPhase == targetPhase then
-		return
-	end
-
-	-- Skipping to DAY2 / the final night opens with their transition cutscenes,
-	-- exactly like reaching them through normal play.
-	if targetPhase == GameConfig.Phase.NIGHT2 then
-		beginNight2WithCutscene(match)
-	elseif targetPhase == GameConfig.Phase.DAY2 then
-		beginDay2WithCutscene(match)
-	else
-		transitionTo(match, targetPhase)
-	end
-end
-
 -- Return to Lobby (LobbyReturn validated the sender: in DAY3, or dead). On a
 -- same-server match every player shares one phase and one world, so a single
 -- player can't leave on their own: the request ends the match for everyone
--- once it is over (DAY3) or once nobody in it is left alive. Otherwise it is
--- refused and the dead player respawns as usual.
-local function anyoneElseAlive(match: MatchState, except: Player): boolean
-	for _, p in match.players do
-		local humanoid = p ~= except and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-		if humanoid and humanoid.Health > 0 then
-			return true
-		end
-	end
-	return false
-end
-
-ensureBindable("RequestLobby").Event:Connect(function(player: Player)
-	local match = activeMatch
-	if not (match and typeof(player) == "Instance" and table.find(match.players, player)) then
-		return
-	end
-	if match.currentPhase ~= GameConfig.Phase.DAY3 and anyoneElseAlive(match, player) then
-		return
-	end
+-- once it is over (DAY3) or once nobody else in it is left alive.
+--------------------------------------------------------------------------------
+--- End the match for everyone in it and put them back in the lobby.
+local function returnToLobby(match: MatchState)
 	local roster = table.clone(match.players)
-	print("[GameState]", player.Name, "ended match", match.matchId, "back to the lobby")
 	GameStateManager.endMatch()
-	-- Every subsystem resets on LOBBY (SurvivalManager's pending respawns
-	-- included: they check isActive), and CurrentPhase replicates 0.
-	publishPhase(GameConfig.Phase.LOBBY)
+	-- Every subsystem resets on LOBBY, and CurrentPhase replicates 0.
+	publishPhase(Phase.LOBBY)
 	for _, p in roster do
 		if p.Parent then
-			GameStateChanged:FireClient(p, { phase = GameConfig.Phase.LOBBY })
+			GameStateChanged:FireClient(p, { phase = Phase.LOBBY })
 			-- Same SpawnLocations a player joins on (Venue/Builder), lobby UI on top.
 			p:LoadCharacter()
 		end
 	end
+end
+
+local function anyoneElseAlive(match: MatchState, except: Player): boolean
+	-- At night a downed human's health is pinned at 1, so the Survival
+	-- attributes decide, not health alone.
+	for _, p in match.players do
+		local humanoid = p ~= except and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		local out = p:GetAttribute("Downed") == true or p:GetAttribute("Turned") == true
+		if humanoid and humanoid.Health > 0 and not out then
+			return true
+		end
+	end
+	return false
+end
+
+ServerComm.bus("RequestLobby").Event:Connect(function(player: Player)
+	local match = activeMatch
+	if not (match and typeof(player) == "Instance" and table.find(match.players, player)) then
+		return
+	end
+	if match.currentPhase ~= Phase.DAY3 and anyoneElseAlive(match, player) then
+		return
+	end
+	print("[GameState]", player.Name, "ended match", match.matchId, "back to the lobby")
+	returnToLobby(match)
 end)
+
+--------------------------------------------------------------------------------
+-- Admin / testing commands (gated by DebugConfig.isAdmin)
+--   { cmd = "setPhase", phase }       jump to a phase
+--   { cmd = "skipHour" }              night clock to the next hour
+--   { cmd = "setNightLevel", level }  night ladder level 1 to 6
+--------------------------------------------------------------------------------
+local function isValidPhase(phase: any): boolean
+	return type(phase) == "number" and table.find(GameConfig.PHASE_ORDER, phase) ~= nil
+end
+
+--- Force the match to a phase. Spins up a match with everyone present if none
+--- is running (testing solo in Studio), and clears `ended` so skipping keeps
+--- working after DAY3.
+local function adminSetPhase(targetPhase: number)
+	local match = activeMatch
+	if not match then
+		if targetPhase == Phase.LOBBY then
+			return
+		end
+		if targetPhase == Phase.NIGHT2 then
+			GameStateManager.startMatch(Players:GetPlayers())
+			return
+		end
+		match = createMatch(Players:GetPlayers())
+		if not match then
+			return
+		end
+		if targetPhase == Phase.DAY2 then
+			-- DAY2 systems expect DAY1 to have run, but not its opening ceremony.
+			serverComm:SetAttribute("SkipOpening", true)
+			transitionTo(match, Phase.DAY1)
+		end
+	end
+
+	match.ended = false
+	if match.currentPhase == targetPhase then
+		return
+	end
+	if targetPhase == Phase.LOBBY then
+		returnToLobby(match)
+	elseif targetPhase == Phase.NIGHT2 then
+		beginNight(match)
+	elseif targetPhase == Phase.DAY2 then
+		beginDay2WithCutscene(match)
+	elseif targetPhase == Phase.DAY3 and Director.isRunning() then
+		Director.finishNow() -- decides the outcome as if the clock ran out
+	else
+		transitionTo(match, targetPhase)
+	end
+end
 
 AdminCommand.OnServerEvent:Connect(function(player: Player, payload: any)
 	if not DebugConfig.isAdmin(player) then
@@ -808,10 +473,15 @@ AdminCommand.OnServerEvent:Connect(function(player: Player, payload: any)
 	if typeof(payload) ~= "table" then
 		return
 	end
-
 	if payload.cmd == "setPhase" and isValidPhase(payload.phase) then
-		print("[GameState] Admin", player.Name, "→ setPhase", payload.phase)
+		print("[GameState] Admin", player.Name, "setPhase", payload.phase)
 		adminSetPhase(payload.phase)
+	elseif payload.cmd == "skipHour" then
+		print("[GameState] Admin", player.Name, "skipHour")
+		Director.skipHour()
+	elseif payload.cmd == "setNightLevel" and type(payload.level) == "number" then
+		print("[GameState] Admin", player.Name, "setNightLevel", payload.level)
+		Director.setLevel(payload.level)
 	end
 end)
 
