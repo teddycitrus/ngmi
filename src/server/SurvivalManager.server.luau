@@ -78,6 +78,7 @@ local function applyDamage(player: Player, amount: number, sourceId: string?)
 	if st and sourceId == "Turned" then
 		st.turnedHitAt = os.clock()
 	end
+	player:SetAttribute("HitBy", if sourceId == "Turned" then "turned" else nil)
 	PlayerDamaged:FireClient(player, { health = health, damage = amount, source = sourceId or "unknown" })
 	-- The HealthChanged hook below takes it from here.
 	humanoid:TakeDamage(amount)

@@ -386,10 +386,12 @@ function Core.transition(e: Entity, state: AIState, target: Player?)
 end
 
 --- Hurt a human. Survival owns what 0 HP means (downed, then turned).
-function Core.hurt(h: Human, damage: number)
+function Core.hurt(h: Human, damage: number, kind: string?)
 	if Core.isSpared(h.player) or h.humanoid.Health <= 0 then
 		return
 	end
+	-- the downed screen names what hit you and how to survive it next time
+	h.player:SetAttribute("HitBy", kind)
 	PlayerDamaged:FireClient(h.player, { damage = damage, source = "NGMI" })
 	h.player:SetAttribute("DeathCause", "ngmi")
 	h.humanoid:TakeDamage(damage)

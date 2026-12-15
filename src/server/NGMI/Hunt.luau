@@ -294,7 +294,7 @@ local function updateAttack(e: Entity, dt: number)
 			e.attackPhase = "recover"
 			e.attackTimer = RECOVER[e.attackKind]
 			if dist <= ATTACK_RANGE * HIT_REACH and not h.hiding then
-				Core.hurt(h, Core.DAMAGE)
+				Core.hurt(h, Core.DAMAGE, e.kind)
 			else
 				-- whiffed: clients play the stumble, and it stays open longer
 				e.model:SetAttribute("AttackMissSeq", e.attackSeq)

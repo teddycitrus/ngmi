@@ -138,7 +138,7 @@ local function run(e: Entity, rush: Rush, dt: number)
 			local hx = h.root.Position.X
 			if hx >= lo and hx <= hi then
 				rush.hit[h.player] = true
-				Core.hurt(h, RUSH_DAMAGE)
+				Core.hurt(h, RUSH_DAMAGE, "loop")
 			end
 		end
 	end

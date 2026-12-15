@@ -66,6 +66,16 @@ local STATUS_POS = UDim2.new(0.5, 0, 0.3, 104)
 status.Position = STATUS_POS
 local whisper = centered("Whisper", 0.72, 24, { size = 17, font = UITheme.Font.Regular })
 whisper.TextTransparency = 1
+-- What downed you and its one rule, so the next encounter can be survived.
+local lesson = centered("Lesson", 0.3, 22, { size = 16, color = UITheme.Color.Text })
+lesson.Position = UDim2.new(0.5, 0, 0.3, 210)
+local LESSONS: { [string]: string } = {
+	crunch = "The Crunch is blind. It hunts noise. Walk, don't sprint.",
+	merge = "Merge Conflicts come in pairs. Watch one, and the other comes from behind.",
+	loop = "When a corridor's lights flicker, the Loop rushes it. Get into a room.",
+	bloom = "Sleepers wake to running and to light. Walk past them, flashlight off.",
+	turned = "That was a teammate. Turned players hunt the living.",
+}
 
 local track = Instance.new("Frame")
 track.Name = "Track"
@@ -156,6 +166,10 @@ function DownedScreen.setDowned(on: boolean)
 	status.Visible = on
 	track.Visible = on
 	undoButton.Visible = false
+	local hitBy = player:GetAttribute("HitBy")
+	local rule = if on and typeof(hitBy) == "string" then LESSONS[hitBy] else nil
+	lesson.Text = rule or ""
+	lesson.Visible = rule ~= nil
 	TweenService:Create(tint, FADE, { BackgroundTransparency = if on then 0.72 else 1 }):Play()
 	if loop then
 		loop:Disconnect()
