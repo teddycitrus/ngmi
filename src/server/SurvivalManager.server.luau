@@ -1,334 +1,377 @@
 --!strict
---[[
-	SurvivalManager.server.luau
-	===========================
-	Server-side Night 2 health for "Not Gonna Make It": per-player HP, damage,
-	death and respawn.
-
-	Hiding (InteractionManager), sprays (NGMIController), panel repairs
-	(PowerManager) and sabotage (GameStateManager) live elsewhere. This script
-	reads the "Hiding" player attribute and handles no client remotes.
-
-	Activates exclusively during the NIGHT2 phase and cleans up on phase change.
-	All gameplay-critical state lives here; clients are purely presentational.
-]]
+--------------------------------------------------------------------------------
+-- SurvivalManager.server.luau
+-- Night health for The All-Nighter: nobody dies during NIGHT2.
+--
+--   human  -> 0 HP -> DOWNED (crawls, bleeds out in bleedOutSeconds)
+--   downed -> a teammate holds the revive prompt, or a solo player spends
+--             their one undo -> human again at reviveHealth
+--   downed -> bleeds out -> TURNED (a playable NGMI for the rest of the night)
+--
+-- The Humanoid's own Health is the HP, so every server system that already
+-- calls Humanoid:TakeDamage (NGMIController, the bathroom boss) lands here
+-- without knowing about it. The Dead state is switched off for the night and
+-- Health is pinned at 1 while downed, so the Humanoid never dies and nothing
+-- respawns. Outside NIGHT2 this script does nothing and death works as before.
+--
+-- Published state (docs/revamp-spec.md, section 3): player attributes Downed,
+-- BleedOutAt (workspace:GetServerTimeNow() time), Turned, UndoLeft.
+-- Buses: PlayerDowned, PlayerRevived, PlayerTurned, Stat(reviver, "revive", 1).
+-- Other server scripts reach it through ServerStorage.SurvivalManagerAPI.
+--------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
-local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("GameConfig"))
+local NightConfig = require(Shared:WaitForChild("NightConfig"))
+local Net = require(Shared:WaitForChild("Net"))
+local ServerComm = require(script.Parent:WaitForChild("ServerComm"))
 
-----------------------------------------------------------------------
--- Remote references
-----------------------------------------------------------------------
-local Remotes = ReplicatedStorage:WaitForChild("Remotes") :: Folder
+local SurvivalFolder = script.Parent:WaitForChild("Survival")
+local State = require(SurvivalFolder:WaitForChild("State"))
+local Transitions = require(SurvivalFolder:WaitForChild("Transitions"))
+local Turned = require(SurvivalFolder:WaitForChild("Turned"))
+local Api = require(SurvivalFolder:WaitForChild("Api"))
+local Pings = require(SurvivalFolder:WaitForChild("Pings"))
 
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local PlayerDamaged = Remotes:WaitForChild("PlayerDamaged") :: RemoteEvent
-local PlayerDied = Remotes:WaitForChild("PlayerDied") :: RemoteEvent
-local PlayerRespawn = Remotes:WaitForChild("PlayerRespawn") :: RemoteEvent
+local SoloUndo = Net.remote("SoloUndo")
+local ReviveState = Net.remote("ReviveState")
 
-----------------------------------------------------------------------
--- Constants
-----------------------------------------------------------------------
-local MAX_HEALTH: number = GameConfig.Player.maxHealth -- 100
-local RESPAWN_DELAY: number = GameConfig.RESPAWN_DELAY -- 3 seconds
+local CFG = NightConfig.Survival
+local BASE_WALK: number = GameConfig.Player.walkSpeed
+local DOWNED_HEALTH = Transitions.DOWNED_HEALTH
+local TICK = 0.2 -- seconds between bleed-out checks
 
--- Night2 spawn position — players respawn here after death
-local NIGHT2_SPAWN_POSITION: Vector3 = Vector3.new(0, 5, 0)
+local removePrompt = Transitions.removePrompt
+local tellReviveState = Transitions.tellReviveState
+local goDown = Transitions.goDown
+local revive = Transitions.revive
+local turn = Transitions.turn
 
-----------------------------------------------------------------------
--- Types
-----------------------------------------------------------------------
-export type PlayerSurvivalState = {
-	health: number,
-	isDead: boolean,
-}
+--------------------------------------------------------------------------------
+-- Damage
+--------------------------------------------------------------------------------
 
-----------------------------------------------------------------------
--- Module State
-----------------------------------------------------------------------
--- Whether the survival systems are currently running (NIGHT2 active)
-local isActive: boolean = false
-
--- Per-player survival data, keyed by UserId
-local playerStates: { [number]: PlayerSurvivalState } = {}
-
-----------------------------------------------------------------------
--- Utility
-----------------------------------------------------------------------
-
---[[
-	Returns the character model for a player, or nil if not spawned.
-]]
-local function getCharacter(player: Player): Model?
-	return player.Character
-end
-
---[[
-	Returns the HumanoidRootPart of a player, or nil.
-]]
-local function getRootPart(player: Player): BasePart?
-	local character = getCharacter(player)
-	if character then
-		return character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	end
-	return nil
-end
-
---[[
-	True while the player is in a hiding spot. InteractionManager owns hiding
-	(server-side prompts) and publishes it as the "Hiding" player attribute.
-]]
-local function isHiding(player: Player): boolean
-	return player:GetAttribute("Hiding") == true
-end
-
-----------------------------------------------------------------------
--- Health System
-----------------------------------------------------------------------
-
---[[
-	Initializes survival state for a player at the start of Night 2.
-	Health is set to max; hiding and death states are reset.
-]]
-local function initPlayerState(player: Player): ()
-	playerStates[player.UserId] = {
-		health = MAX_HEALTH,
-		isDead = false,
-	}
-end
-
-local handlePlayerDeath: (Player) -> ()
-
---[[
-	Applies damage to a player. Fires PlayerDamaged back to the client
-	so the HUD can update. If health drops to 0, triggers death flow.
-
-	Reached only from the server, through the SurvivalManagerAPI
-	BindableFunction ("damage"). Clients have no way in.
-]]
-local function applyDamage(player: Player, amount: number, sourceId: string?): ()
-	if not isActive then
+--- The one damage path for server systems that do not hit the Humanoid
+--- themselves (the SurvivalManagerAPI "damage" action, turned-player swipes).
+--- It can down a human; it can never kill.
+local function applyDamage(player: Player, amount: number, sourceId: string?)
+	if not State.active or type(amount) ~= "number" or amount <= 0 then
 		return
 	end
-
-	local state = playerStates[player.UserId]
-	if state == nil or state.isDead then
+	if not State.isStanding(player) or State.isHiding(player) then
 		return
 	end
-
-	-- Players cannot take damage while hiding
-	if isHiding(player) then
+	local humanoid = State.humanoidOf(player)
+	if not humanoid then
 		return
 	end
+	local health = math.max(0, humanoid.Health - amount)
+	PlayerDamaged:FireClient(player, { health = health, damage = amount, source = sourceId or "unknown" })
+	-- The HealthChanged hook below takes it from here.
+	humanoid:TakeDamage(amount)
+end
 
-	state.health = math.max(0, state.health - amount)
-
-	-- Notify the damaged client of their current health
-	PlayerDamaged:FireClient(player, { health = state.health, damage = amount, source = sourceId or "unknown" })
-
-	if state.health <= 0 then
-		state.isDead = true
-		handlePlayerDeath(player)
+local function onHealthChanged(player: Player, humanoid: Humanoid, health: number)
+	local st = State.entries[player]
+	if not (State.active and st) then
+		return
+	end
+	if st.turned then
+		if health < humanoid.MaxHealth then
+			humanoid.Health = humanoid.MaxHealth
+		end
+	elseif st.downed then
+		if health ~= DOWNED_HEALTH then
+			humanoid.Health = DOWNED_HEALTH
+		end
+	elseif health < DOWNED_HEALTH then
+		if os.clock() < st.graceUntil then
+			humanoid.Health = DOWNED_HEALTH
+		else
+			goDown(player, st)
+		end
 	end
 end
 
---[[
-	Handles the death sequence: notify all clients, wait, then respawn.
+--------------------------------------------------------------------------------
+-- Characters
+--------------------------------------------------------------------------------
 
-	Respawn preserves:
-	  - Inventory carried from Day 2
-	  - Project completion progress from Day 2
-	  - Quest progress
-
-	Respawn resets:
-	  - Health to 100
-	  - Position to Night2 spawn
-]]
-handlePlayerDeath = function(player: Player): ()
-	-- Inform all clients so they can show death effects
-	PlayerDied:FireAllClients(player.UserId)
-
-	-- Make character invisible / ragdoll during respawn wait
-	local character = getCharacter(player)
-	if character then
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		if humanoid then
-			humanoid.Health = 0 -- trigger Roblox death animation
-		end
+local function dropConns(st: State.Entry)
+	for _, conn in st.conns do
+		conn:Disconnect()
 	end
-
-	-- Wait for respawn delay then bring them back
-	task.delay(RESPAWN_DELAY, function()
-		if not isActive then
-			return
-		end
-		if not player.Parent then
-			return
-		end -- player left the game
-
-		local state = playerStates[player.UserId]
-		if state == nil then
-			return
-		end
-
-		-- Reset health, clear death flag
-		state.health = MAX_HEALTH
-		state.isDead = false
-
-		-- Respawn the character at Night2 spawn position
-		-- Using LoadCharacter preserves Backpack / PlayerGui state
-		player:LoadCharacter()
-
-		-- Wait a frame for the character to load
-		task.wait(0.1)
-
-		local rootPart = getRootPart(player)
-		if rootPart then
-			rootPart.CFrame = CFrame.new(NIGHT2_SPAWN_POSITION)
-		end
-
-		-- Notify the respawned client
-		PlayerRespawn:FireClient(player, MAX_HEALTH, NIGHT2_SPAWN_POSITION)
-	end)
+	table.clear(st.conns)
 end
 
-----------------------------------------------------------------------
--- Player Connection / Disconnection
-----------------------------------------------------------------------
-
---[[
-	Clean up player state when they leave the game.
-]]
-local function onPlayerRemoving(player: Player): ()
-	playerStates[player.UserId] = nil
-end
-
-----------------------------------------------------------------------
--- Phase Lifecycle
-----------------------------------------------------------------------
-
---[[
-	Activates all Night 2 survival systems:
-	  - Initializes per-player health tracking
-]]
-local function activate(): ()
-	if isActive then
+local function setupCharacter(player: Player, character: Model, fresh: boolean)
+	local st = State.entries[player]
+	if not (State.active and st) then
 		return
 	end
-	isActive = true
-	print("[SurvivalManager] NIGHT2 activated — survival systems online")
+	local found = character:WaitForChild("Humanoid", 10)
+	if not (found and found:IsA("Humanoid")) or State.entries[player] ~= st or not State.active then
+		return
+	end
+	local humanoid: Humanoid = found
+	dropConns(st)
+	st.prompt = nil
+	st.reviver = nil
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+	humanoid.MaxHealth = CFG.maxHealth
 
-	-- Initialize state for all current players
+	table.insert(
+		st.conns,
+		humanoid.HealthChanged:Connect(function(health: number)
+			onHealthChanged(player, humanoid, health)
+		end)
+	)
+	-- Fallback: if the engine kills the body anyway (the void, a kill brick),
+	-- its owner is downed, and the respawned body goes back where they fell.
+	table.insert(
+		st.conns,
+		humanoid.Died:Connect(function()
+			if State.active and State.entries[player] == st and not st.turned then
+				if st.downed then
+					removePrompt(st)
+				else
+					goDown(player, st)
+				end
+			end
+		end)
+	)
+
+	if st.turned then
+		Transitions.applyTurnedBody(player)
+	elseif st.downed then
+		local root = character:WaitForChild("HumanoidRootPart", 5)
+		if fresh and st.lastSpot and root and root:IsA("BasePart") then
+			character:PivotTo(st.lastSpot + Vector3.new(0, 2, 0))
+		end
+		Transitions.applyDownedBody(player, st)
+	else
+		-- Night start (or a body replaced mid-night): full health.
+		humanoid.Health = humanoid.MaxHealth
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Solo "Ctrl+Z"
+--------------------------------------------------------------------------------
+
+--- A player who is alone in the match gets the solo self-revives, once.
+local function refreshSolo()
+	if not State.active then
+		return
+	end
+	local players = Players:GetPlayers()
+	if #players ~= 1 then
+		return
+	end
+	local player = players[1]
+	local st = State.entries[player]
+	if st and not st.undoGranted and not st.turned then
+		st.undoGranted = true
+		player:SetAttribute("UndoLeft", CFG.soloUndoRevives)
+	end
+end
+
+SoloUndo.OnServerEvent:Connect(function(player: Player)
+	local st = State.entries[player]
+	if not (State.active and st and st.downed) then
+		return
+	end
+	local left = player:GetAttribute("UndoLeft")
+	if type(left) ~= "number" or left < 1 then
+		return
+	end
+	player:SetAttribute("UndoLeft", left - 1)
+	revive(player, nil)
+end)
+
+-- Server to client only; drain anything a client sends.
+ReviveState.OnServerEvent:Connect(function() end)
+
+--------------------------------------------------------------------------------
+-- Phase lifecycle
+--------------------------------------------------------------------------------
+
+local function initPlayer(player: Player)
+	local old = State.entries[player]
+	if old then
+		dropConns(old)
+		removePrompt(old)
+	end
+	State.entries[player] = State.new()
+	player:SetAttribute("Downed", false)
+	player:SetAttribute("BleedOutAt", nil)
+	player:SetAttribute("Turned", false)
+	player:SetAttribute("UndoLeft", 0)
+	if player.Character then
+		task.spawn(setupCharacter, player, player.Character, false)
+	end
+end
+
+local function activate()
+	if State.active then
+		return
+	end
+	State.active = true
 	for _, player in Players:GetPlayers() do
-		initPlayerState(player)
+		initPlayer(player)
 	end
+	refreshSolo()
+	print("[SurvivalManager] Night active: downed, revive and turned rules on")
 end
 
---[[
-	Deactivates all survival systems and cleans up state.
-	Called when the phase changes away from NIGHT2.
-]]
-local function deactivate(): ()
-	if not isActive then
+--- Hand a player's body back to the normal rules. Turned keeps its attribute
+--- (and its look) until the lobby, so the results can still tell who turned.
+local function releasePlayer(player: Player, st: State.Entry)
+	dropConns(st)
+	removePrompt(st)
+	local humanoid = State.humanoidOf(player)
+	if humanoid then
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
+		if st.downed then
+			humanoid.Health = humanoid.MaxHealth
+			humanoid.WalkSpeed = BASE_WALK
+		end
+	end
+	player:SetAttribute("Downed", false)
+	player:SetAttribute("BleedOutAt", nil)
+	player:SetAttribute("UndoLeft", 0)
+end
+
+local function deactivate()
+	if not State.active then
 		return
 	end
-	isActive = false
-	print("[SurvivalManager] Survival systems deactivated")
-
-	-- Clear all player survival states
-	playerStates = {}
+	State.active = false
+	for player, st in State.entries do
+		if player.Parent then
+			releasePlayer(player, st)
+		end
+	end
+	table.clear(State.entries)
+	print("[SurvivalManager] Night over: normal health rules")
 end
 
---[[
-	Responds to phase changes. Activates on NIGHT2, deactivates on anything else.
-]]
-local function onGameStateChanged(_player: Player, phaseId: number): ()
+ServerComm.bus("PhaseChanged").Event:Connect(function(phaseId: number)
 	if phaseId == GameConfig.Phase.NIGHT2 then
 		activate()
 	else
 		deactivate()
-	end
-end
-
-----------------------------------------------------------------------
--- Public API (for other server modules to call directly)
-----------------------------------------------------------------------
-
--- Expose applyDamage so NGMIController can call it directly
--- without going through a remote round-trip.
-local SurvivalAPI = {}
-
-function SurvivalAPI.damage(player: Player, amount: number, sourceId: string?): ()
-	applyDamage(player, amount, sourceId)
-end
-
-function SurvivalAPI.isPlayerHiding(player: Player): boolean
-	return isHiding(player)
-end
-
-function SurvivalAPI.isPlayerDead(player: Player): boolean
-	local state = playerStates[player.UserId]
-	if state then
-		return state.isDead
-	end
-	return false
-end
-
-function SurvivalAPI.getPlayerHealth(player: Player): number
-	local state = playerStates[player.UserId]
-	if state then
-		return state.health
-	end
-	return 0
-end
-
--- Store the API module in a shared location so other server scripts
--- can require it. We use a BindableFunction as a getter pattern.
-local apiBindable = Instance.new("BindableFunction")
-apiBindable.Name = "SurvivalManagerAPI"
-apiBindable.Parent = game:GetService("ServerStorage")
-apiBindable.OnInvoke = function(action: string, ...): any
-	if action == "damage" then
-		local args = { ... }
-		SurvivalAPI.damage(args[1] :: Player, args[2] :: number, args[3] :: string?)
-		return true
-	elseif action == "isHiding" then
-		return SurvivalAPI.isPlayerHiding((...) :: Player)
-	elseif action == "isDead" then
-		return SurvivalAPI.isPlayerDead((...) :: Player)
-	elseif action == "getHealth" then
-		return SurvivalAPI.getPlayerHealth((...) :: Player)
-	end
-	return nil
-end
-
-----------------------------------------------------------------------
--- Event Wiring
-----------------------------------------------------------------------
-
--- Phase transitions — driven by the server phase bus, not a client remote.
-do
-	local ServerStorage = game:GetService("ServerStorage")
-	local serverComm = ServerStorage:WaitForChild("ServerComm")
-	local phaseBus = serverComm:WaitForChild("PhaseChanged") :: BindableEvent
-	phaseBus.Event:Connect(function(phaseId: number)
-		onGameStateChanged((nil :: any) :: Player, phaseId)
-	end)
-end
-
--- No client remotes are handled here. Damage comes from server systems, hiding
--- from InteractionManager's prompts (the "Hiding" player attribute), sprays from
--- NGMIController and panel repairs from PowerManager, each validated there.
-
--- New players during NIGHT2 get initialized
-Players.PlayerAdded:Connect(function(player: Player)
-	if isActive then
-		initPlayerState(player)
+		if phaseId == GameConfig.Phase.LOBBY then
+			Turned.restoreAvatars()
+		end
 	end
 end)
 
--- Clean up on disconnect
-Players.PlayerRemoving:Connect(onPlayerRemoving)
+-- Bleed-out clock.
+local sinceTick = 0
+RunService.Heartbeat:Connect(function(dt: number)
+	if not State.active then
+		return
+	end
+	sinceTick += dt
+	if sinceTick < TICK then
+		return
+	end
+	sinceTick = 0
+	local now = workspace:GetServerTimeNow()
+	for player, st in State.entries do
+		if st.downed then
+			local reviver = st.reviver
+			if reviver and not (reviver.Parent and State.isStanding(reviver)) then
+				st.reviver = nil
+				reviver = nil
+				tellReviveState(player, st)
+			end
+			local at = player:GetAttribute("BleedOutAt")
+			-- A revive in progress holds the last second open.
+			if reviver == nil and (type(at) ~= "number" or now >= at) then
+				turn(player, st)
+			end
+		end
+	end
+end)
 
-print("[SurvivalManager] Loaded — waiting for NIGHT2 phase")
+--------------------------------------------------------------------------------
+-- Players
+--------------------------------------------------------------------------------
+
+local function watchPlayer(player: Player)
+	player.CharacterAdded:Connect(function(character: Model)
+		setupCharacter(player, character, true)
+	end)
+	if State.active then
+		initPlayer(player)
+	end
+end
+
+for _, player in Players:GetPlayers() do
+	watchPlayer(player)
+end
+Players.PlayerAdded:Connect(watchPlayer)
+
+Players.PlayerRemoving:Connect(function(player: Player)
+	local st = State.entries[player]
+	if st then
+		dropConns(st)
+		removePrompt(st)
+		State.entries[player] = nil
+	end
+	for other, otherState in State.entries do
+		if otherState.reviver == player then
+			otherState.reviver = nil
+			tellReviveState(other, otherState)
+		end
+	end
+	-- PlayerRemoving fires while the leaver is still listed.
+	task.defer(refreshSolo)
+end)
+
+--------------------------------------------------------------------------------
+-- Turned swipes and pings (server/Survival)
+--------------------------------------------------------------------------------
+
+Turned.start({
+	isActive = function(): boolean
+		return State.active
+	end,
+	isTurned = State.isTurned,
+	canBeHit = function(player: Player): boolean
+		return State.isStanding(player) and not State.isHiding(player)
+	end,
+	damage = applyDamage,
+})
+
+Pings.start({
+	isActive = function(): boolean
+		return State.active
+	end,
+	isTurned = function(player: Player): boolean
+		return State.isTurned(player) or player:GetAttribute("Turned") == true
+	end,
+})
+
+-- ServerStorage.SurvivalManagerAPI, for other server scripts (Survival/Api).
+Api.create({
+	damage = applyDamage,
+	isHiding = State.isHiding,
+	isDowned = State.isDowned,
+	isTurned = State.isTurned,
+	humanCount = State.humanCount,
+	getHealth = function(player: Player): number
+		local humanoid = State.humanoidOf(player)
+		return if humanoid and not State.isDowned(player) then humanoid.Health else 0
+	end,
+})
+
+print("[SurvivalManager] Loaded, waiting for NIGHT2")

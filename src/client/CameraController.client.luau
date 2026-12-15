@@ -6,12 +6,12 @@
 -- phase transitions.
 --
 -- Design notes:
---   • Lobby uses Roblox's Classic camera with a free cursor for the queue menu
---   • Every gameplay phase is LockFirstPerson
---   • Sway, turn lean and peek are applied in one RenderStepped pass and are
+--   * Lobby uses Roblox's Classic camera with a free cursor for the queue menu
+--   * Every gameplay phase is LockFirstPerson
+--   * Sway, turn lean and peek are applied in one RenderStepped pass and are
 --     skipped whenever the camera is not Custom, so they never fight a cutscene
---   • Cutscene playback is delegated to Shared.CinematicCamera
---   • Screen shake is additive CFrame noise, usable from any system
+--   * Cutscene playback is delegated to Shared.CinematicCamera
+--   * Screen shake is additive CFrame noise, usable from any system
 --------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local CinematicCamera = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CinematicCamera"))
 local Sway = require(script.Parent:WaitForChild("Camera"):WaitForChild("Sway"))
+local DownedCamera = require(script.Parent:WaitForChild("Camera"):WaitForChild("Downed"))
 
 -- Remotes (created by Rojo from default.project.json)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -84,7 +85,7 @@ end
 -- Lobby Camera (LOBBY phase only)
 -- The matchmaking / queue screen needs a FREE mouse cursor so the player can
 -- click the queue UI. LockFirstPerson pins the mouse to screen-centre, which
--- would make the menu unclickable — so in the lobby we use a normal Classic
+-- would make the menu unclickable: so in the lobby we use a normal Classic
 -- third-person camera and explicitly release the mouse.
 --------------------------------------------------------------------------------
 
@@ -142,7 +143,8 @@ local function shakeCamera(intensity: number, duration: number)
 		local offsetY = shakeRng:NextNumber(-1, 1) * currentIntensity
 		local roll = shakeRng:NextNumber(-1, 1) * currentIntensity * 0.5
 
-		camera.CFrame = camera.CFrame * CFrame.new(offsetX * 0.1, offsetY * 0.1, 0)
+		camera.CFrame = camera.CFrame
+			* CFrame.new(offsetX * 0.1, offsetY * 0.1, 0)
 			* CFrame.Angles(0, 0, math.rad(roll))
 	end)
 end
@@ -183,8 +185,8 @@ local function setPlayerControlsEnabled(enabled: boolean)
 end
 
 --- Play a scripted camera path through a series of CFrame waypoints.
---- @param keyframes — ordered list of CFrame positions/orientations
---- @param durations — time (seconds) to tween from keyframe[i] to keyframe[i+1]
+--- @param keyframes: ordered list of CFrame positions/orientations
+--- @param durations: time (seconds) to tween from keyframe[i] to keyframe[i+1]
 local restoreCameraAfterCutscene: () -> ()
 
 local function playCameraPath(keyframes: { CFrame }, durations: { number })
@@ -254,7 +256,7 @@ function applyCameraForPhase(phase: number)
 		end
 		return
 	end
-	-- LOBBY (phase 0) is the matchmaking menu — keep the cursor free.
+	-- LOBBY (phase 0) is the matchmaking menu: keep the cursor free.
 	if phase == 0 then
 		enterLobbyCamera()
 		return
@@ -321,7 +323,10 @@ applyCameraForPhase(currentPhase)
 Sway.start(function()
 	return currentMode == "FirstPerson"
 end)
-
+-- Crawl-height view while downed (player attribute "Downed").
+DownedCamera.start(function()
+	return currentMode == "FirstPerson"
+end)
 
 -- Re-assert the first-person lock whenever the character respawns, just in case
 -- another system briefly changes camera settings during the respawn.
@@ -362,4 +367,4 @@ ShakeEvent.Event:Connect(function(intensity: number, duration: number)
 	shakeCamera(intensity, duration)
 end)
 
-print("[CameraController] Initialized — mode:", currentMode)
+print("[CameraController] Initialized: mode:", currentMode)

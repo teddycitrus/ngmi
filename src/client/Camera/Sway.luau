@@ -122,7 +122,7 @@ function Sway.start(isActive: () -> boolean)
 		swayPhase += dt * curFreq * moveRatio
 
 		-- Side-to-side is the primary motion: lateral drift + a matching lean/roll
-		-- both ride the base frequency, so the camera gently rocks left↔right.
+		-- both ride the base frequency, so the camera gently rocks left and right.
 		local lateral = math.sin(swayPhase * math.pi * 2)
 		local swayX = lateral * curAmpX * moveRatio
 		local roll = lateral * curRoll * moveRatio
@@ -175,8 +175,20 @@ end
 -- Corner peek input. Key-up always clears, even when gameProcessed, so a lean
 -- can never stick if a menu opened mid-press.
 local function refreshPeek()
+	-- No leaning around corners from the floor; Z is the solo undo while downed.
+	if localPlayer:GetAttribute("Downed") == true then
+		peekInput = 0
+		return
+	end
 	peekInput = (if peekKeys.right then 1 else 0) - (if peekKeys.left then 1 else 0)
+	-- Touch PEEK buttons (StaminaController) publish -1 / 0 / 1 here.
+	local touch = localPlayer:GetAttribute("PeekInput")
+	if peekInput == 0 and type(touch) == "number" then
+		peekInput = math.clamp(math.round(touch), -1, 1)
+	end
 end
+localPlayer:GetAttributeChangedSignal("Downed"):Connect(refreshPeek)
+localPlayer:GetAttributeChangedSignal("PeekInput"):Connect(refreshPeek)
 
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	if gameProcessed then
