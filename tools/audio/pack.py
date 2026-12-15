@@ -36,11 +36,15 @@ for _name in ("vo_night", "sfx_night"):
     _path = os.path.join(HERE, "manifests", _name + ".json")
     if os.path.exists(_path):
         NIGHT.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
-# The evening act (manifests/vo_evening.json) packs into its own sheet too.
+# The evening act and the story pass pack into their own sheets too.
 EVENING = set()
 _path = os.path.join(HERE, "manifests", "vo_evening.json")
 if os.path.exists(_path):
     EVENING.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
+STORY = set()
+_path = os.path.join(HERE, "manifests", "vo_story.json")
+if os.path.exists(_path):
+    STORY.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
 LOOPS = ("sfx_amb_", "sfx_typing_", "sfx_heartbeat", "sfx_breath_panic", "sfx_elevator_motor", "music_")
 
 
@@ -57,6 +61,8 @@ def sheet_of(clip: str) -> str | None:
         return None
     if clip in EVENING:
         return "vo_evening"
+    if clip in STORY:
+        return "vo_story"
     if clip in NIGHT:
         return "vo_night" if clip.startswith("vo_") else "sfx_night"
     if clip.startswith("vo_"):

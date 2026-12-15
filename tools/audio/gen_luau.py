@@ -24,7 +24,7 @@ def main() -> None:
     assets_path = os.path.join(HERE, "manifests", "assets.json")
     assets = json.load(open(assets_path)) if os.path.exists(assets_path) else {}
     vo = json.load(open(os.path.join(HERE, "manifests", "vo.json"), encoding="utf-8"))
-    for extra in ("vo_night.json", "vo_evening.json"):
+    for extra in ("vo_night.json", "vo_evening.json", "vo_story.json"):
         path = os.path.join(HERE, "manifests", extra)
         if os.path.exists(path):
             vo += json.load(open(path, encoding="utf-8"))

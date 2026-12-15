@@ -85,7 +85,14 @@ function UITheme.textShadow(obj: TextLabel | TextButton): UIStroke
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 	s.Color = UITheme.Color.Shadow
 	s.Thickness = 1
-	s.Transparency = UITheme.Alpha.Shadow
+	-- A UIStroke ignores TextTransparency, so a faded label would leave its
+	-- outline on screen. Fade the outline with the text.
+	local base = UITheme.Alpha.Shadow
+	local function sync()
+		s.Transparency = base + (1 - base) * obj.TextTransparency
+	end
+	sync()
+	obj:GetPropertyChangedSignal("TextTransparency"):Connect(sync)
 	s.Parent = obj
 	return s
 end

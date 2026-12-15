@@ -1553,6 +1553,36 @@
      157.132
     ]
    }
+  },
+  "vo_story": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_story.ogg",
+   "seconds": 23.2,
+   "clips": {
+    "vo_jordan_12f7b8aa77": [
+     0.0,
+     5.9
+    ],
+    "vo_jordan_2f4e7f71ed": [
+     6.2,
+     8.726
+    ],
+    "vo_jordan_4025b7e123": [
+     9.026,
+     12.504
+    ],
+    "vo_jordan_a6bc5a96d6": [
+     12.804,
+     14.328
+    ],
+    "vo_jordan_ab7ed6a975": [
+     14.628,
+     16.989
+    ],
+    "vo_jordan_e3af2fba73": [
+     17.289,
+     22.889
+    ]
+   }
   }
  },
  "singles": {

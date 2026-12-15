@@ -153,8 +153,8 @@ Decor.POSTERS = {
 	{ title = "NGMI HACKATHON", body = "ONE NIGHT\n∞ POSSIBILITIES\n1 WINNER", accent = Color3.fromRGB(200, 40, 40), paper = PAPER, fg = INK },
 	{ title = "STAY HYDRATED", body = "Water > Energy Drinks.\n(We know. We're sorry.)", accent = Color3.fromRGB(40, 130, 210), paper = PAPER, fg = INK },
 	{ title = "FREE WIFI", body = "SSID: VesperHacks_5G\npass: hunter2", accent = Color3.fromRGB(40, 160, 90), paper = PAPER, fg = INK },
-	{ title = "DEMO DAY", body = "Sunday · 4 PM\nMain Stage\nWorking demos only!", accent = Color3.fromRGB(150, 60, 200), paper = PAPER, fg = INK },
-	{ title = "DEADLINE LOOMS", body = "Ship before Night 2.\nThe ones who didn't...\nwe don't talk about.", accent = Color3.fromRGB(40, 40, 48), paper = Color3.fromRGB(220, 210, 200), fg = INK },
+	{ title = "DEMO DAY", body = "6 AM · Auditorium\nMain Stage\nWorking demos only!", accent = Color3.fromRGB(150, 60, 200), paper = PAPER, fg = INK },
+	{ title = "DEADLINE LOOMS", body = "Ship before 6 AM.\nThe ones who didn't...\nwe don't talk about.", accent = Color3.fromRGB(40, 40, 48), paper = Color3.fromRGB(220, 210, 200), fg = INK },
 	{ title = "IN CASE OF EMERGENCY", body = "Stay calm.\nFind the exits.\nDo NOT look behind you.", accent = Color3.fromRGB(210, 150, 20), paper = PAPER, fg = INK },
 	{ title = "LOST & FOUND", body = "Missing: 1 mentor,\n3 attendees, and\nall sense of time.", accent = Color3.fromRGB(180, 50, 50), paper = Color3.fromRGB(235, 230, 222), fg = INK },
 	{ title = "BULLETIN BOARD", body = "★ Team seeking designer\n★ Charger borrowed (sorry)\n★ Has anyone seen Dev?", accent = Color3.fromRGB(120, 80, 40), paper = CORK, fg = Color3.fromRGB(250, 248, 240) },
@@ -168,7 +168,7 @@ Decor.POSTERS = {
 export type Sponsor = { name: string, tagline: string, color: Color3 }
 
 Decor.SPONSORS = {
-	{ name = "MEGACORP", tagline = "Enterprise Synergy, at Scale", color = Color3.fromRGB(190, 40, 40) },
+	{ name = "NIMBUSCLOUD", tagline = "Stuck? Nimbus can finish it for you.", color = Color3.fromRGB(30, 70, 170) },
 	{ name = "NIMBUSCLOUD", tagline = "∞ Free Credits*  (*terms apply)", color = Color3.fromRGB(40, 90, 200) },
 	{ name = "BYTEBITES", tagline = "Snacks That Hack Back", color = Color3.fromRGB(40, 160, 80) },
 	{ name = "QUANTUMLEAP AI", tagline = "Your Code, But Sentient™", color = Color3.fromRGB(130, 50, 190) },

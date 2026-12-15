@@ -127,13 +127,34 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 	coverFill.Parent = cover
 	cover.Parent = ctx.playerGui
 
+	-- Hide every HUD now, and keep hiding any that switches on while the scene
+	-- runs (the phase changes mid-keynote and turns the HUD on under the bars).
 	local hiddenGuis: { ScreenGui } = {}
-	for _, g in ctx.playerGui:GetChildren() do
-		if g:IsA("ScreenGui") and g.Enabled and g ~= cover and not g:GetAttribute("CutsceneExempt") then
+	local ownGuis: { [Instance]: boolean } = { [cover] = true }
+	local guardConns: { RBXScriptConnection } = {}
+	local function hide(g: Instance)
+		if g:IsA("ScreenGui") and g.Enabled and not ownGuis[g] and not g:GetAttribute("CutsceneExempt") then
 			g.Enabled = false
-			table.insert(hiddenGuis, g)
+			if not table.find(hiddenGuis, g) then
+				table.insert(hiddenGuis, g)
+			end
 		end
 	end
+	local function guard(g: Instance)
+		if g:IsA("ScreenGui") then
+			hide(g)
+			table.insert(
+				guardConns,
+				g:GetPropertyChangedSignal("Enabled"):Connect(function()
+					hide(g)
+				end)
+			)
+		end
+	end
+	for _, g in ctx.playerGui:GetChildren() do
+		guard(g)
+	end
+	table.insert(guardConns, ctx.playerGui.ChildAdded:Connect(guard))
 
 	-- Park the camera on the opening frame before anything moves, so the
 	-- area around it starts loading and lighting now.
@@ -161,6 +182,8 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 
 	---------------------------------------------------------------- overlay
 	local overlay = Overlay.build(ctx.playerGui)
+	ownGuis[overlay.gui] = true
+	overlay.gui.Enabled = true
 	local gui, topBar, botBar = overlay.gui, overlay.topBar, overlay.botBar
 	local caption, title, subtitle = overlay.caption, overlay.title, overlay.subtitle
 
@@ -175,6 +198,9 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 	local avoid: { Vector3 } = {}
 	if seatNear then
 		table.insert(avoid, seatNear)
+	end
+	for _, spot in (data.otherSeats :: { Vector3 }?) or {} do
+		table.insert(avoid, spot)
 	end
 	local npcFolder = workspace:FindFirstChild("NPCs")
 	if npcFolder then
@@ -503,8 +529,20 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 		TweenService:Create(walla, TweenInfo.new(1.2), { Volume = 0.3 }):Play()
 		task.wait(talkStart - math.max(0, intro - 0.4))
 		TweenService:Create(walla, TweenInfo.new(1.5), { Volume = 0.08 }):Play()
+		local slides = (data.slides :: { string }?) or {}
+		local slideLabel: TextLabel? = nil
+		local screen = workspace:FindFirstChild("ProjectorScreen", true)
+		if screen then
+			slideLabel = screen:FindFirstChildWhichIsA("TextLabel", true)
+		end
 		for i, ln in lines do
 			caption.Text = ln
+			if slideLabel and slides[i] then
+				slideLabel.Text = slides[i]
+				local nimbus = string.find(slides[i], "Nimbus", 1, true) ~= nil
+				slideLabel.BackgroundColor3 = if nimbus then Color3.fromRGB(30, 70, 170) else Color3.fromRGB(235, 238, 245)
+				slideLabel.TextColor3 = if nimbus then Color3.fromRGB(240, 245, 255) else Color3.fromRGB(30, 32, 40)
+			end
 			AudioPlayer.voice(ln, "sarah", { volume = 1.1 })
 			TweenService:Create(caption, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
 			if i == 1 then
@@ -576,6 +614,9 @@ function OpeningCinematic.play(data: { [string]: any }, ctx: Context)
 	if exitLook and hrp and hrp:IsA("BasePart") then
 		local eye = hrp.Position + Vector3.new(0, 1.5, 0)
 		camera.CFrame = CFrame.lookAt(eye, eye + exitLook)
+	end
+	for _, c in guardConns do
+		c:Disconnect()
 	end
 	-- never re-enable the lobby menu: it's dismissed for the rest of the match
 	for _, g in hiddenGuis do

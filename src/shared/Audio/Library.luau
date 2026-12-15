@@ -27,6 +27,7 @@ Library.sheets = {
 	vo_ron = "rbxassetid://108082323535362",
 	vo_sam = "rbxassetid://117772188868617",
 	vo_sarah = "rbxassetid://79215227056849",
+	vo_story = "rbxassetid://119585945267348",
 }
 
 Library.singles = {
@@ -412,6 +413,12 @@ Library.clips = {
 	vo_sarah_ec35304e76 = { sheet = "vo_sarah", from = 140.731, to = 150.331 },
 	vo_sarah_efc352c581 = { sheet = "vo_sarah", from = 150.631, to = 154.401 },
 	vo_sarah_f943f2830c = { sheet = "vo_sarah", from = 154.701, to = 157.132 },
+	vo_jordan_12f7b8aa77 = { sheet = "vo_story", from = 0.0, to = 5.9 },
+	vo_jordan_2f4e7f71ed = { sheet = "vo_story", from = 6.2, to = 8.726 },
+	vo_jordan_4025b7e123 = { sheet = "vo_story", from = 9.026, to = 12.504 },
+	vo_jordan_a6bc5a96d6 = { sheet = "vo_story", from = 12.804, to = 14.328 },
+	vo_jordan_ab7ed6a975 = { sheet = "vo_story", from = 14.628, to = 16.989 },
+	vo_jordan_e3af2fba73 = { sheet = "vo_story", from = 17.289, to = 22.889 },
 } :: { [string]: Clip }
 
 -- caption -> speaker -> clip ids (several ids = alternate takes)
@@ -429,6 +436,7 @@ Library.voice = {
 	["Almost have AGI. Just need more compute."] = { alex = { "vo_alex_118452e5be" } },
 	["Ambitious? No. Inevitable. The code wants to be written. I'm just the vessel. Don't you feel it too? The pull?"] = { alex = { "vo_alex_531d1e47b0" } },
 	["And a huge thank you to our sponsor, NimbusCloud. Free compute for every team, all night long."] = { sarah = { "vo_sarah_dbeb72a557" } },
+	["Ask me about Nimbus!"] = { jordan = { "vo_jordan_a6bc5a96d6" } },
 	["Ask me about the MegaCorp API challenge!"] = { jordan = { "vo_jordan_bdaef30b88" } },
 	["Atta dev. Pro tip: grab an energy bar from the supply rooms too. It instantly refills your sprint energy when you're running on empty. Or running, period."] = { max = { "vo_max_e5ed2a84da" } },
 	["Attention hackers. It is eleven fifty-eight. Demos are at six A.M. sharp."] = { sarah = { "vo_sarah_a1abe6b042" } },
@@ -462,6 +470,7 @@ Library.voice = {
 	["Everyone's changing. Dev's eyes went red and he just... looked at me. Like he didn't know me."] = { jordan = { "vo_jordan_ec35304e76" }, max = { "vo_max_ec35304e76" }, priya = { "vo_priya_ec35304e76" }, ron = { "vo_ron_ec35304e76" }, sarah = { "vo_sarah_ec35304e76" } },
 	["Five more minutes."] = { ngmi = { "vo_ngmi_d635657d7c_1", "vo_ngmi_d635657d7c_2" } },
 	["Four A.M. Jordan from NimbusCloud left a message for all of you."] = { sarah = { "vo_sarah_b52aad07ce" } },
+	["Free compute all night. Just say yes."] = { jordan = { "vo_jordan_2f4e7f71ed" } },
 	["Fresh pot's brewing! Probably."] = { max = { "vo_max_7b11ae0c30" } },
 	["Go! RUN! Save yourself!"] = { jordan = { "vo_jordan_eaa66d4557" }, max = { "vo_max_eaa66d4557" }, priya = { "vo_priya_eaa66d4557" }, ron = { "vo_ron_eaa66d4557" }, sarah = { "vo_sarah_eaa66d4557" } },
 	["Hackers... please stay at your desks. It's getting late."] = { sarah = { "vo_sarah_00d49d3000" } },
@@ -469,6 +478,7 @@ Library.voice = {
 	["Have you tried turning it off and on again?"] = { dev = { "vo_dev_d81b4971f4" } },
 	["Heh. 'Safe.' Okay, real talk: if something comes at you, SPRINT. Hold Shift, just watch your energy bar (an energy bar refills it instantly). A faceful of deodorant stuns them. Duck into a hiding spot if you must. And keep shipping your project at YOUR desk. Follow the marker to find it."] = { sarah = { "vo_sarah_907f786bc2" } },
 	["Hey there! I'm Jordan from MegaCorp. We're sponsoring the API challenge. Build something cool with our SDK and win a prize!"] = { jordan = { "vo_jordan_099017756f" } },
+	["Hey there! Jordan, NimbusCloud. We're powering tonight. Stuck on anything? Nimbus can finish it for you."] = { jordan = { "vo_jordan_e3af2fba73" } },
 	["Hey! HEY! Over here!"] = { jordan = { "vo_jordan_f943f2830c" }, max = { "vo_max_f943f2830c" }, priya = { "vo_priya_f943f2830c" }, ron = { "vo_ron_f943f2830c" }, sarah = { "vo_sarah_f943f2830c" } },
 	["Hey! Need help with your project? I've been mentoring hackathons for years. What are you working on?"] = { dev = { "vo_dev_59a1c8e2a7" } },
 	["Hey, it's Jordan. Listen. Don't take the credits. Whatever Nimbus offers you tonight, don't say the words. The racks. Shut the racks down."] = { jordan = { "vo_jordan_e4009b9051" } },
@@ -477,6 +487,7 @@ Library.voice = {
 	["I'm one of the judges. I've reviewed nine hundred demos in my career, and I can tell you the secret to a winning project in three words."] = { priya = { "vo_priya_54ac45b2cc" } },
 	["I've seen a to-do app win. It worked, that's why."] = { priya = { "vo_priya_e972e3de5e" } },
 	["If anyone says the words near a laptop, unplug it. I mean it."] = { jordan = { "vo_jordan_5c06b33a4d" } },
+	["It writes code. It's been at every hackathon this year, reading every commit. Tonight it's learning from all of you."] = { jordan = { "vo_jordan_12f7b8aa77" } },
 	["It's one A.M. The storm may trip a breaker or two. Please don't panic."] = { sarah = { "vo_sarah_ad0a3838df" } },
 	["Just resting my eyes."] = { ngmi = { "vo_ngmi_61592ed344_1", "vo_ngmi_61592ed344_2" } },
 	["Just... finish your project before the second night. The judges who stayed late last year didn't submit anything. We never found their entries. Or them."] = { priya = { "vo_priya_864c114a3c" } },
@@ -495,6 +506,7 @@ Library.voice = {
 	["NULL POINTER EXCEPTION!"] = { ngmi = { "vo_ngmi_f2d9280f42" } },
 	["NaN... NaN... NaN..."] = { ngmi = { "vo_ngmi_83b2c4b3fd" } },
 	["Need help? I've debugged worse than your code."] = { dev = { "vo_dev_181aa143a4" } },
+	["Nimbus never sleeps. Lucky thing."] = { jordan = { "vo_jordan_ab7ed6a975" } },
 	["No rush. Best projects come from unexpected inspiration. Just... don't wait too long. Time moves differently here after midnight."] = { dev = { "vo_dev_292061b807" } },
 	["Oh thank god, you're okay. Something's wrong. Something's really, really wrong."] = { jordan = { "vo_jordan_7a3fdb2bd6" }, max = { "vo_max_7a3fdb2bd6" }, priya = { "vo_priya_7a3fdb2bd6" }, ron = { "vo_ron_7a3fdb2bd6" }, sarah = { "vo_sarah_7a3fdb2bd6" } },
 	["Oh, YOU'RE the competition? Cute. I've got a forty-thousand-line monorepo and zero working features. We're basically the same."] = { sam = { "vo_sam_b01a83e47d" } },
@@ -559,6 +571,7 @@ Library.voice = {
 	["While true. While true."] = { ngmi = { "vo_ngmi_1593c29c3e_1", "vo_ngmi_1593c29c3e_2" } },
 	["WiFi password is 'hunter2', all lowercase."] = { sarah = { "vo_sarah_1e64a281b6" } },
 	["Yeah, yeah, I'm fine. Just... haven't slept. The code keeps... whispering? No, that's not right. Forget I said that."] = { dev = { "vo_dev_e55dc0b4b2" } },
+	["You agreed to it when you joined the Wi-Fi. *corporate smile* Totally standard."] = { jordan = { "vo_jordan_4025b7e123" } },
 	["You're not going to make it. Let me finish that for you."] = { nimbus = { "vo_nimbus_1578672755_1", "vo_nimbus_1578672755_2" } },
 	["You're not making it out!"] = { ngmi = { "vo_ngmi_08c2a8ea5f" } },
 	["Your code will never compile!"] = { ngmi = { "vo_ngmi_69a33e6912" } },
@@ -595,9 +608,9 @@ Library.voice = {
 
 -- voice group -> clip ids (ngmi_mutter, ngmi_chase, bark, ...)
 Library.voiceGroups = {
-	bark = { "vo_sarah_07af0e2fbc", "vo_sarah_1e64a281b6", "vo_sarah_1738e52ce7", "vo_sarah_ab73a15481", "vo_sarah_efc352c581", "vo_dev_181aa143a4", "vo_dev_d81b4971f4", "vo_dev_93b4bc1467", "vo_dev_a0c0fb45d2", "vo_dev_fd6da6319e", "vo_alex_118452e5be", "vo_alex_75c46632b8", "vo_alex_c4a96ef7e1", "vo_alex_213684a68c", "vo_alex_26849736e5", "vo_jordan_bdaef30b88", "vo_jordan_ae71d1237d", "vo_jordan_fd913d0c6e", "vo_jordan_594814874c", "vo_jordan_9b2eacb598", "vo_priya_54a005c41f", "vo_priya_e972e3de5e", "vo_priya_9fc3e24957", "vo_priya_9cf501ceca", "vo_max_7b11ae0c30", "vo_max_a0f560ab3b", "vo_max_95bf3ca859", "vo_max_182b7aeb16", "vo_sam_ca84f63f7f", "vo_sam_2c86919f2c", "vo_sam_36a32b43fd", "vo_sam_c531fa6cab", "vo_ron_fb0a5aab2d", "vo_ron_a6d5751161", "vo_ron_5298acac83", "vo_ron_a7efd8c385", "vo_sarah_4d4bff8cf5", "vo_sarah_70969fcf39" },
+	bark = { "vo_sarah_07af0e2fbc", "vo_sarah_1e64a281b6", "vo_sarah_1738e52ce7", "vo_sarah_ab73a15481", "vo_sarah_efc352c581", "vo_dev_181aa143a4", "vo_dev_d81b4971f4", "vo_dev_93b4bc1467", "vo_dev_a0c0fb45d2", "vo_dev_fd6da6319e", "vo_alex_118452e5be", "vo_alex_75c46632b8", "vo_alex_c4a96ef7e1", "vo_alex_213684a68c", "vo_alex_26849736e5", "vo_jordan_bdaef30b88", "vo_jordan_ae71d1237d", "vo_jordan_fd913d0c6e", "vo_jordan_594814874c", "vo_jordan_9b2eacb598", "vo_priya_54a005c41f", "vo_priya_e972e3de5e", "vo_priya_9fc3e24957", "vo_priya_9cf501ceca", "vo_max_7b11ae0c30", "vo_max_a0f560ab3b", "vo_max_95bf3ca859", "vo_max_182b7aeb16", "vo_sam_ca84f63f7f", "vo_sam_2c86919f2c", "vo_sam_36a32b43fd", "vo_sam_c531fa6cab", "vo_ron_fb0a5aab2d", "vo_ron_a6d5751161", "vo_ron_5298acac83", "vo_ron_a7efd8c385", "vo_sarah_4d4bff8cf5", "vo_sarah_70969fcf39", "vo_jordan_a6bc5a96d6", "vo_jordan_ab7ed6a975", "vo_jordan_2f4e7f71ed" },
 	corrupt = { "vo_dev_9156843fc7", "vo_dev_66667769f1", "vo_dev_462007613b", "vo_dev_2be4c20040", "vo_dev_5a45ad2567", "vo_dev_e3b13db5fd", "vo_dev_e8ee243d47", "vo_alex_9d0c402279", "vo_alex_07b2d31b21", "vo_alex_4c3b200335", "vo_alex_c318201c1a", "vo_alex_0d97bec504", "vo_alex_6ff22d9d57", "vo_sam_52fdd32f4e", "vo_sam_ef0a151769", "vo_sam_3788599b44", "vo_sam_a9940781e5", "vo_sam_a0d4fdb583" },
-	dialogue = { "vo_sarah_ad8f1bef1f", "vo_sarah_907f786bc2", "vo_sarah_63a3de4a34", "vo_sarah_39f32285ae", "vo_sarah_68bbcd329a", "vo_sarah_ce2bdd74c4", "vo_dev_59a1c8e2a7", "vo_dev_bf008093a4", "vo_dev_292061b807", "vo_dev_e55dc0b4b2", "vo_alex_147cae6871", "vo_alex_531d1e47b0", "vo_alex_5d30260255", "vo_jordan_099017756f", "vo_jordan_5a3991a7a9", "vo_jordan_35d36d5281", "vo_priya_54ac45b2cc", "vo_priya_8675ff8b5b", "vo_priya_dd6b4cac4b", "vo_priya_864c114a3c", "vo_max_c45aa2ab99", "vo_max_e5ed2a84da", "vo_max_edb1a455c7", "vo_sam_b01a83e47d", "vo_sam_4099265c41", "vo_sam_358ffea924", "vo_ron_8719cd9c0b", "vo_ron_f1ce3d9b6f", "vo_ron_0e8a86ee87", "vo_ron_220924753d", "vo_sarah_6777c54eae", "vo_sarah_f327f48394", "vo_sarah_63d3ef5d3b" },
+	dialogue = { "vo_sarah_ad8f1bef1f", "vo_sarah_907f786bc2", "vo_sarah_63a3de4a34", "vo_sarah_39f32285ae", "vo_sarah_68bbcd329a", "vo_sarah_ce2bdd74c4", "vo_dev_59a1c8e2a7", "vo_dev_bf008093a4", "vo_dev_292061b807", "vo_dev_e55dc0b4b2", "vo_alex_147cae6871", "vo_alex_531d1e47b0", "vo_alex_5d30260255", "vo_jordan_099017756f", "vo_jordan_5a3991a7a9", "vo_jordan_35d36d5281", "vo_priya_54ac45b2cc", "vo_priya_8675ff8b5b", "vo_priya_dd6b4cac4b", "vo_priya_864c114a3c", "vo_max_c45aa2ab99", "vo_max_e5ed2a84da", "vo_max_edb1a455c7", "vo_sam_b01a83e47d", "vo_sam_4099265c41", "vo_sam_358ffea924", "vo_ron_8719cd9c0b", "vo_ron_f1ce3d9b6f", "vo_ron_0e8a86ee87", "vo_ron_220924753d", "vo_sarah_6777c54eae", "vo_sarah_f327f48394", "vo_sarah_63d3ef5d3b", "vo_jordan_e3af2fba73", "vo_jordan_12f7b8aa77", "vo_jordan_4025b7e123" },
 	encounter = { "vo_sarah_f943f2830c", "vo_sarah_7a3fdb2bd6", "vo_sarah_ec35304e76", "vo_sarah_a383d8e443", "vo_sarah_6a0c617023", "vo_sarah_eaa66d4557", "vo_jordan_f943f2830c", "vo_jordan_7a3fdb2bd6", "vo_jordan_ec35304e76", "vo_jordan_a383d8e443", "vo_jordan_6a0c617023", "vo_jordan_eaa66d4557", "vo_priya_f943f2830c", "vo_priya_7a3fdb2bd6", "vo_priya_ec35304e76", "vo_priya_a383d8e443", "vo_priya_6a0c617023", "vo_priya_eaa66d4557", "vo_max_f943f2830c", "vo_max_7a3fdb2bd6", "vo_max_ec35304e76", "vo_max_a383d8e443", "vo_max_6a0c617023", "vo_max_eaa66d4557", "vo_ron_f943f2830c", "vo_ron_7a3fdb2bd6", "vo_ron_ec35304e76", "vo_ron_a383d8e443", "vo_ron_6a0c617023", "vo_ron_eaa66d4557" },
 	lore = { "vo_jordan_70afb1b7cf", "vo_jordan_5c06b33a4d", "vo_ron_831ce66fa4", "vo_nimbus_9484f56fdb" },
 	ngmi_bloom = { "vo_ngmi_d635657d7c_1", "vo_ngmi_d635657d7c_2", "vo_ngmi_61592ed344_1", "vo_ngmi_61592ed344_2", "vo_ngmi_6edb6e5c41_1", "vo_ngmi_6edb6e5c41_2" },

@@ -32,6 +32,7 @@ local Captions = require(CutsceneFolder:WaitForChild("Captions"))
 local ColdOpen = require(CutsceneFolder:WaitForChild("ColdOpen"))
 local FirstTurn = require(CutsceneFolder:WaitForChild("FirstTurn"))
 local Doze = require(CutsceneFolder:WaitForChild("Doze"))
+local Glimpse = require(CutsceneFolder:WaitForChild("Glimpse"))
 local Common = require(CutsceneFolder:WaitForChild("Common"))
 local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
 local Lighting = game:GetService("Lighting")
@@ -118,6 +119,13 @@ local EVENING_BEATS: { { at: number, run: () -> () } } = {
 		end,
 	},
 	{
+		-- the first hint: a figure at the end of a corridor, then gone
+		at = 23 + 3 / 60,
+		run = function()
+			Glimpse.attempt(30)
+		end,
+	},
+	{
 		at = EVENING.corruptionHour,
 		run = flickerLights,
 	},
@@ -181,6 +189,7 @@ end
 
 local function reset()
 	session += 1
+	Glimpse.reset()
 	lastHour = -1
 	said.ronFirst, said.ronSecond, said.lastCall, said.shipped = false, false, false, false
 	beatsDone = 0

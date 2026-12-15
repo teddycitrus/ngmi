@@ -1,0 +1,62 @@
+[
+ {
+  "id": "vo_jordan_e3af2fba73",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Hey there! Jordan, NimbusCloud. We're powering tonight. Stuck on anything? Nimbus can finish it for you.",
+  "group": "dialogue",
+  "text": "[upbeat] Hey there! Jordan, NimbusCloud. We're powering tonight. Stuck on anything? Nimbus can finish it for you.",
+  "stability": 0.45
+ },
+ {
+  "id": "vo_jordan_12f7b8aa77",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "It writes code. It's been at every hackathon this year, reading every commit. Tonight it's learning from all of you.",
+  "group": "dialogue",
+  "text": "[proud] It writes code. It's been at every hackathon this year, reading every commit. [softer] Tonight it's learning from all of you.",
+  "stability": 0.45
+ },
+ {
+  "id": "vo_jordan_4025b7e123",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "You agreed to it when you joined the Wi-Fi. *corporate smile* Totally standard.",
+  "group": "dialogue",
+  "text": "You agreed to it when you joined the Wi-Fi. [forced laugh] Totally standard.",
+  "stability": 0.45
+ },
+ {
+  "id": "vo_jordan_a6bc5a96d6",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Ask me about Nimbus!",
+  "group": "bark",
+  "text": "[cheerful] Ask me about Nimbus!",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_ab7ed6a975",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Nimbus never sleeps. Lucky thing.",
+  "group": "bark",
+  "text": "Nimbus never sleeps. Lucky thing.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_2f4e7f71ed",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Free compute all night. Just say yes.",
+  "group": "bark",
+  "text": "Free compute all night. Just say yes.",
+  "stability": 0.5
+ }
+]

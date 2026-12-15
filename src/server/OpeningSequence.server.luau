@@ -55,6 +55,17 @@ local ORG_LINES = {
 	"That is everything. Demos are at six. Now go build something. Good luck, hackers!",
 }
 
+-- What the projector shows behind her, one slide per line.
+local ORG_SLIDES = {
+	"VesperHacks 2026\nWelcome, hackers.",
+	"Find your desk.\nFollow the marker.",
+	"5 commits.\nDemos at 6:00 AM.",
+	"Stuck?\nAsk a mentor.",
+	"Hold SHIFT to sprint.\nMind your energy.",
+	"Powered by\nNimbusCloud",
+	"Go build something.",
+}
+
 -- The organizer's body language, one gesture per line (SpeakerChoreo.GESTURES).
 -- "sprint" also walks her out from behind the lectern to SPEAKER_MARK.
 local ORG_GESTURES = { "welcome", "point", "emphasis", "shrug_sweep", "sprint", "count", "cheer" }
@@ -316,7 +327,20 @@ local function runOpening()
 	local leftConn = Players.PlayerRemoving:Connect(function(plr: Player)
 		waiting[plr] = nil
 	end)
+	-- one seat and one exit spot per player, side by side along the bench and
+	-- down the hallway, so nobody is stacked on the same point
+	local seated: { Player } = {}
 	for plr in waiting do
+		table.insert(seated, plr)
+	end
+	table.sort(seated, function(a, b)
+		return a.UserId < b.UserId
+	end)
+	local seatSpots: { Vector3 } = {}
+	for i in seated do
+		seatSpots[i] = PLAYER_SEAT_NEAR + Vector3.new((i - 1) * 2.6, 0, 0)
+	end
+	for slot, plr in seated do
 		CutsceneTrigger:FireClient(plr, {
 			cutscene = "opening",
 			goId = goId,
@@ -328,10 +352,12 @@ local function runOpening()
 			speakerPos = SPEAKER_POS,
 			speakerMark = SPEAKER_MARK,
 			exterior = EXTERIOR,
-			seatNear = PLAYER_SEAT_NEAR,
+			seatNear = seatSpots[slot],
+			otherSeats = seatSpots,
+			slides = ORG_SLIDES,
 			-- where to drop the player when the cutscene ends: the hallway just
 			-- outside the auditorium's north door, on their feet and free to move.
-			exitTo = Vector3.new(CX, FLOOR_Y + 4, AUD.maxZ + 4),
+			exitTo = Vector3.new(CX + (slot - 1) * 3, FLOOR_Y + 4, AUD.maxZ + 4),
 			-- facing down the hallway, away from the auditorium wall
 			exitLook = Vector3.new(1, 0, 0),
 		})

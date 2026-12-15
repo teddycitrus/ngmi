@@ -1,0 +1,46 @@
+# Mistakes and rejected approaches
+
+Read this before changing design, pacing, visuals or tooling. Each entry is something that was tried and rejected by the user, or that broke and cost a debugging round. Do not loop back to these.
+
+## Design and pacing (rejected by the user)
+
+| Date | What was tried | Why it failed | Do instead |
+|---|---|---|---|
+| before 2026-12 | Multi-day structure (Day 1, Day 2, Night 2, Day 3) with danger only around minute 8 | Boring: no stakes, nothing to do early, no reason to replay | One night per match, commits as the goal, ladder of nights, credits and lore |
+| 2026-12-15 | All-Nighter cold open: wake at 11:58 PM, blackout 40 s later, monsters 2 minutes in | "No intro, no buildup, immediately puts you into the game" | Evening act (9 PM keynote, calm lit free roam, escalating beats, doze at 11:54). Never cut the slow build without asking |
+| before 2026-12 | Taglines, subtitles, death screen subtext in menus | User rule: no filler subtext in UI | Titles and real content only |
+| before 2026-12 | Night transition filmed in a plain-part room off map | Did not look like the venue | Build cutscene sets from the real Venue furniture templates |
+| before 2026-12 | Friend avatars as NPCs, short NPCs | Looked wrong | Layered-clothing outfits at adult height |
+
+## Visual bugs the user reported
+
+- Flickering corners and doorposts (z-fighting). Run `scripts/zfight-detector.luau` after any venue change; covering pieces reach 0.05 past the edge they cover.
+- Blocky organizer model, shins through seats, floating laptops, bald hair, NPCs climbing each other leaving the auditorium, knees bent after the opening, a flash before the opening, crowd popping in during the opening.
+- Missing objectives; system cursor showing over buttons; lobby menu hiding the dot cursor; ending screens that kept the cursor locked.
+
+## Engine limits learned the hard way
+
+- Past about 600 local lights the renderer silently drops lights. Keep the venue near 300.
+- Past about 900 SurfaceGuis some stop rendering. Use glowing strips for desk screens.
+- R15 rigs from `CreateHumanoidModelFromDescription` have no Motor6Ds. Pose through `Shared.RigPose`.
+- Off-map cutscene sets render black while the ambient rigs are in the workspace. Park the folder in ReplicatedStorage while filming, and hold black for about 1.5 s after a big camera jump.
+- `Clone()` of a named NPC comes out black. Copy part colours from the source.
+
+## Tooling mistakes
+
+- AI-generated PBR materials (Studio `generate_material`) for the venue lost an A/B test on 2026-12-15: the carpet rendered near black indoors, with or without its metalness map, while the stock Carpet material read clearly. Stock materials plus good lighting beat generated textures here. A running game also cannot create a MaterialVariant (plugin capability only). Running several `generate_material` jobs at once failed two of four, and later calls kept failing.
+- Coordinate clicks with `user_mouse_input` missed buttons; clicking by `instance_path` works.
+
+- Studio MCP upload with directory approval hung for a long time. Upload audio with `tools/audio/upload.py` and the Open Cloud key.
+- Rojo edits do not reach a running Play session. Stop and start Play.
+- A client `execute_luau` leaves the camera Scriptable, which hides camera-dependent UI such as the DeskBeacon. Set `CameraType = Custom` before screenshots.
+- `NightGrace` removes the player from `Core.humans`, so the spawner stops too. To keep a tester safe, anchor the character high up instead.
+- Typing tests with forged remote input failed for reasons of my own (chunk misalignment), not the game. Drive the real UI or the server bus.
+- Python one-liners in a bash heredoc mangle non-ASCII; put edit scripts in a file.
+- Do not reformat files you did not change with stylua; many committed files are unformatted on purpose.
+
+## Logic bugs I introduced and fixed
+
+- A monster release failsafe of 120 s fired at 10:18 PM once the evening act was added. Timers must be measured from `NightConfig.Clock.coldOpen`, not from night start.
+- An admin hour skip queued every evening beat at once. Beats older than `BEAT_STALE_HOURS` are dropped.
+- The keynote exit left the player facing a wall. Cinematics that hand control back must set the look direction.

@@ -138,7 +138,7 @@ local function drawDiagram(board: BasePart)
 	stroke(gui, 0.457, 0.485, 0.005, 0.18, INK)
 	text(gui, 0.44, 0.6, 0.04, 0.1, "v", INK)
 	text(gui, 0.6, 0.62, 0.36, 0.12, "TODO: auth??", red)
-	text(gui, 0.6, 0.76, 0.36, 0.12, "demo at 4!!", red)
+	text(gui, 0.6, 0.76, 0.36, 0.12, "demo at 6!!", red)
 	stroke(gui, 0.86, 0.3, 0.1, 0.01, red)
 	text(gui, 0.86, 0.32, 0.1, 0.12, "cache", red)
 end

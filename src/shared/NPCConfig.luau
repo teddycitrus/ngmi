@@ -291,8 +291,8 @@ local NPCConfig: NPCConfigType = {
 			id = "npc_sponsor_jordan",
 			displayName = "Jordan (Sponsor)",
 			npcType = "sponsor",
-			hoodieColor = Color3.fromRGB(220, 180, 30),
-			nameColor = Color3.fromRGB(255, 220, 80),
+			hoodieColor = Color3.fromRGB(30, 70, 170),
+			nameColor = Color3.fromRGB(120, 170, 255),
 			canMutate = false,
 			spawnPosition = Vector3.new(-90, 3, 0),
 			waypoints = {
@@ -304,12 +304,12 @@ local NPCConfig: NPCConfigType = {
 			hidingSpot = Vector3.new(-150, 3, 5),
 			dialogue = {
 				start = {
-					text = "Hey there! I'm Jordan from MegaCorp. We're sponsoring the API challenge. Build something cool with our SDK and win a prize!",
+					text = "Hey there! Jordan, NimbusCloud. We're powering tonight. Stuck on anything? Nimbus can finish it for you.",
 					gestures = { "wave", "explain" },
 					listen = "hips",
 					options = {
 						{ text = "What's the prize?", responseId = "prize" },
-						{ text = "What does MegaCorp do?", responseId = "megacorp" },
+						{ text = "What does Nimbus do?", responseId = "megacorp" },
 						{ text = "Maybe later, thanks.", responseId = nil },
 					},
 				},
@@ -322,19 +322,29 @@ local NPCConfig: NPCConfigType = {
 					},
 				},
 				megacorp = {
-					text = "We provide enterprise solutions for... actually, between you and me, even I don't fully understand what we do. But the API is solid!",
+					text = "It writes code. It's been at every hackathon this year, reading every commit. Tonight it's learning from all of you.",
 					gestures = { "explain", "shrug", "neck" },
 					listen = "rest",
 					options = {
-						{ text = "Honest. I respect that.", responseId = nil },
+						{ text = "Did we agree to that?", responseId = "terms" },
+						{ text = "Cool. Bye.", responseId = nil },
+					},
+				},
+				terms = {
+					text = "You agreed to it when you joined the Wi-Fi. *corporate smile* Totally standard.",
+					gestures = { "shrug", "explain" },
+					listen = "hips",
+					options = {
+						{ text = "...Right.", responseId = nil },
 					},
 				},
 			},
 			corruptionLines = nil,
 			idleBarks = {
-				"Ask me about the MegaCorp API challenge!",
+				"Ask me about Nimbus!",
 				"We're hiring, by the way. Always hiring.",
-				"Synergy. Disruption. Blockchain. You get it.",
+				"Nimbus never sleeps. Lucky thing.",
+				"Free compute all night. Just say yes.",
 				"Swing by our booth for free stickers!",
 				"Per my last email... wait, wrong crowd.",
 			},
