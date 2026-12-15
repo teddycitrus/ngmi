@@ -68,7 +68,7 @@ local ORG_SLIDES = {
 
 -- The organizer's body language, one gesture per line (SpeakerChoreo.GESTURES).
 -- "sprint" also walks her out from behind the lectern to SPEAKER_MARK.
-local ORG_GESTURES = { "welcome", "point", "emphasis", "shrug_sweep", "sprint", "count", "cheer" }
+local ORG_GESTURES = { "welcome", "point", "emphasis", "shrug_sweep", "sprint", "present", "cheer" }
 
 -- Seconds of exterior establishing shot before the talk begins.
 local INTRO_SECONDS = 4.5

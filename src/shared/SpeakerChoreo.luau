@@ -146,6 +146,24 @@ SpeakerChoreo.GESTURES = {
 		},
 	},
 
+	-- "A huge thank you to our sponsor." An open hand toward the slide, head
+	-- turned to it, then a few polite claps back at the room.
+	present = {
+		length = 3.4,
+		keys = {
+			k(0, {}),
+			k(0.45, { rS = V(46, 0, 66), rE = V(12, 0, 0), lS = V(10, 0, -6), waist = V(0, -14, 0), neck = V(-4, -30, 0) }),
+			k(1.4, { rS = V(50, 0, 64), rE = V(8, 0, 0), lS = V(10, 0, -6), waist = V(0, -16, 0), neck = V(-6, -34, 0) }),
+			k(1.8, { rS = V(46, 0, -18), lS = V(46, 0, 18), rE = V(-48, 0, 0), lE = V(-48, 0, 0) }),
+			k(2.0, { rS = V(46, 0, -26), lS = V(46, 0, 26), rE = V(-52, 0, 0), lE = V(-52, 0, 0) }, "snap"),
+			k(2.25, { rS = V(46, 0, -12), lS = V(46, 0, 12), rE = V(-48, 0, 0), lE = V(-48, 0, 0) }),
+			k(2.45, { rS = V(46, 0, -26), lS = V(46, 0, 26), rE = V(-52, 0, 0), lE = V(-52, 0, 0) }, "snap"),
+			k(2.7, { rS = V(46, 0, -12), lS = V(46, 0, 12), rE = V(-48, 0, 0), lE = V(-48, 0, 0) }),
+			k(2.9, { rS = V(46, 0, -26), lS = V(46, 0, 26), rE = V(-52, 0, 0), lE = V(-52, 0, 0) }, "snap"),
+			k(3.4, {}),
+		},
+	},
+
 	-- "Good luck, hackers!" Both fists up, a little hop, then a big wave.
 	cheer = {
 		length = 3.4,
@@ -376,7 +394,7 @@ function SpeakerChoreo.crowd(t: number, m: Member, line: number, tLine: number):
 			p = add(p, { neck = V(8 * math.max(0, math.sin(tLine * 6 + s)), 0, 0) })
 		end
 	elseif line == 3 then
-		-- "...before the second night is over." Groans, hands on heads.
+		-- "...demos at six." Groans at the deadline, hands on heads.
 		local w = window(tLine, 1.5, 3.3, 0.3)
 		if m.keen > 0.72 then
 			p = add(p, { rS = V(118 * w, 0, -10 * w), lS = V(118 * w, 0, 10 * w), rE = V(-60 * w, 0, 0), lE = V(-60 * w, 0, 0), neck = V(-22 * w, 0, 0), waist = V(-8 * w, 0, 0) })
@@ -394,10 +412,10 @@ function SpeakerChoreo.crowd(t: number, m: Member, line: number, tLine: number):
 			p = RigPose.blend(p, add(p, laugh(t, m)), w)
 		end
 	elseif line == 6 then
-		-- a few chuckle at the deodorant
-		if m.keen > 0.8 then
-			local w = window(tLine, 2.2, 3.3, 0.3)
-			p = RigPose.blend(p, add(p, laugh(t, m)), w * 0.7)
+		-- the sponsor gets lukewarm applause: about half join her claps
+		if m.keen > 0.5 then
+			clapW = window(tLine, 1.8, 3.2, 0.25)
+			p = RigPose.blend(p, clapping(p, t, m), clapW)
 		end
 	elseif line == 7 then
 		-- "Good luck, hackers!" The whole room applauds through the applause.
