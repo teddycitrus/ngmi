@@ -96,3 +96,12 @@ GameStateChanged.OnClientEvent:Connect(function(data: any)
 		Endings.onPhase(data.phase)
 	end
 end)
+-- CurrentPhase covers a late joiner. Only the ending close hangs off the
+-- phase: the keynote opening is fired by the server (CutsceneTrigger) to the
+-- players present, so a late joiner never replays it and just gets gameplay.
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(Endings.onPhase)
+	end
+end)

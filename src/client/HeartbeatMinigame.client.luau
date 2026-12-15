@@ -515,12 +515,31 @@ task.spawn(function()
     end
 end)
 
-GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
-    if data.phase ~= 3 then -- Not Night2
-        stopMinigame()
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase
+-- (which covers a late joiner). Both paths are safe to repeat.
+local function onPhase(phase: unknown)
+    if typeof(phase) ~= "number" then
+        return
+    end
+    if phase ~= 3 then -- Not Night2
+        if isNight2 then
+            stopMinigame()
+        end
         isNight2 = false
     else
         isNight2 = true
+    end
+end
+GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+    if typeof(data) == "table" then
+        onPhase(data.phase)
+    end
+end)
+task.spawn(function()
+    local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+    if phaseValue and phaseValue:IsA("IntValue") then
+        phaseValue.Changed:Connect(onPhase)
+        onPhase(phaseValue.Value)
     end
 end)
 

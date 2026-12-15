@@ -684,6 +684,13 @@ local function spawnNPC(def: NPCConfig.NPCDefinition): NPCRuntime
 			return
 		end
 
+		-- One conversation at a time: a second player can't take over an NPC
+		-- someone else is still talking to.
+		local other = runtime.talkingPlayer
+		if other and other ~= player and other.Parent and playerDialogueState[other] == def.id then
+			return
+		end
+
 		playerDialogueState[player] = def.id
 
 		-- Turn to face the player and hold the conversation

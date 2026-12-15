@@ -16,6 +16,8 @@ export type Entry = {
 	graceUntil: number, -- os.clock() until which a revived player cannot go down
 	undoGranted: boolean,
 	lastSpot: CFrame?, -- where they went down, for the respawn fallback
+	turnedHitAt: number, -- os.clock() of the last swipe from a turned player
+	downedByTurned: boolean, -- a turned player downed them; reviving pays nothing
 	conns: { RBXScriptConnection },
 }
 
@@ -33,6 +35,8 @@ function State.new(): Entry
 		graceUntil = 0,
 		undoGranted = false,
 		lastSpot = nil,
+		turnedHitAt = -math.huge,
+		downedByTurned = false,
 		conns = {},
 	}
 end

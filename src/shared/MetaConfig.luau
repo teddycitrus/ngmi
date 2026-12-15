@@ -31,6 +31,9 @@ export type Night = {
 
 MetaConfig.STACK_PRICE = 250
 
+-- Revives paid per player per night (each pays NightConfig.Credits.perRevive).
+MetaConfig.MAX_PAID_REVIVES = 5
+
 MetaConfig.Stacks = table.freeze({
 	{ id = "frontend", name = "Frontend", price = 0, effect = "Types commits 25% faster" },
 	{ id = "intern", name = "Intern", price = 0, effect = "Carries one extra item" },

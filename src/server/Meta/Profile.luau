@@ -476,7 +476,10 @@ function Profile.provisional(player: Player, loadout: any)
 	local equipped = session.data.equipped :: any
 	for _, kind in MetaConfig.Kinds do
 		local id = loadout[kind]
-		if typeof(id) == "string" and MetaConfig.find(kind, id) then
+		local item = if typeof(id) == "string" then MetaConfig.find(kind, id) else nil
+		-- Teleport data comes from the client: a stack carries a gameplay perk,
+		-- so until ownership is known only the free ones are taken on trust.
+		if item and (kind ~= "stack" or item.price == 0) then
 			equipped[kind] = id
 		end
 	end

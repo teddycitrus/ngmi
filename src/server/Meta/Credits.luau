@@ -17,7 +17,12 @@
 --
 -- A commit's typers arrive both on CommitShipped and as Stat "commitTyped";
 -- whichever count is higher is used, so either source alone is enough and
--- both together never pay twice. Revives work the same way.
+-- both together never pay twice. Revives work the same way, capped at
+-- MetaConfig.MAX_PAID_REVIVES a night; a revive Survival marks unpaid (the
+-- target was downed by a turned player) is not counted.
+--
+-- Tallies are keyed by UserId and kept until the next night or the lobby, so
+-- leaving and rejoining mid-night does not wipe what a player earned.
 --------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
@@ -50,15 +55,15 @@ export type Line = { label: string, count: number?, amount: number }
 
 local Credits = {}
 
-local tallies: { [Player]: Tally } = {}
+local tallies: { [number]: Tally } = {} -- by UserId
 local teamCommits = 0
 local paid = false
 
 local function tallyOf(player: Player): Tally
-	local tally = tallies[player]
+	local tally = tallies[player.UserId]
 	if not tally then
 		tally = { typedBus = 0, typedStat = 0, revivesBus = 0, revivesStat = 0, lore = 0, bossKills = 0 }
-		tallies[player] = tally
+		tallies[player.UserId] = tally
 	end
 	return tally
 end
@@ -108,7 +113,7 @@ function Credits.compute(
 	end
 
 	local typed = math.max(tally.typedBus, tally.typedStat)
-	local revives = math.max(tally.revivesBus, tally.revivesStat)
+	local revives = math.min(math.max(tally.revivesBus, tally.revivesStat), MetaConfig.MAX_PAID_REVIVES)
 
 	add("Commits shipped", commits, commits * RATES.perCommitTeam)
 	add("Commits you typed", typed, typed * RATES.perCommitTyped)
@@ -219,7 +224,7 @@ local function onMatchEnded(results: any)
 	end
 	-- anyone the Director left out of the table still played the night
 	for _, player in Players:GetPlayers() do
-		if not seen[player] and tallies[player] then
+		if not seen[player] and tallies[player.UserId] then
 			task.spawn(pay, player, { human = false, inDemo = false }, results, level, commits)
 		end
 	end
@@ -257,8 +262,8 @@ function Credits.start()
 		end
 	end)
 
-	ServerComm.bus("PlayerRevived").Event:Connect(function(_player: any, reviver: any)
-		if isPlayer(reviver) then
+	ServerComm.bus("PlayerRevived").Event:Connect(function(_player: any, reviver: any, isPaid: any)
+		if isPlayer(reviver) and isPaid ~= false then
 			tallyOf(reviver).revivesBus += 1
 		end
 	end)
@@ -270,10 +275,6 @@ function Credits.start()
 		if phase == GameConfig.Phase.LOBBY or phase == GameConfig.Phase.NIGHT2 then
 			reset()
 		end
-	end)
-
-	Players.PlayerRemoving:Connect(function(player: Player)
-		tallies[player] = nil
 	end)
 end
 

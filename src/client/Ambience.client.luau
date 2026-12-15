@@ -143,13 +143,24 @@ local function update()
 	end
 end
 
-GameStateChanged.OnClientEvent:Connect(function(data: any)
-	local p = if type(data) == "table" then data.phase else data
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase,
+-- which also covers a late joiner. Applying it twice is harmless.
+local function onPhase(p: unknown)
 	if type(p) == "number" then
 		phase = p
 		if p ~= GameConfig.Phase.DAY2 then
 			corrupted = false
 		end
+	end
+end
+GameStateChanged.OnClientEvent:Connect(function(data: any)
+	onPhase(if type(data) == "table" then data.phase else data)
+end)
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(onPhase)
+		onPhase(phaseValue.Value)
 	end
 end)
 CorruptionStarted.OnClientEvent:Connect(function()

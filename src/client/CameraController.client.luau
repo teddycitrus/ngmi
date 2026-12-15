@@ -285,6 +285,11 @@ local function onPhaseChanged(phaseData: { [string]: any })
 		phase = 0 -- default to LOBBY
 	end
 
+	-- The phase arrives from both the remote and the CurrentPhase value; a
+	-- repeat must not cancel a running cutscene or shake the camera again.
+	if phase == currentPhase then
+		return
+	end
 	currentPhase = phase :: number
 
 	-- Cancel any active cutscene on phase change
@@ -345,6 +350,17 @@ GameStateChanged.OnClientEvent:Connect(function(...)
 		onPhaseChanged(args[1])
 	else
 		onPhaseChanged({ phase = args[1] })
+	end
+end)
+
+-- CurrentPhase covers a late joiner, whose remote fired before this script ran.
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(function(value: number)
+			onPhaseChanged({ phase = value })
+		end)
+		onPhaseChanged({ phase = phaseValue.Value })
 	end
 end)
 

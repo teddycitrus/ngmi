@@ -7,6 +7,7 @@
 --   goDown  human  -> downed   Downed, BleedOutAt, crawl speed, revive prompt,
 --                              bus PlayerDowned
 --   revive  downed -> human    reviveHealth, bus PlayerRevived, Stat "revive"
+--                              (unpaid when a turned player did the downing)
 --   turn    downed -> turned   Turned, NGMI look, bus PlayerTurned
 --------------------------------------------------------------------------------
 
@@ -113,11 +114,14 @@ local function applyTurnedBody(player: Player)
 	end
 end
 
-local function goDown(player: Player, st: State.Entry)
+--- `byTurned`: a turned player's swipe did it. Reviving such a player pays
+--- the reviver nothing, so a turned teammate cannot farm revive credits.
+local function goDown(player: Player, st: State.Entry, byTurned: boolean?)
 	if st.downed or st.turned then
 		return
 	end
 	st.downed = true
+	st.downedByTurned = byTurned == true
 	st.reviver = nil
 	local root = State.rootOf(player)
 	-- Not a spot below the map: a body lost to the void must not go back there.
@@ -140,6 +144,8 @@ revive = function(player: Player, reviver: Player?)
 	end
 	st.downed = false
 	st.graceUntil = os.clock() + REVIVE_GRACE
+	local paid = reviver ~= nil and not st.downedByTurned
+	st.downedByTurned = false
 	removePrompt(st)
 	player:SetAttribute("Downed", false)
 	player:SetAttribute("BleedOutAt", nil)
@@ -149,8 +155,9 @@ revive = function(player: Player, reviver: Player?)
 		humanoid.WalkSpeed = BASE_WALK
 	end
 	ReviveState:FireClient(player, { revived = true, by = if reviver then reviver.DisplayName else nil })
-	ServerComm.bus("PlayerRevived"):Fire(player, reviver)
-	if reviver then
+	-- Meta pays the reviver only when `paid` is true.
+	ServerComm.bus("PlayerRevived"):Fire(player, reviver, paid)
+	if reviver and paid then
 		ServerComm.bus("Stat"):Fire(reviver, "revive", 1)
 	end
 end

@@ -262,6 +262,7 @@ local function startUpdateLoop()
 					spotlight.Enabled = false
 				end
 				setMobileButtonState("dead")
+				FlashlightToggle:FireServer(false)
 			end
 		end
 		-- No passive recharge: the battery only refills when a Battery item
@@ -428,8 +429,13 @@ end)
 -- ============================================================
 -- PHASE LISTENER
 -- ============================================================
-GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
-	if data.phase == 3 then -- NIGHT2
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase
+-- (which covers a late joiner). Entering or leaving the night runs once.
+local function onPhase(phase: unknown)
+	if typeof(phase) ~= "number" or (phase == 3) == isNight2 then
+		return
+	end
+	if phase == 3 then -- NIGHT2
 		isNight2 = true
 		battery = CONFIG.batteryMax
 		batteryDead = false
@@ -442,6 +448,9 @@ GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
 		end
 	else
 		isNight2 = false
+		if flashlightOn then
+			FlashlightToggle:FireServer(false)
+		end
 		flashlightOn = false
 		destroyRig()
 		local flashGui = playerGui:FindFirstChild("FlashlightUI")
@@ -452,6 +461,18 @@ GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
 			updateConnection:Disconnect()
 			updateConnection = nil
 		end
+	end
+end
+GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+	if typeof(data) == "table" then
+		onPhase(data.phase)
+	end
+end)
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(onPhase)
+		onPhase(phaseValue.Value)
 	end
 end)
 

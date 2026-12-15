@@ -24,6 +24,8 @@ local Desks = require(script.Parent:WaitForChild("DirectorDesks"))
 local EVENING = NightConfig.Evening
 
 local CorruptionBus = ServerComm.bus("CorruptionTriggered")
+-- InteractionManager pulls every hiding player out of their spot.
+local ForceUnhideBus = ServerComm.bus("ForceUnhide")
 
 local DirectorEvening = {}
 
@@ -50,6 +52,14 @@ function DirectorEvening.step(clock: number, players: { Player })
 		dozed = true
 		local mine = generation
 		task.delay(EVENING.dozeBlackSeconds, function()
+			if mine ~= generation then
+				return
+			end
+			-- A player in a closet is anchored there with Hiding set: let them
+			-- out first. Bus handlers can run deferred, so wait a frame before
+			-- moving anyone.
+			ForceUnhideBus:Fire()
+			task.wait()
 			if mine ~= generation then
 				return
 			end

@@ -128,7 +128,8 @@ local function placeOne(player: Player, desks: { Instance }, used: { [Instance]:
 				task.wait(0.2)
 				character = player.Character
 			end
-			if not (character and player.Parent) then
+			-- A downed player who rejoined stays where they fell (Survival).
+			if not (character and player.Parent) or player:GetAttribute("Downed") == true then
 				return
 			end
 			local humanoid = character:FindFirstChildOfClass("Humanoid")

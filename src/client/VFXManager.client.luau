@@ -267,19 +267,25 @@ end)
 -- ============================================================
 -- EVENT LISTENERS
 -- ============================================================
-GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+-- Safe to repeat: the remote and CurrentPhase.Changed both report a phase.
+local function onPhase(phase: number)
 	local prevPhase = currentPhase
-	currentPhase = data.phase
+	currentPhase = phase
 
-	if data.phase == PHASE_NIGHT2 then
+	if phase == PHASE_NIGHT2 then
 		Particles.startRain()
 	elseif prevPhase == PHASE_NIGHT2 then
 		Particles.stopRain()
 	end
-	Focus.setPhase(data.phase, data.phase == PHASE_LOBBY)
+	Focus.setPhase(phase, phase == PHASE_LOBBY)
 
-	if data.phase ~= prevPhase then
+	if phase ~= prevPhase then
 		Particles.cleanupEffects()
+	end
+end
+GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+	if typeof(data) == "table" and typeof(data.phase) == "number" then
+		onPhase(data.phase)
 	end
 end)
 
@@ -417,6 +423,15 @@ do
 	local phaseValue = ReplicatedStorage:FindFirstChild("CurrentPhase")
 	currentPhase = if phaseValue and phaseValue:IsA("IntValue") then phaseValue.Value else PHASE_LOBBY
 	Focus.setPhase(currentPhase, currentPhase == PHASE_LOBBY)
+	if currentPhase == PHASE_NIGHT2 then
+		Particles.startRain()
+	end
 end
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(onPhase)
+	end
+end)
 
 print("[VFXManager] Initialised - post-processing stack, raycast DOF and Perlin camera shake ready")

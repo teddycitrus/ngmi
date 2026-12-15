@@ -686,6 +686,10 @@ end)
 --------------------------------------------------------------------------------
 
 local function onPhaseChanged(phase: number)
+	-- The remote and CurrentPhase both report each phase; apply it once.
+	if phase == currentPhase then
+		return
+	end
 	local previousPhase = currentPhase
 	currentPhase = phase
 
@@ -710,10 +714,18 @@ local function onPhaseChanged(phase: number)
 		local night = ReplicatedStorage:FindFirstChild("Night")
 		local hour = night and night:GetAttribute("Hour")
 		local clock = night and night:GetAttribute("Clock")
+		-- A late joiner starts from the current hour, so the next hour tick
+		-- is not mistaken for midnight.
+		lastHour = if type(hour) == "number" then hour else -1
 		if type(hour) ~= "number" or hour >= 0 then
 			task.delay(1, function()
 				if currentPhase == 3 then -- NIGHT2
-					crossfadeBGM("BGM_Night2")
+					if night and night:GetAttribute("Crunch") == true then
+						crossfadeBGM("BGM_Crunch")
+						setAlarm(true)
+					else
+						crossfadeBGM("BGM_Night2")
+					end
 					startNightAudio()
 				end
 			end)
@@ -819,6 +831,14 @@ GameStateChanged.OnClientEvent:Connect(function(data: any)
 
 	onPhaseChanged(phase)
 end)
+-- CurrentPhase covers a late joiner, whose remote fired before this script ran.
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(onPhaseChanged)
+		onPhaseChanged(phaseValue.Value)
+	end
+end)
 
 CorruptionStarted.OnClientEvent:Connect(function()
 	onCorruptionStarted()
@@ -844,10 +864,36 @@ EndingTrigger.OnClientEvent:Connect(function(data: any)
 end)
 
 -- Also listen for spray remote to auto-play spray SFX
+-- Your own spray plays flat; a teammate's plays from where they stood.
+local SPRAY_EMITTER_LIFETIME = 4
+local function playSprayAt(position: Vector3)
+	local template = sounds["SFX_Spray"]
+	if not template or template.SoundId == "" then
+		return
+	end
+	local emitter = Instance.new("Attachment")
+	emitter.Name = "SprayEmitter"
+	emitter.Position = position -- Terrain sits at the origin
+	local sound = template:Clone()
+	sound.Volume = 1
+	sound.RollOffMinDistance = 8
+	sound.RollOffMaxDistance = 60
+	sound.Parent = emitter
+	emitter.Parent = workspace.Terrain
+	sound:Play()
+	task.delay(SPRAY_EMITTER_LIFETIME, function()
+		emitter:Destroy()
+	end)
+end
+
 local sprayRemote = Remotes:FindFirstChild("DeodorantSpray") :: RemoteEvent?
 if sprayRemote then
-	sprayRemote.OnClientEvent:Connect(function()
-		playSpray()
+	sprayRemote.OnClientEvent:Connect(function(data: any)
+		if type(data) ~= "table" or data.playerId == Players.LocalPlayer.UserId then
+			playSpray()
+		elseif typeof(data.position) == "Vector3" then
+			playSprayAt(data.position)
+		end
 	end)
 end
 

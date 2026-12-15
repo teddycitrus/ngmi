@@ -19,6 +19,8 @@ export type Hooks = {
 	hasMatch: () -> boolean,
 	start: (players: { Player }) -> (),
 	join: (player: Player) -> (),
+	-- re-send the running match's phase to a player whose client just loaded
+	resync: (player: Player) -> (),
 }
 
 local MATCH_START_GRACE = 0.5 -- seconds after the whole party has loaded
@@ -30,6 +32,7 @@ function DirectorBootstrap.run(hooks: Hooks)
 	-- its assets have loaded. The night only starts when everyone has.
 	local ClientReady = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ClientReady") :: RemoteEvent
 	local loaded: { [Player]: boolean } = {}
+	local resynced: { [Player]: boolean } = {}
 
 	-- The lobby sends the party size along as teleport data.
 	local expectedPartySize = 1
@@ -93,6 +96,12 @@ function DirectorBootstrap.run(hooks: Hooks)
 	end
 
 	ClientReady.OnServerEvent:Connect(function(player: Player)
+		-- A late joiner's phase remote fired at PlayerAdded, before its client
+		-- scripts were listening. Its loading screen is done now: send it again.
+		if hooks.hasMatch() and not resynced[player] then
+			resynced[player] = true
+			hooks.resync(player)
+		end
 		if loaded[player] then
 			return
 		end
@@ -101,6 +110,7 @@ function DirectorBootstrap.run(hooks: Hooks)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		loaded[player] = nil
+		resynced[player] = nil
 		-- the one holding everyone up may have just left
 		task.defer(scheduleStart)
 	end)

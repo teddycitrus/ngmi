@@ -198,12 +198,25 @@ local function pickTarget(from: Vector3): (BasePart?, string, Color3)
 	return nil, "", DESK_COLOR
 end
 
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase,
+-- which also covers a late joiner whose remote fired before this script ran.
+local function onPhase(value: unknown)
+	if typeof(value) ~= "number" or value == phase then
+		return
+	end
+	player:SetAttribute("FoundDesk", nil) -- every night starts lost
+	phase = value
+end
 GameStateChanged.OnClientEvent:Connect(function(data: unknown)
-	if typeof(data) == "table" and typeof((data :: any).phase) == "number" then
-		if (data :: any).phase ~= phase then
-			player:SetAttribute("FoundDesk", nil) -- every night starts lost
-		end
-		phase = (data :: any).phase
+	if typeof(data) == "table" then
+		onPhase((data :: any).phase)
+	end
+end)
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(onPhase)
+		onPhase(phaseValue.Value)
 	end
 end)
 

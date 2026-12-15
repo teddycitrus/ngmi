@@ -46,6 +46,8 @@ local CFG = NightConfig.Survival
 local BASE_WALK: number = GameConfig.Player.walkSpeed
 local DOWNED_HEALTH = Transitions.DOWNED_HEALTH
 local TICK = 0.2 -- seconds between bleed-out checks
+-- A down within this many seconds of a turned player's swipe is theirs.
+local TURNED_HIT_WINDOW = 0.5
 
 local removePrompt = Transitions.removePrompt
 local tellReviveState = Transitions.tellReviveState
@@ -72,6 +74,10 @@ local function applyDamage(player: Player, amount: number, sourceId: string?)
 		return
 	end
 	local health = math.max(0, humanoid.Health - amount)
+	local st = State.entries[player]
+	if st and sourceId == "Turned" then
+		st.turnedHitAt = os.clock()
+	end
 	PlayerDamaged:FireClient(player, { health = health, damage = amount, source = sourceId or "unknown" })
 	-- The HealthChanged hook below takes it from here.
 	humanoid:TakeDamage(amount)
@@ -94,7 +100,7 @@ local function onHealthChanged(player: Player, humanoid: Humanoid, health: numbe
 		if os.clock() < st.graceUntil then
 			humanoid.Health = DOWNED_HEALTH
 		else
-			goDown(player, st)
+			goDown(player, st, os.clock() - st.turnedHitAt <= TURNED_HIT_WINDOW)
 		end
 	end
 end
@@ -199,6 +205,55 @@ end)
 ReviveState.OnServerEvent:Connect(function() end)
 
 --------------------------------------------------------------------------------
+-- Rejoining
+-- A player who leaves while downed or turned keeps that fate for the rest of
+-- the night, keyed by UserId: leaving and rejoining must not cure them.
+--------------------------------------------------------------------------------
+
+type Fate = { turned: boolean, bleedOutAt: number?, spot: CFrame?, downedByTurned: boolean }
+local fates: { [number]: Fate } = {}
+
+local function rememberFate(player: Player, st: State.Entry)
+	if not (st.turned or st.downed) then
+		return
+	end
+	local at = player:GetAttribute("BleedOutAt")
+	local root = State.rootOf(player)
+	local spot = st.lastSpot
+	if root and root.Position.Y > workspace.FallenPartsDestroyHeight + 100 then
+		spot = root.CFrame
+	end
+	fates[player.UserId] = {
+		turned = st.turned,
+		bleedOutAt = if type(at) == "number" then at else nil,
+		spot = spot,
+		downedByTurned = st.downedByTurned,
+	}
+end
+
+--- Put a rejoining player back the way they left: turned through the normal
+--- turn path; downed with what was left of the bleed-out clock (turned if it
+--- ran out while they were away).
+local function restoreFate(player: Player, st: State.Entry)
+	local fate = fates[player.UserId]
+	if not fate then
+		return
+	end
+	fates[player.UserId] = nil
+	local bleedOutAt = fate.bleedOutAt
+	if fate.turned or (bleedOutAt and workspace:GetServerTimeNow() >= bleedOutAt) then
+		turn(player, st)
+		return
+	end
+	goDown(player, st, fate.downedByTurned)
+	-- the fresh body goes back where they were lying (setupCharacter)
+	st.lastSpot = fate.spot
+	if bleedOutAt then
+		player:SetAttribute("BleedOutAt", bleedOutAt)
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Phase lifecycle
 --------------------------------------------------------------------------------
 
@@ -208,11 +263,13 @@ local function initPlayer(player: Player)
 		dropConns(old)
 		removePrompt(old)
 	end
-	State.entries[player] = State.new()
+	local st = State.new()
+	State.entries[player] = st
 	player:SetAttribute("Downed", false)
 	player:SetAttribute("BleedOutAt", nil)
 	player:SetAttribute("Turned", false)
 	player:SetAttribute("UndoLeft", 0)
+	restoreFate(player, st)
 	if player.Character then
 		task.spawn(setupCharacter, player, player.Character, false)
 	end
@@ -259,6 +316,7 @@ local function deactivate()
 		end
 	end
 	table.clear(State.entries)
+	table.clear(fates)
 	print("[SurvivalManager] Night over: normal health rules")
 end
 
@@ -323,6 +381,9 @@ Players.PlayerAdded:Connect(watchPlayer)
 Players.PlayerRemoving:Connect(function(player: Player)
 	local st = State.entries[player]
 	if st then
+		if State.active then
+			rememberFate(player, st)
+		end
 		dropConns(st)
 		removePrompt(st)
 		State.entries[player] = nil

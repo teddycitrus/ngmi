@@ -344,6 +344,12 @@ if ServerRole.isMatchServer then
 				end
 			end)
 		end,
+		resync = function(player: Player)
+			local match = activeMatch
+			if match and not match.ended and table.find(match.players, player) then
+				GameStateChanged:FireClient(player, { phase = match.currentPhase, matchId = match.matchId })
+			end
+		end,
 	})
 end
 

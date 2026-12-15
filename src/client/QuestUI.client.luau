@@ -292,10 +292,27 @@ QuestComplete.OnClientEvent:Connect(function(data: { questId: string, rewards: {
     showCompletionNotification(data.questId, data.rewards)
 end)
 
-GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
-    currentPhase = data.phase
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase,
+-- which also covers a late joiner. Applying it twice is harmless.
+local function onPhase(phase: unknown)
+    if typeof(phase) ~= "number" then
+        return
+    end
+    currentPhase = phase
     -- Hide during Night2 and cutscenes
     container.Visible = (currentPhase == 1 or currentPhase == 2) and next(activeQuests) ~= nil
+end
+GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+    if typeof(data) == "table" then
+        onPhase(data.phase)
+    end
+end)
+task.spawn(function()
+    local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+    if phaseValue and phaseValue:IsA("IntValue") then
+        phaseValue.Changed:Connect(onPhase)
+        onPhase(phaseValue.Value)
+    end
 end)
 
 print("[QuestUI] Initialized - quest tracker ready")

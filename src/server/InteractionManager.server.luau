@@ -632,6 +632,15 @@ HidingStateChanged.OnServerEvent:Connect(function(player: Player, data: any)
 	end
 end)
 
+-- Night/DirectorEvening fires ForceUnhide just before the 11:54 doze stands
+-- everyone at their desk, so nobody is left anchored in a closet with the
+-- spot still Occupied.
+serverBus("ForceUnhide").Event:Connect(function()
+	for player, spot in hidingPlayers do
+		unhide(player, spot)
+	end
+end)
+
 Players.PlayerAdded:Connect(watchHumanState)
 for _, existing in Players:GetPlayers() do
 	watchHumanState(existing)

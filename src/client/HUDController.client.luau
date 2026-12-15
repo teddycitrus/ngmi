@@ -238,11 +238,35 @@ end
 -- ============================================================
 -- EVENT LISTENERS
 -- ============================================================
-GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
-	currentPhase = data.phase
+-- The phase arrives from the remote and from ReplicatedStorage.CurrentPhase,
+-- which also covers a late joiner whose remote fired before this script ran.
+-- A repeat is ignored; the banner is skipped for a phase that was already
+-- running when this client loaded in.
+local function onPhase(phase: unknown, banner: boolean)
+	if typeof(phase) ~= "number" or phase == currentPhase then
+		return
+	end
+	currentPhase = phase
 	updateVisibility(currentPhase)
-	showPhaseBanner(currentPhase)
+	if banner then
+		showPhaseBanner(currentPhase)
+	end
 	updateNightClock()
+	DeathScreen.close()
+end
+GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
+	if typeof(data) == "table" then
+		onPhase(data.phase, true)
+	end
+end)
+task.spawn(function()
+	local phaseValue = ReplicatedStorage:WaitForChild("CurrentPhase", 30)
+	if phaseValue and phaseValue:IsA("IntValue") then
+		phaseValue.Changed:Connect(function(value: number)
+			onPhase(value, true)
+		end)
+		onPhase(phaseValue.Value, false)
+	end
 end)
 
 NightClock.watch(updateNightClock, function(_hour: number, banner: string)
