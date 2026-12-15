@@ -1,0 +1,472 @@
+[
+ {
+  "id": "vo_sarah_a1abe6b042",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Attention hackers. It is eleven fifty-eight. Demos are at six A.M. sharp.",
+  "group": "pa",
+  "text": "[tired] Attention hackers. It is eleven fifty-eight. Demos are at six A.M. sharp.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ffe8cef018",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Commit early, commit often. And stay at your desks.",
+  "group": "pa",
+  "text": "Commit early, commit often. And stay at your desks.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_97b64d5bb2",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "We seem to have lost power. Breaker panels are in the supply rooms on every floor.",
+  "group": "pa",
+  "text": "[nervous] We seem to have lost power. Breaker panels are in the supply rooms on every floor.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_ad0a3838df",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "It's one A.M. The storm may trip a breaker or two. Please don't panic.",
+  "group": "pa",
+  "text": "It's one A.M. The storm may trip a breaker or two. Please don't panic.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_885fd4890f",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Two A.M. Please don't wake the sleeping hackers. They need their rest.",
+  "group": "pa",
+  "text": "[whispers] Two A.M. Please don't wake the sleeping hackers. They need their rest.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_bd9399fec3",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Three A.M. If the lights flicker, step into a room. Don't ask why.",
+  "group": "pa",
+  "text": "[nervous] Three A.M. If the lights flicker, step into a room. Don't ask why.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_b52aad07ce",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Four A.M. Jordan from NimbusCloud left a message for all of you.",
+  "group": "pa",
+  "text": "Four A.M. Jordan from NimbusCloud left a message for all of you.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_0faeb5ac38",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Crunch time. The demo room is open in the auditorium. Ship it.",
+  "group": "pa",
+  "text": "[urgent] Crunch time. The demo room is open in the auditorium. Ship it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_9c71d8a970",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Thirty minutes to demos. Get to the auditorium.",
+  "group": "pa",
+  "text": "[urgent] Thirty minutes to demos. Get to the auditorium.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_502607dc88",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Project shipped. Get to the auditorium before six.",
+  "group": "pa",
+  "text": "[excited] Project shipped. Get to the auditorium before six.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_sarah_1156b06cc5",
+  "kind": "tts",
+  "voice": "ttMPhV8NOHiCjzOapj5H",
+  "speaker": "sarah",
+  "caption": "Time. Pencils down. Let's see what you made.",
+  "group": "pa",
+  "text": "Time. Pencils down. Let's see what you made.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_e4009b9051",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Hey, it's Jordan. Listen. Don't take the credits. Whatever Nimbus offers you tonight, don't say the words. The racks. Shut the racks down.",
+  "group": "voicemail",
+  "text": "[whispers] [scared] Hey, it's Jordan. Listen. Don't take the credits. Whatever Nimbus offers you tonight, don't say the words. The racks. Shut the racks down.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_nimbus_1578672755_1",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "You're not going to make it. Let me finish that for you.",
+  "group": "nimbus_downed",
+  "text": "[whispers] You're not going to make it. Let me finish that for you.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_1578672755_2",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "You're not going to make it. Let me finish that for you.",
+  "group": "nimbus_downed",
+  "text": "[whispers] You're not going to make it. Let me finish that for you.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_692a1a1694_1",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "Accept the terms?",
+  "group": "nimbus_downed",
+  "text": "[whispers] Accept the terms?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_692a1a1694_2",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "Accept the terms?",
+  "group": "nimbus_downed",
+  "text": "[whispers] Accept the terms?",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_be22ebbe5a",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "Terms accepted.",
+  "group": "nimbus_turn",
+  "text": "Terms accepted.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_0c67803161",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Ron, night security. Somebody's typing on the ground floor. Loud. Keep it down.",
+  "group": "radio",
+  "text": "Ron, night security. Somebody's typing on the ground floor. Loud. Keep it down.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_4da01557f4",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Server room's humming again. On a floor that isn't on the plans.",
+  "group": "radio",
+  "text": "[uneasy] Server room's humming again. On a floor that isn't on the plans.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_70afb1b7cf",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "Day one. The terms passed legal. I don't like how they read.",
+  "group": "lore",
+  "text": "[sighs] Day one. The terms passed legal. I don't like how they read.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_jordan_5c06b33a4d",
+  "kind": "tts",
+  "voice": "athk1KerCt7dKKAwQlVw",
+  "speaker": "jordan",
+  "caption": "If anyone says the words near a laptop, unplug it. I mean it.",
+  "group": "lore",
+  "text": "[urgent] If anyone says the words near a laptop, unplug it. I mean it.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ron_831ce66fa4",
+  "kind": "tts",
+  "voice": "SEIfyEI4MT2pokW2Lk4O",
+  "speaker": "ron",
+  "caption": "Third night I've heard that hum. Basement's got no basement.",
+  "group": "lore",
+  "text": "Third night I've heard that hum. Basement's got no basement.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_nimbus_9484f56fdb",
+  "kind": "tts",
+  "voice": "31rw0kXY5w1fEhZNQoNv",
+  "speaker": "nimbus",
+  "caption": "Thank you for choosing Nimbus. Your project is our project.",
+  "group": "lore",
+  "text": "Thank you for choosing Nimbus. Your project is our project.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_4d1f8119df_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Shh. Somebody's typing.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] Shh. Somebody's typing.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_4d1f8119df_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Shh. Somebody's typing.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] Shh. Somebody's typing.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_d004df5381_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "I can hear you compiling.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] I can hear you compiling.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_d004df5381_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "I can hear you compiling.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] I can hear you compiling.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_9a8f5bc98d_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Keep it down. Keep it down.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] Keep it down. Keep it down.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_9a8f5bc98d_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Keep it down. Keep it down.",
+  "group": "ngmi_crunch",
+  "text": "[whispers] Keep it down. Keep it down.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_c8db80b723_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Accept theirs.",
+  "group": "ngmi_merge",
+  "text": "[whispers] Ac-cept... theirs.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_c8db80b723_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Accept theirs.",
+  "group": "ngmi_merge",
+  "text": "[whispers] Ac-cept... theirs.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_5a446896c8_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Accept ours.",
+  "group": "ngmi_merge",
+  "text": "[whispers] Ac-cept... ours.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_5a446896c8_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Accept ours.",
+  "group": "ngmi_merge",
+  "text": "[whispers] Ac-cept... ours.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_355662e70e_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "We both changed the same line.",
+  "group": "ngmi_merge",
+  "text": "[whispers] We both changed the same line.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_355662e70e_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "We both changed the same line.",
+  "group": "ngmi_merge",
+  "text": "[whispers] We both changed the same line.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_79bc08e753_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Again.",
+  "group": "ngmi_loop",
+  "text": "[whispers] Again.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_79bc08e753_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Again.",
+  "group": "ngmi_loop",
+  "text": "[whispers] Again.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6259305322_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "One more time.",
+  "group": "ngmi_loop",
+  "text": "[whispers] One more time.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6259305322_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "One more time.",
+  "group": "ngmi_loop",
+  "text": "[whispers] One more time.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_1593c29c3e_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "While true. While true.",
+  "group": "ngmi_loop",
+  "text": "[whispers] While... true. While... true.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_1593c29c3e_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "While true. While true.",
+  "group": "ngmi_loop",
+  "text": "[whispers] While... true. While... true.",
+  "stability": 0.5
+ },
+ {
+  "id": "vo_ngmi_d635657d7c_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Five more minutes.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Five more minutes.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_d635657d7c_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Five more minutes.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Five more minutes.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_61592ed344_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Just resting my eyes.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Just resting my eyes.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_61592ed344_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Just resting my eyes.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Just resting my eyes.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6edb6e5c41_1",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Don't wake me up.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Don't wake me up.",
+  "stability": 0.0
+ },
+ {
+  "id": "vo_ngmi_6edb6e5c41_2",
+  "kind": "tts",
+  "voice": "57b1l8HDK2i3SITXb4XV",
+  "speaker": "ngmi",
+  "caption": "Don't wake me up.",
+  "group": "ngmi_bloom",
+  "text": "[whispers] Don't wake me up.",
+  "stability": 0.0
+ }
+]

@@ -29,6 +29,13 @@ SFX_FAMILIES = {
     "horror": ("sfx_sting_", "sfx_scream_", "sfx_body_", "sfx_player_", "sfx_death_"),
     "crowd": ("sfx_crowd_", "sfx_mic_"),
 }
+# Clips added with the All-Nighter (manifests/*_night.json) pack into their own
+# sheets, so the sheets uploaded before keep their regions and asset ids.
+NIGHT = set()
+for _name in ("vo_night", "sfx_night"):
+    _path = os.path.join(HERE, "manifests", _name + ".json")
+    if os.path.exists(_path):
+        NIGHT.update(e["id"] for e in json.load(open(_path, encoding="utf-8")))
 LOOPS = ("sfx_amb_", "sfx_typing_", "sfx_heartbeat", "sfx_breath_panic", "sfx_elevator_motor", "music_")
 
 
@@ -41,8 +48,10 @@ def duration(path: str) -> float:
 def sheet_of(clip: str) -> str | None:
     if clip.startswith("walk_"):  # raw walking takes; slice_steps.py cuts the steps out of them
         return "skip"
-    if clip.startswith(LOOPS):
+    if clip.startswith(LOOPS) or clip == "sfx_alarm_crunch":
         return None
+    if clip in NIGHT:
+        return "vo_night" if clip.startswith("vo_") else "sfx_night"
     if clip.startswith("vo_"):
         return "vo_" + clip.split("_")[1]
     for family, prefixes in SFX_FAMILIES.items():

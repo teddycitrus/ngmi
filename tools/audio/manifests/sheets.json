@@ -298,6 +298,140 @@
     ]
    }
   },
+  "sfx_night": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\sfx_night.ogg",
+   "seconds": 41.6,
+   "clips": {
+    "sfx_breaker_trip": [
+     0.0,
+     2.0
+    ],
+    "sfx_commit_ship": [
+     2.3,
+     3.5
+    ],
+    "sfx_demo_door": [
+     3.8,
+     5.8
+    ],
+    "sfx_downed": [
+     6.1,
+     7.672
+    ],
+    "sfx_duck_squeak_1": [
+     7.972,
+     8.452
+    ],
+    "sfx_duck_squeak_2": [
+     8.752,
+     9.552
+    ],
+    "sfx_duck_squeak_3": [
+     9.852,
+     10.632
+    ],
+    "sfx_flicker_buzz": [
+     10.932,
+     13.132
+    ],
+    "sfx_hour_chime": [
+     13.432,
+     15.912
+    ],
+    "sfx_key_clicky_1": [
+     16.212,
+     16.692
+    ],
+    "sfx_key_clicky_2": [
+     16.992,
+     17.472
+    ],
+    "sfx_key_clicky_3": [
+     17.772,
+     18.172
+    ],
+    "sfx_key_clicky_4": [
+     18.472,
+     18.952
+    ],
+    "sfx_key_laptop_1": [
+     19.252,
+     19.708
+    ],
+    "sfx_key_laptop_2": [
+     20.008,
+     20.483
+    ],
+    "sfx_key_laptop_3": [
+     20.783,
+     21.223
+    ],
+    "sfx_key_laptop_4": [
+     21.523,
+     22.0
+    ],
+    "sfx_key_thock_1": [
+     22.3,
+     22.78
+    ],
+    "sfx_key_thock_2": [
+     23.08,
+     23.56
+    ],
+    "sfx_key_thock_3": [
+     23.86,
+     24.34
+    ],
+    "sfx_key_thock_4": [
+     24.64,
+     25.12
+    ],
+    "sfx_key_typewriter_1": [
+     25.42,
+     25.9
+    ],
+    "sfx_key_typewriter_2": [
+     26.2,
+     26.68
+    ],
+    "sfx_key_typewriter_3": [
+     26.98,
+     27.46
+    ],
+    "sfx_key_typewriter_4": [
+     27.76,
+     28.24
+    ],
+    "sfx_lore_pickup": [
+     28.54,
+     29.895
+    ],
+    "sfx_pa_chime": [
+     30.195,
+     31.955
+    ],
+    "sfx_ping": [
+     32.255,
+     32.855
+    ],
+    "sfx_revive_done": [
+     33.155,
+     34.355
+    ],
+    "sfx_stinger_midnight": [
+     34.655,
+     37.135
+    ],
+    "sfx_turn_transform": [
+     37.435,
+     40.435
+    ],
+    "sfx_typo_beep": [
+     40.735,
+     41.335
+    ]
+   }
+  },
   "sfx_power": {
    "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\sfx_power.ogg",
    "seconds": 19.1,
@@ -872,6 +1006,200 @@
     ]
    }
   },
+  "vo_night": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_night.ogg",
+   "seconds": 170.6,
+   "clips": {
+    "vo_jordan_5c06b33a4d": [
+     0.0,
+     3.9
+    ],
+    "vo_jordan_70afb1b7cf": [
+     4.2,
+     9.1
+    ],
+    "vo_jordan_e4009b9051": [
+     9.4,
+     17.6
+    ],
+    "vo_ngmi_1593c29c3e_1": [
+     17.9,
+     24.0
+    ],
+    "vo_ngmi_1593c29c3e_2": [
+     24.3,
+     29.3
+    ],
+    "vo_ngmi_355662e70e_1": [
+     29.6,
+     32.181
+    ],
+    "vo_ngmi_355662e70e_2": [
+     32.481,
+     34.632
+    ],
+    "vo_ngmi_4d1f8119df_1": [
+     34.932,
+     37.57
+    ],
+    "vo_ngmi_4d1f8119df_2": [
+     37.87,
+     40.526
+    ],
+    "vo_ngmi_5a446896c8_1": [
+     40.826,
+     42.982
+    ],
+    "vo_ngmi_5a446896c8_2": [
+     43.282,
+     46.049
+    ],
+    "vo_ngmi_61592ed344_1": [
+     46.349,
+     48.244
+    ],
+    "vo_ngmi_61592ed344_2": [
+     48.544,
+     51.189
+    ],
+    "vo_ngmi_6259305322_1": [
+     51.489,
+     52.529
+    ],
+    "vo_ngmi_6259305322_2": [
+     52.829,
+     53.934
+    ],
+    "vo_ngmi_6edb6e5c41_1": [
+     54.234,
+     56.327
+    ],
+    "vo_ngmi_6edb6e5c41_2": [
+     56.627,
+     58.438
+    ],
+    "vo_ngmi_79bc08e753_1": [
+     58.738,
+     59.904
+    ],
+    "vo_ngmi_79bc08e753_2": [
+     60.204,
+     61.244
+    ],
+    "vo_ngmi_9a8f5bc98d_1": [
+     61.544,
+     63.146
+    ],
+    "vo_ngmi_9a8f5bc98d_2": [
+     63.446,
+     65.928
+    ],
+    "vo_ngmi_c8db80b723_1": [
+     66.228,
+     69.239
+    ],
+    "vo_ngmi_c8db80b723_2": [
+     69.539,
+     74.039
+    ],
+    "vo_ngmi_d004df5381_1": [
+     74.339,
+     76.432
+    ],
+    "vo_ngmi_d004df5381_2": [
+     76.732,
+     78.737
+    ],
+    "vo_ngmi_d635657d7c_1": [
+     79.037,
+     81.506
+    ],
+    "vo_ngmi_d635657d7c_2": [
+     81.806,
+     83.463
+    ],
+    "vo_nimbus_1578672755_1": [
+     83.763,
+     88.463
+    ],
+    "vo_nimbus_1578672755_2": [
+     88.763,
+     93.263
+    ],
+    "vo_nimbus_692a1a1694_1": [
+     93.563,
+     95.035
+    ],
+    "vo_nimbus_692a1a1694_2": [
+     95.335,
+     96.919
+    ],
+    "vo_nimbus_9484f56fdb": [
+     97.219,
+     102.619
+    ],
+    "vo_nimbus_be22ebbe5a": [
+     102.919,
+     103.898
+    ],
+    "vo_ron_0c67803161": [
+     104.198,
+     111.498
+    ],
+    "vo_ron_4da01557f4": [
+     111.798,
+     116.098
+    ],
+    "vo_ron_831ce66fa4": [
+     116.398,
+     120.698
+    ],
+    "vo_sarah_0faeb5ac38": [
+     120.998,
+     124.884
+    ],
+    "vo_sarah_1156b06cc5": [
+     125.184,
+     128.468
+    ],
+    "vo_sarah_502607dc88": [
+     128.768,
+     132.012
+    ],
+    "vo_sarah_885fd4890f": [
+     132.312,
+     137.612
+    ],
+    "vo_sarah_97b64d5bb2": [
+     137.912,
+     142.812
+    ],
+    "vo_sarah_9c71d8a970": [
+     143.112,
+     145.603
+    ],
+    "vo_sarah_a1abe6b042": [
+     145.903,
+     151.103
+    ],
+    "vo_sarah_ad0a3838df": [
+     151.403,
+     156.803
+    ],
+    "vo_sarah_b52aad07ce": [
+     157.103,
+     160.865
+    ],
+    "vo_sarah_bd9399fec3": [
+     161.165,
+     165.965
+    ],
+    "vo_sarah_ffe8cef018": [
+     166.265,
+     170.265
+    ]
+   }
+  },
   "vo_priya": {
    "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_priya.ogg",
    "seconds": 91.2,
@@ -1157,11 +1485,13 @@
   "music_bad_ending": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_bad_ending.ogg",
   "music_chase": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_chase.ogg",
   "music_corruption": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_corruption.ogg",
+  "music_crunch_time": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_crunch_time.ogg",
   "music_day": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_day.ogg",
   "music_lobby": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_lobby.ogg",
   "music_night": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_night.ogg",
   "music_true_ending": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_true_ending.ogg",
   "music_victory_sting": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\music_victory_sting.ogg",
+  "sfx_alarm_crunch": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\sfx_alarm_crunch.ogg",
   "sfx_amb_corrupt": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\sfx_amb_corrupt.ogg",
   "sfx_amb_dread": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\sfx_amb_dread.ogg",
   "sfx_amb_fluorescent": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\master\\sfx_amb_fluorescent.ogg",

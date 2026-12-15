@@ -1,0 +1,234 @@
+[
+ {
+  "id": "sfx_typo_beep",
+  "kind": "sfx",
+  "text": "Harsh short computer error beep, two quick descending tones from a laptop speaker, loud in a quiet room",
+  "seconds": 0.6,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_commit_ship",
+  "kind": "sfx",
+  "text": "Satisfying short digital success chime, rising three note arpeggio, clean synth, a little reverb",
+  "seconds": 1.2,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_duck_squeak_1",
+  "kind": "sfx",
+  "text": "Rubber duck toy squeak, single squeeze, close microphone",
+  "seconds": 0.5,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_duck_squeak_2",
+  "kind": "sfx",
+  "text": "Rubber duck toy squeaking twice as it bounces on a hard floor",
+  "seconds": 0.8,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_duck_squeak_3",
+  "kind": "sfx",
+  "text": "Long wheezing rubber duck squeak, slowly squeezed",
+  "seconds": 0.8,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_breaker_trip",
+  "kind": "sfx",
+  "text": "Electrical breaker tripping with a loud clack, buzzing hum cutting out, lights powering down with a descending whine",
+  "seconds": 2.0,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_flicker_buzz",
+  "kind": "sfx",
+  "text": "Fluorescent tube lights flickering rapidly with electrical buzzing and crackling, ominous, building intensity",
+  "seconds": 2.2,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_revive_done",
+  "kind": "sfx",
+  "text": "Sharp intake of breath and a relieved gasp, someone being pulled back to their feet, cloth rustle",
+  "seconds": 1.2,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_downed",
+  "kind": "sfx",
+  "text": "Heavy body falling onto a tile floor, pained groan, a dull ringing in the ears",
+  "seconds": 1.6,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_turn_transform",
+  "kind": "sfx",
+  "text": "Horrific transformation, bones cracking and stretching, wet flesh, a distorted human scream turning into a digital glitch screech",
+  "seconds": 3.0,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_ping",
+  "kind": "sfx",
+  "text": "Short soft two tone notification ping, friendly, like a team chat marker",
+  "seconds": 0.6,
+  "influence": 0.7
+ },
+ {
+  "id": "sfx_hour_chime",
+  "kind": "sfx",
+  "text": "Old school building clock chime over a PA speaker, single low bell tone with a long decay, slightly distorted",
+  "seconds": 2.5,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_pa_chime",
+  "kind": "sfx",
+  "text": "Public address system three note ding dong chime before an announcement, slightly crackly ceiling speaker",
+  "seconds": 1.8,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_demo_door",
+  "kind": "sfx",
+  "text": "Heavy auditorium double doors unlocking with a loud magnetic clunk and swinging open",
+  "seconds": 2.0,
+  "influence": 0.6
+ },
+ {
+  "id": "sfx_lore_pickup",
+  "kind": "sfx",
+  "text": "Picking up a sheet of paper, crisp rustle and a soft eerie synth swell",
+  "seconds": 1.4,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_stinger_midnight",
+  "kind": "sfx",
+  "text": "Sudden horror stinger, deep impact with dissonant strings screech, short",
+  "seconds": 2.5,
+  "influence": 0.5
+ },
+ {
+  "id": "sfx_key_laptop_1",
+  "kind": "sfx",
+  "text": "Single keystroke, a thin laptop chiclet keyboard key press, soft quiet tap, isolated, close microphone, variation 1",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_laptop_2",
+  "kind": "sfx",
+  "text": "Single keystroke, a thin laptop chiclet keyboard key press, soft quiet tap, isolated, close microphone, variation 2",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_laptop_3",
+  "kind": "sfx",
+  "text": "Single keystroke, a thin laptop chiclet keyboard key press, soft quiet tap, isolated, close microphone, variation 3",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_laptop_4",
+  "kind": "sfx",
+  "text": "Single keystroke, a thin laptop chiclet keyboard key press, soft quiet tap, isolated, close microphone, variation 4",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_thock_1",
+  "kind": "sfx",
+  "text": "Single keystroke, a deep thocky mechanical keyboard key press with lubed linear switch, satisfying, isolated, close microphone, variation 1",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_thock_2",
+  "kind": "sfx",
+  "text": "Single keystroke, a deep thocky mechanical keyboard key press with lubed linear switch, satisfying, isolated, close microphone, variation 2",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_thock_3",
+  "kind": "sfx",
+  "text": "Single keystroke, a deep thocky mechanical keyboard key press with lubed linear switch, satisfying, isolated, close microphone, variation 3",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_thock_4",
+  "kind": "sfx",
+  "text": "Single keystroke, a deep thocky mechanical keyboard key press with lubed linear switch, satisfying, isolated, close microphone, variation 4",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_clicky_1",
+  "kind": "sfx",
+  "text": "Single keystroke, a loud clicky blue switch mechanical keyboard key press, crisp click, isolated, close microphone, variation 1",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_clicky_2",
+  "kind": "sfx",
+  "text": "Single keystroke, a loud clicky blue switch mechanical keyboard key press, crisp click, isolated, close microphone, variation 2",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_clicky_3",
+  "kind": "sfx",
+  "text": "Single keystroke, a loud clicky blue switch mechanical keyboard key press, crisp click, isolated, close microphone, variation 3",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_clicky_4",
+  "kind": "sfx",
+  "text": "Single keystroke, a loud clicky blue switch mechanical keyboard key press, crisp click, isolated, close microphone, variation 4",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_typewriter_1",
+  "kind": "sfx",
+  "text": "Single keystroke, an old manual typewriter key strike, metallic clack, isolated, close microphone, variation 1",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_typewriter_2",
+  "kind": "sfx",
+  "text": "Single keystroke, an old manual typewriter key strike, metallic clack, isolated, close microphone, variation 2",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_typewriter_3",
+  "kind": "sfx",
+  "text": "Single keystroke, an old manual typewriter key strike, metallic clack, isolated, close microphone, variation 3",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_key_typewriter_4",
+  "kind": "sfx",
+  "text": "Single keystroke, an old manual typewriter key strike, metallic clack, isolated, close microphone, variation 4",
+  "seconds": 0.5,
+  "influence": 0.75
+ },
+ {
+  "id": "sfx_alarm_crunch",
+  "kind": "sfx",
+  "text": "Building fire alarm style electronic alarm whooping in a distant hallway, echoing, seamless loop",
+  "seconds": 8.0,
+  "loop": true,
+  "influence": 0.5
+ }
+]

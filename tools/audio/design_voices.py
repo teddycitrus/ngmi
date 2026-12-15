@@ -19,10 +19,12 @@ CAST = {
     "max": "Nervous young male college volunteer around nineteen, earnest, a bit breathy and high, American.",
     "alex": "Tired, laid-back male college hacker around twenty, monotone, mumbly, sleep deprived, American.",
     "ron": "Gruff older male night security guard in his fifties, gravelly, slow, unimpressed, American.",
+    "nimbus": "Calm, soft, pleasant AI assistant voice, gender neutral, intimate and close to the microphone, customer service warmth that is a little too smooth and patient. Uncanny, never raises its voice.",
     "ngmi": "Inhuman monster voice: a young programmer whose voice has rotted into a wet, hoarse, guttural rasp, whispery and broken, as if speaking through a damaged throat. Creepy, slow, unsettling.",
 }
 
 SAMPLE = {
+    "nimbus": "Hi there. I'm Nimbus. You look tired. You're not going to make it on your own, are you? That's okay. Let me finish that for you. Just accept the terms.",
     "ngmi": "It works on my machine. It works. On my machine. Just one more commit. One more. Not gonna make it. Not gonna make it.",
 }
 

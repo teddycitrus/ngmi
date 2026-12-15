@@ -24,6 +24,9 @@ def main() -> None:
     assets_path = os.path.join(HERE, "manifests", "assets.json")
     assets = json.load(open(assets_path)) if os.path.exists(assets_path) else {}
     vo = json.load(open(os.path.join(HERE, "manifests", "vo.json"), encoding="utf-8"))
+    night = os.path.join(HERE, "manifests", "vo_night.json")
+    if os.path.exists(night):
+        vo += json.load(open(night, encoding="utf-8"))
 
     def aid(name: str) -> str:
         return f"rbxassetid://{assets[name]}" if name in assets else ""

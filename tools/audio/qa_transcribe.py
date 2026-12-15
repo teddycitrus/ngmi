@@ -42,7 +42,11 @@ def words(text: str) -> list[str]:
 
 def main() -> None:
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 10_000
-    entries = json.load(open(os.path.join(ROOT, "tools", "audio", "manifests", "vo.json"), encoding="utf-8"))
+    entries = []
+    for name in ("vo.json", "vo_night.json"):
+        path = os.path.join(ROOT, "tools", "audio", "manifests", name)
+        if os.path.exists(path):
+            entries += json.load(open(path, encoding="utf-8"))
     cache_path = os.path.join(OUT, "qa.json")
     cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
     checked = 0
