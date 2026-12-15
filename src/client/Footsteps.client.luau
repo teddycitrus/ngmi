@@ -5,7 +5,8 @@
 -- auditorium, vinyl tile in the corridors, concrete in stairwells and supply
 -- rooms, a harder slap when sprinting. One step per stride, timed by distance
 -- walked rather than a clock, so slow, fast and stopped all sound right.
--- Replaces the default character's Running sound.
+-- Replaces the default character's Running sound. The Designer stack steps
+-- at half volume (their sprint noise is smaller on the server too).
 --------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
@@ -20,6 +21,7 @@ local player = Players.LocalPlayer
 local STRIDE = 4.6 -- studs per step at a walk
 local SPRINT_SPEED = 18 -- studs/s above which a step is a running step
 local VOLUME = 0.55
+local DESIGNER_VOLUME = 0.5
 
 local SURFACE: { [Enum.Material]: string } = {
 	[Enum.Material.Carpet] = "carpet",
@@ -95,8 +97,9 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 	travelled -= stride
 	local prefix, pitch = prefixFor(hum.FloorMaterial, running)
+	local quiet = if player:GetAttribute("Stack") == "designer" then DESIGNER_VOLUME else 1
 	AudioPlayer.playAny(prefix, {
-		volume = VOLUME * (if running then 1.25 else 1) * (0.85 + math.random() * 0.3),
+		volume = VOLUME * quiet * (if running then 1.25 else 1) * (0.85 + math.random() * 0.3),
 		speed = pitch * (0.93 + math.random() * 0.14),
 		group = group,
 	})

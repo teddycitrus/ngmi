@@ -13,7 +13,9 @@
 -- pitched and slowed into something that isn't an animal any more. Once the
 -- game's own recordings (tools/audio) are uploaded, each bank mixes them in,
 -- and the NGMI speaks: its overhead lines in its own voice, and half-heard
--- mutters of the hacker it used to be.
+-- mutters of the hacker it used to be. Each named type (model attribute
+-- NGMIType) mutters its own lines, which give its rule away; until those are
+-- recorded the shared mutters play instead.
 --------------------------------------------------------------------------------
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,13 +30,23 @@ type Bank = { ids: { string }, speed: NumberRange, volume: number }
 local BANKS: { [string]: Bank } = {
 	-- "Sprite Chitter": ratchety insect clicks, slowed into a throat click
 	click = {
-		ids = { "rbxassetid://9119532149", "rbxassetid://9119531802", "rbxassetid://9119532174", "rbxassetid://9119532554" },
+		ids = {
+			"rbxassetid://9119532149",
+			"rbxassetid://9119531802",
+			"rbxassetid://9119532174",
+			"rbxassetid://9119532554",
+		},
 		speed = NumberRange.new(0.48, 0.66),
 		volume = 1.1,
 	},
 	-- "Creature Vocal Spider Growls"
 	growl = {
-		ids = { "rbxassetid://9113989724", "rbxassetid://9113989720", "rbxassetid://9113989715", "rbxassetid://9113989805" },
+		ids = {
+			"rbxassetid://9113989724",
+			"rbxassetid://9113989720",
+			"rbxassetid://9113989715",
+			"rbxassetid://9113989805",
+		},
 		speed = NumberRange.new(0.62, 0.82),
 		volume = 0.9,
 	},
@@ -46,7 +58,12 @@ local BANKS: { [string]: Bank } = {
 	},
 	-- "Creature Vocal Spider Growl Belch Hiss Snarl"
 	snarl = {
-		ids = { "rbxassetid://9125475729", "rbxassetid://9125475724", "rbxassetid://9125475751", "rbxassetid://9125476000" },
+		ids = {
+			"rbxassetid://9125475729",
+			"rbxassetid://9125475724",
+			"rbxassetid://9125475751",
+			"rbxassetid://9125476000",
+		},
 		speed = NumberRange.new(0.82, 1.0),
 		volume = 1.2,
 	},
@@ -79,6 +96,15 @@ local RECORDED: { [string]: { prefix: string, share: number } } = {
 }
 -- Of the patrol mutters, the share that are words rather than slobber.
 local SPOKEN_MUTTER = 0.55
+-- Per-type mutters (docs/revamp-spec.md section 7; captions must match the
+-- voice manifest exactly), and the share of spoken mutters that use them.
+local TYPE_MUTTERS: { [string]: { string } } = {
+	crunch = { "Shh. Somebody's typing.", "I can hear you compiling.", "Keep it down. Keep it down." },
+	merge = { "Accept theirs.", "Accept ours.", "We both changed the same line." },
+	loop = { "Again.", "One more time.", "While true. While true." },
+	bloom = { "Five more minutes.", "Just resting my eyes.", "Don't wake me up." },
+}
+local TYPE_MUTTER = 0.75
 
 local HEAR_RANGE = 95
 
@@ -161,8 +187,18 @@ function NGMIVoice.attach(model: Model): Voice?
 	model.DescendantAdded:Connect(watchLabel)
 
 	function voice.play(_self: Voice, kind: string)
-		if kind == "mutter" and rng:NextNumber() < SPOKEN_MUTTER and AudioPlayer.voiceFromGroup("ngmi_mutter", "ngmi", opts) then
-			return
+		if kind == "mutter" and rng:NextNumber() < SPOKEN_MUTTER then
+			local lines = TYPE_MUTTERS[model:GetAttribute("NGMIType") :: any]
+			if
+				lines
+				and rng:NextNumber() < TYPE_MUTTER
+				and AudioPlayer.voice(lines[rng:NextInteger(1, #lines)], "ngmi", opts)
+			then
+				return
+			end
+			if AudioPlayer.voiceFromGroup("ngmi_mutter", "ngmi", opts) then
+				return
+			end
 		end
 		local rec = RECORDED[kind]
 		if rec and rng:NextNumber() < rec.share then

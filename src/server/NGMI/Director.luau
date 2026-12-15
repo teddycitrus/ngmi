@@ -11,7 +11,7 @@
 -- them spaced out down its length in the dark.
 --
 -- Then the floor starts coming for you. After GATHER_TIME, a growing share
--- of the NGMIs on each floor with a player on it leave their posts and
+-- of the sighted NGMIs (agent.stalker) on each floor with a player on it leave their posts and
 -- stalk toward the nearest player on that floor, re-pathing as they move.
 -- The share ramps from one NGMI to all of them over RAMP_TIME, so the night
 -- gets steadily worse instead of all at once. Hidden players are stalked to
@@ -44,6 +44,7 @@ export type Agent = {
 	post: Vector3?,
 	stalking: Player?,
 	fuzz: Vector3, -- offset used while stalking a hidden player
+	stalker: boolean, -- false: never leaves its post to stalk (blind types)
 }
 
 function Director.levelOf(y: number): number
@@ -59,6 +60,7 @@ function Director.newAgent(rootPart: BasePart): Agent
 		post = nil,
 		stalking = nil,
 		fuzz = Vector3.zero,
+		stalker = true,
 	}
 end
 
@@ -69,7 +71,10 @@ local function playersByLevel(): { [number]: { { player: Player, root: BasePart 
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		local root = char and char:FindFirstChild("HumanoidRootPart")
-		local spared = player:GetAttribute("NightEncounter") == true or player:GetAttribute("NightGrace") == true
+		local spared = player:GetAttribute("NightEncounter") == true
+			or player:GetAttribute("NightGrace") == true
+			or player:GetAttribute("Downed") == true
+			or player:GetAttribute("Turned") == true
 		if hum and hum.Health > 0 and root and root:IsA("BasePart") and not spared then
 			table.insert(out[Director.levelOf(root.Position.Y)], { player = player, root = root })
 		end
@@ -96,7 +101,17 @@ function Director.update(agents: { Agent }, elapsed: number)
 		-- Anyone already stalking keeps at it while the share allows, so the
 		-- pack does not reshuffle every second.
 		local here = players[level]
-		local want = if pressure > 0 and #here > 0 then math.max(1, math.ceil(pressure * n)) else 0
+		local stalkers = 0
+		for _, a in list do
+			if a.stalker then
+				stalkers += 1
+			end
+		end
+		local want = if pressure > 0
+				and #here > 0
+				and stalkers > 0
+			then math.max(1, math.ceil(pressure * stalkers))
+			else 0
 		local function nearest(a: Agent): (Player?, number)
 			local best, bestD = nil, math.huge
 			for _, p in here do
@@ -109,9 +124,13 @@ function Director.update(agents: { Agent }, elapsed: number)
 		end
 		local ranked: { { a: Agent, d: number, p: Player? } } = {}
 		for _, a in list do
-			local p, d = nearest(a)
-			-- incumbents rank first
-			table.insert(ranked, { a = a, p = p, d = if a.stalking then d - 1e6 else d })
+			if a.stalker then
+				local p, d = nearest(a)
+				-- incumbents rank first
+				table.insert(ranked, { a = a, p = p, d = if a.stalking then d - 1e6 else d })
+			else
+				a.stalking = nil
+			end
 		end
 		table.sort(ranked, function(u, v)
 			return u.d < v.d

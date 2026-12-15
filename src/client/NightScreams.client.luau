@@ -11,7 +11,19 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
-local Encounter = require(script.Parent:WaitForChild("Cutscene"):WaitForChild("Encounter"))
+-- The scream takes belong to the encounter cutscene; without that module
+-- (or with no takes in it) the night is simply quieter.
+local SCREAMS: { [any]: { string } } = {}
+do
+	local folder = script.Parent:WaitForChild("Cutscene", 10)
+	local module = folder and folder:WaitForChild("Encounter", 10)
+	if module and module:IsA("ModuleScript") then
+		local ok, encounter = pcall(require, module)
+		if ok and typeof(encounter) == "table" and typeof(encounter.SCREAMS) == "table" then
+			SCREAMS = encounter.SCREAMS
+		end
+	end
+end
 
 local PHASE_NIGHT2 = 3
 local FIRST_GAP = 18 -- seconds after release before the first one
@@ -40,13 +52,16 @@ verb.Priority = 1
 verb.Parent = group
 
 local all: { string } = {}
-for _, bank in Encounter.SCREAMS do
+for _, bank in SCREAMS do
 	for _, id in bank do
 		table.insert(all, id)
 	end
 end
 
 local function scream()
+	if #all == 0 then
+		return
+	end
 	local camera = workspace.CurrentCamera
 	local here = camera.CFrame.Position
 	local a = math.random() * math.pi * 2

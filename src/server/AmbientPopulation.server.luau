@@ -7,8 +7,10 @@
 --
 -- These are NOT the dialogue NPCs (those live in NPCManager). They are anchored,
 -- AI-less avatar rigs created by RigFactory. About 85% of seats are
--- filled (Ambient/Seats covers the non-desk seating). They clear out when Night 2 begins (the labs empty as the
--- outbreak starts).
+-- filled (Ambient/Seats covers the non-desk seating). On the night they are
+-- all there for the 11:58 cold open; at the midnight blackout (workspace
+-- NightReleased) Ambient/Night empties the building, leaving the sleepers
+-- and a few desk workers slumped asleep for the monsters to use.
 --
 -- Postures go through Shared.RigPose. These rigs have no Motor6Ds (each joint
 -- is an AnimationConstraint), so editing C0s, as this script used to, did
@@ -25,6 +27,8 @@ local RigPose = require(ReplicatedStorage.Shared.RigPose)
 local RigFactory = require(script.Parent.RigFactory)
 local AssetLibrary = require(script.Parent.AssetLibrary)
 local Seats = require(script.Parent:WaitForChild("Ambient"):WaitForChild("Seats"))
+local Night = require(script.Parent:WaitForChild("Ambient"):WaitForChild("Night"))
+local Sleepers = require(script.Parent:WaitForChild("Ambient"):WaitForChild("Sleepers"))
 
 local PHASE_NIGHT2 = GameConfig.Phase.NIGHT2
 
@@ -32,12 +36,9 @@ local PHASE_NIGHT2 = GameConfig.Phase.NIGHT2
 -- stools, benches, beanbags and meeting chairs are filled by Ambient/Seats.
 local DESK_FILL = 0.85
 local MAX_LEANERS = 10
-local MAX_COUCH_SLEEPERS = 4
-local MAX_BAG_SLEEPERS = 4
 
--- Client/CrowdAnimator moves leaners and floor sleepers found by these tags.
+-- Client/CrowdAnimator moves leaners found by this tag.
 local LEAN_TAG = "CrowdLeaner"
-local SLEEP_TAG = "CrowdSleeper"
 local V = Vector3.new
 -- Laptop typists bend further over the keys (reference-art-animation 4).
 local LAPTOP_BODY: RigPose.Pose = { waist = V(12, 0, 0), neck = V(25, 0, 0) }
@@ -52,8 +53,6 @@ local seatedCount = 0
 local maxSeated = 0
 local disabledSeats: { Seat } = {}
 local leanerCount = 0
-local couchSleeperCount = 0
-local bagSleeperCount = 0
 
 --------------------------------------------------------------------------------
 -- Postures (RigPose conventions: waist/neck X+ forward, shoulders X+ raise
@@ -175,7 +174,8 @@ local function spawnSeated(seat: Part)
 	local face = V(0, 0, faceZ)
 	local onLaptop = laptop ~= nil and style == "typing"
 	model:SetAttribute("SeatLaptop", onLaptop or nil)
-	RigFactory.seatPosed(model, hum, CFrame.lookAt(seatPos, seatPos + face), style, {
+	local look = CFrame.lookAt(seatPos, seatPos + face)
+	local opts = {
 		seatTop = seatTop,
 		seatFront = if cushion and cushion:IsA("BasePart") then cushion.Position + face * (cushion.Size.Z / 2) else nil,
 		ignore = { station :: Instance },
@@ -183,7 +183,13 @@ local function spawnSeated(seat: Part)
 		keysAt = keysAt,
 		mouseAt = mouseAt,
 		body = if onLaptop then LAPTOP_BODY else nil,
-	})
+	}
+	local clean = Night.cleanJoints(model)
+	RigFactory.seatPosed(model, hum, look, style, opts)
+	Night.addDesk(
+		{ model = model, hum = hum, look = look, opts = opts, clean = clean, laptop = laptop },
+		style == "asleep"
+	)
 	-- only now: parented while the rig was being placed, it would have moved
 	-- with it, off the desk
 	if laptop then
@@ -313,78 +319,6 @@ local function spawnLeaning(spot: Part)
 end
 
 --------------------------------------------------------------------------------
--- Sleepers
---------------------------------------------------------------------------------
-
---- A hacker asleep sitting up on a lounge couch: slumped to one side, head
---- lolled back.
-local function spawnCouchSleeper(seat: Part)
-	if couchSleeperCount >= MAX_COUCH_SLEEPERS then
-		return
-	end
-	couchSleeperCount += 1
-
-	-- The cushion Seat faces the way the couch faces (its LookVector).
-	local face = seat.CFrame.LookVector
-	face = V(face.X, 0, face.Z)
-	if face.Magnitude < 0.01 then
-		face = V(0, 0, 1)
-	end
-	face = face.Unit
-
-	local model, hum = RigFactory.create()
-	RigFactory.applyHair(model, math.random(0, 999999))
-	-- Anchor BEFORE parenting so the cushion Seat doesn't auto-weld the rig.
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root then
-		root.Anchored = true
-	end
-	hum.EvaluateStateMachine = false
-	model:PivotTo(CFrame.lookAt(seat.Position + V(0, 3, 0), seat.Position + V(0, 3, 0) + face))
-	model.Parent = folder
-	RigFactory.seatPosed(model, hum, CFrame.lookAt(seat.Position, seat.Position + face), "dozing", {
-		seatTop = seat.Position.Y + seat.Size.Y / 2,
-		seatFront = seat.Position + face * (seat.Size.Z / 2),
-		ignore = { seat:FindFirstAncestorOfClass("Model") or seat },
-	})
-	table.insert(spawned, model)
-end
-
---- A hacker crashed out in a sleeping bag on the floor. The bag's quilt hides
---- the lower body, so the rig is laid flat with its face on the pillow.
-local function spawnSleepingBag(spot: Part)
-	if bagSleeperCount >= MAX_BAG_SLEEPERS then
-		return
-	end
-	bagSleeperCount += 1
-
-	local pos = spot.Position
-	local yaw = (spot:GetAttribute("Yaw") :: number?) or 0
-	local bagCF = CFrame.new(pos.X, pos.Y, pos.Z) * CFrame.Angles(0, math.rad(yaw), 0)
-
-	local bag = AssetLibrary.clone("SleepingBag", bagCF)
-	if bag then
-		bag.Parent = folder
-		table.insert(spawned, bag)
-	end
-
-	-- Lay the rig flat along the bag, head toward the pillow end (-Z of the bag).
-	local model, hum = RigFactory.create()
-	RigFactory.applyHair(model, math.random(0, 999999))
-	hum.EvaluateStateMachine = false
-	model:PivotTo(bagCF * CFrame.new(0, 0.75, -1.4) * CFrame.Angles(math.rad(-90), 0, 0))
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root then
-		root.Anchored = true
-	end
-	model.Parent = folder
-	-- one arm curled up under the pillow
-	pose(model, { neck = V(0, 30, 0), rS = V(150, 0, -10), rE = V(-70, 0, 0) })
-	CollectionService:AddTag(model, SLEEP_TAG)
-	table.insert(spawned, model)
-end
-
---------------------------------------------------------------------------------
 -- Lifecycle
 --------------------------------------------------------------------------------
 
@@ -422,14 +356,18 @@ local function populate()
 		if seat:IsA("BasePart") and not processed[seat] then
 			processed[seat] = true
 			if math.random() < 0.7 then
-				spawnCouchSleeper(seat)
+				for _, m in Sleepers.couch(seat, folder) do
+					table.insert(spawned, m)
+				end
 			end
 		end
 	end
 	for _, spot in CollectionService:GetTagged(GameConfig.TAGS.SLEEP_SPOT) do
 		if spot:IsA("BasePart") and not processed[spot] then
 			processed[spot] = true
-			spawnSleepingBag(spot)
+			for _, m in Sleepers.bag(spot, folder) do
+				table.insert(spawned, m)
+			end
 		end
 	end
 
@@ -445,8 +383,8 @@ local function populate()
 			seatedCount,
 			#sitters,
 			leanerCount,
-			couchSleeperCount,
-			bagSleeperCount
+			Sleepers.couches,
+			Sleepers.bags
 		)
 	)
 end
@@ -463,12 +401,15 @@ local function clearAll()
 	end
 	table.clear(disabledSeats)
 	table.clear(processed)
-	seatedCount, leanerCount, couchSleeperCount, bagSleeperCount = 0, 0, 0, 0
+	Night.reset()
+	Sleepers.reset()
+	seatedCount, leanerCount = 0, 0
 	print("[AmbientPopulation] Cleared ambient hackers")
 end
 
--- Populated once the venue exists, cleared for Night 2, and back for the next
--- match (LOBBY or DAY1) if the night emptied the building.
+-- Populated once the venue exists. The night starts with everyone in place;
+-- the midnight blackout thins them out (Ambient/Night), and the full crowd
+-- is rebuilt for the next match (LOBBY or DAY1).
 local populated = false
 local function ensurePopulated()
 	if not populated then
@@ -481,14 +422,24 @@ end
 
 task.delay(2, ensurePopulated)
 
+workspace:GetAttributeChangedSignal("NightReleased"):Connect(function()
+	if workspace:GetAttribute("NightReleased") == true then
+		-- a beat late, so the first turn (NGMI/FirstTurn) claims its hacker first
+		task.delay(0.2, Night.fall, spawned)
+	end
+end)
+
 task.spawn(function()
 	local serverComm = ServerStorage:WaitForChild("ServerComm")
 	local phaseBus = serverComm:WaitForChild("PhaseChanged") :: BindableEvent
 	phaseBus.Event:Connect(function(phase: number)
 		if phase == PHASE_NIGHT2 then
-			populated = false
-			clearAll()
+			ensurePopulated()
 		elseif phase == GameConfig.Phase.LOBBY or phase == GameConfig.Phase.DAY1 then
+			if Night.fallen then
+				populated = false
+				clearAll()
+			end
 			ensurePopulated()
 		end
 	end)

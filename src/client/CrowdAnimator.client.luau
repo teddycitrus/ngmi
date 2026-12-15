@@ -198,6 +198,8 @@ local function updateFatigue()
 		f = 0.15 + 0.15 * (if c then math.clamp((c - 18) / 3, 0, 1) else 0)
 	elseif phase == Phase.DAY2 then
 		f = 0.45 + 0.55 * (if c then math.clamp((c - 9) / 15, 0, 1) else 0.5)
+	elseif phase == Phase.NIGHT2 then
+		f = 0.9 -- 11:58 PM on the last night: everyone at a desk is flagging
 	end
 	Tired.fatigue = f
 end
