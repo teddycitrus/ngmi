@@ -10,6 +10,7 @@ local Kit = require(script.Parent.Kit)
 local Layout = require(script.Parent.Layout)
 local Shell = require(script.Parent.Shell)
 local Decor = require(script.Parent.Decor)
+local Clutter = require(script.Parent.Clutter)
 
 local V = Vector3.new
 local M = Enum.Material
@@ -96,7 +97,10 @@ local function doorDressing(folder: Instance, level: number)
 			for _, dx in cell.doorXs do
 				i += 1
 				local kind = SLOT_A[((i + level * 2) % #SLOT_A) + 1]
-				Decor.onWall(folder, kind, V(dx - 12, y, wallZ), out)
+				local item = Decor.onWall(folder, kind, V(dx - 12, y, wallZ), out)
+				if item and kind == "NoticeBoard" then
+					Clutter.flyers(folder, item)
+				end
 				if i % 3 == 0 then
 					Decor.onWall(folder, "Clock", V(dx - 12, y, wallZ), out)
 				end
@@ -106,6 +110,7 @@ local function doorDressing(folder: Instance, level: number)
 					Decor.onWall(folder, "FireCabinet", V(dx + 18, y, wallZ), out)
 				else
 					Decor.onWall(folder, "TrashBin", V(dx + 18, y, wallZ), out)
+					Decor.onWall(folder, "RecycleBin", V(dx + 20.4, y, wallZ), out)
 				end
 			end
 		end

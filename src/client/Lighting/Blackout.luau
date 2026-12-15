@@ -12,7 +12,8 @@
 --   other lights  off (stage spots, TV and screen glows)
 --
 -- Ceiling and emergency fixtures are left alone: VenueLights, PowerManager
--- and the emergency strobe own those. Everything is put back when the night
+-- and the emergency strobe own those. Exit signs are battery backed, so they
+-- keep their glow and their lit text. Everything is put back when the night
 -- ends.
 --------------------------------------------------------------------------------
 
@@ -20,7 +21,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Blackout = {}
 
-local OWNED_TAGS = { "CeilingLight", "EmergencyLight" }
+local OWNED_TAGS = { "CeilingLight", "EmergencyLight", "ExitSign" }
 
 local saved: { [Instance]: any } = {}
 local active = false
@@ -64,7 +65,7 @@ function Blackout.set(on: boolean)
 	end
 	for _, d in map:GetDescendants() do
 		if d:IsA("SurfaceGui") then
-			if d.LightInfluence < 1 then
+			if d.LightInfluence < 1 and not ownedFixture(d) then
 				saved[d] = d.LightInfluence
 				d.LightInfluence = 1
 			end

@@ -22,6 +22,8 @@ local Work = require(script.Parent.Rooms.Work)
 local Social = require(script.Parent.Rooms.Social)
 local Service = require(script.Parent.Rooms.Service)
 local QuestChairs = require(script.Parent.QuestChairs)
+local LifeSafety = require(script.Parent.LifeSafety)
+local Clutter = require(script.Parent.Clutter)
 
 local V = Vector3.new
 local M = Enum.Material
@@ -168,6 +170,8 @@ local function roomShell(folder: Instance, c: Cell, level: number, kind: string)
 	local label = LABEL[kind] or "ROOM"
 	for _, dx in c.doorXs do
 		Decor.bladeSign(folder, V(dx, y + 11.4, wallZ), out, label .. "  " .. number, accent)
+		-- plaque on the latch side, top at about 6.4 (scaled from a real 5.4)
+		Decor.plaque(folder, V(dx + 4.4, y + 5.85, wallZ), out, number, label, accent)
 	end
 end
 
@@ -195,6 +199,10 @@ local function buildRooms(root: Instance, level: number)
 			if not ok2 then
 				warn(string.format("[Venue] content failed for %s: %s", roomFolder.Name, tostring(err2)))
 			end
+		end
+		local ok3, err3 = pcall(Clutter.room, roomFolder, c, level, kind)
+		if not ok3 then
+			warn(string.format("[Venue] clutter failed for %s: %s", roomFolder.Name, tostring(err3)))
 		end
 		table.insert(rooms, { folder = roomFolder, cell = c, kind = kind, playerDesks = player[c.no] == true })
 		if c.no % 3 == 0 then
@@ -296,6 +304,9 @@ function Builder.build(parent: Instance?, preview: boolean?): Model
 	step("facades", function()
 		Shell.facades(map)
 	end)
+	step("entrance safety", function()
+		LifeSafety.entrance(map)
+	end)
 	for level = 0, Layout.FLOORS - 1 do
 		step("rooms" .. level, function()
 			buildRooms(map, level)
@@ -303,9 +314,14 @@ function Builder.build(parent: Instance?, preview: boolean?): Model
 		step("halls" .. level, function()
 			Halls.build(map, level)
 		end)
+		step("safety" .. level, function()
+			LifeSafety.halls(map, level)
+			Clutter.halls(map, level)
+		end)
 	end
 	step("stairs", function()
 		Stairs.build(map)
+		LifeSafety.stairs(map)
 	end)
 	step("elevators", function()
 		Elevators.build(map)

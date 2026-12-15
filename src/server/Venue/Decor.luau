@@ -41,6 +41,7 @@ local DEPTH: { [string]: number } = {
 	Shelf = 2,
 	Bench = 1.8,
 	TrashBin = 1.5,
+	RecycleBin = 1.4,
 	Plant = 2.4,
 	PlantTall = 2.2,
 	Couch = 3.4,
@@ -280,13 +281,42 @@ function Decor.plaque(parent: Instance, wallPos: Vector3, out: Vector3, number: 
 	Kit.label(plate, Enum.NormalId.Front, number .. "\n" .. name, Color3.fromRGB(230, 232, 236), nil, Enum.Font.GothamMedium)
 end
 
+-- Exit sign faces carry this tag. They are battery backed: Blackout leaves
+-- them glowing, and VenueLights switches on their red PointLight (off by day,
+-- so they cost nothing against the light budget) for Night 2.
+Decor.EXIT_SIGN_TAG = "ExitSign"
+local EXIT_RED = Color3.fromRGB(255, 30, 20)
+
+local function exitFace(parent: Instance, cf: CFrame, face: Enum.NormalId, light: boolean): Part
+	local p = Kit.trim(parent, "ExitFace", Vector3.new(2.1, 0.75, 0.06), cf, Color3.fromRGB(70, 12, 12), Enum.Material.Neon)
+	Kit.label(p, face, "EXIT", Color3.fromRGB(255, 70, 60), Color3.fromRGB(40, 6, 6), Enum.Font.GothamBlack, true)
+	if light then
+		Kit.light(p, 0.8, 9, EXIT_RED, false)
+	end
+	p:SetAttribute("NightGlow", true)
+	Kit.tag(p, Decor.EXIT_SIGN_TAG)
+	return p
+end
+
 --- Lit EXIT sign, wall-mounted above a door.
 function Decor.exitSign(parent: Instance, wallPos: Vector3, out: Vector3)
 	local p = wallPos + out * (Walls.FACE + 0.25)
 	local cf = CFrame.lookAt(p, p + out)
 	Kit.trim(parent, "ExitBox", Vector3.new(2.4, 1, 0.45), cf, Color3.fromRGB(236, 236, 230), Enum.Material.SmoothPlastic)
-	local face = Kit.trim(parent, "ExitFace", Vector3.new(2.1, 0.75, 0.06), cf * CFrame.new(0, 0, -0.24), Color3.fromRGB(70, 12, 12), Enum.Material.Neon)
-	Kit.label(face, Enum.NormalId.Front, "EXIT", Color3.fromRGB(255, 70, 60), Color3.fromRGB(40, 6, 6), Enum.Font.GothamBlack, true)
+	exitFace(parent, cf * CFrame.new(0, 0, -0.24), Enum.NormalId.Front, true)
+end
+
+--- Double-faced EXIT sign hanging from the ceiling on two stems, faces
+--- looking both ways along `along`. `pos` is the sign's centre.
+function Decor.exitSignHanging(parent: Instance, pos: Vector3, along: Vector3, ceilingY: number)
+	local cf = CFrame.lookAt(pos, pos + along)
+	Kit.trim(parent, "ExitBox", Vector3.new(2.4, 1, 0.4), cf, Color3.fromRGB(236, 236, 230), Enum.Material.SmoothPlastic)
+	exitFace(parent, cf * CFrame.new(0, 0, -0.22), Enum.NormalId.Front, true)
+	exitFace(parent, cf * CFrame.new(0, 0, 0.22), Enum.NormalId.Back, false)
+	local stem = ceilingY - (pos.Y + 0.5) + 0.05
+	for _, sx in { -0.8, 0.8 } do
+		Kit.trim(parent, "ExitStem", Vector3.new(0.08, stem, 0.08), cf * CFrame.new(sx, 0.5 + stem / 2, 0), Color3.fromRGB(60, 62, 66), Enum.Material.Metal)
+	end
 end
 
 --- Two-line wayfinding sign hanging from the ceiling across a hall.

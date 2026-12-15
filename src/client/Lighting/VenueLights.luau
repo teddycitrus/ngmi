@@ -4,12 +4,18 @@
 -- The venue's tagged light fixtures as LightingController switches them per
 -- phase: ceiling lights on or off (with their Neon glow), emergency lights on
 -- in red, and the Night 2 emergency strobe.
+--
+-- Emergency fixtures may carry a NightColor attribute (the twin-head units
+-- throw cold white instead of red) and Steady = true (left out of the
+-- strobe). ExitSign faces light up red with the emergency lights.
 --------------------------------------------------------------------------------
 
 local CollectionService = game:GetService("CollectionService")
 
 local TAG_CEILING_LIGHT = "CeilingLight"
 local TAG_EMERGENCY_LIGHT = "EmergencyLight"
+local TAG_EXIT_SIGN = "ExitSign"
+local EMERGENCY_RED = Color3.fromRGB(255, 30, 30)
 
 -- Strobe timing (Night2 emergency lights)
 local STROBE_MIN_INTERVAL = 0.5
@@ -19,17 +25,22 @@ local VenueLights = {}
 
 local strobeToken = 0
 
+--- Enable or disable every light source inside one fixture.
+local function setFixtureLights(fixture: Instance, enabled: boolean, color: Color3?)
+	for _, child in fixture:GetDescendants() do
+		if child:IsA("PointLight") or child:IsA("SpotLight") or child:IsA("SurfaceLight") then
+			child.Enabled = enabled
+			if color then
+				child.Color = color
+			end
+		end
+	end
+end
+
 --- Enable or disable every light source inside the fixtures carrying `tag`.
 local function setTaggedLights(tag: string, enabled: boolean, color: Color3?)
 	for _, fixture in CollectionService:GetTagged(tag) do
-		for _, child in fixture:GetDescendants() do
-			if child:IsA("PointLight") or child:IsA("SpotLight") or child:IsA("SurfaceLight") then
-				child.Enabled = enabled
-				if color then
-					child.Color = color
-				end
-			end
-		end
+		setFixtureLights(fixture, enabled, color)
 	end
 end
 
@@ -48,7 +59,12 @@ function VenueLights.setCeiling(on: boolean)
 end
 
 function VenueLights.setEmergency(on: boolean)
-	setTaggedLights(TAG_EMERGENCY_LIGHT, on, if on then Color3.fromRGB(255, 30, 30) else nil)
+	for _, fixture in CollectionService:GetTagged(TAG_EMERGENCY_LIGHT) do
+		local own = fixture:GetAttribute("NightColor")
+		local color = if typeof(own) == "Color3" then own else EMERGENCY_RED
+		setFixtureLights(fixture, on, if on then color else nil)
+	end
+	setTaggedLights(TAG_EXIT_SIGN, on)
 end
 
 --- Token-guarded like the glitch loop: a new call or stopStrobe retires any
@@ -70,6 +86,9 @@ function VenueLights.startStrobe()
 			end
 
 			for _, fixture in CollectionService:GetTagged(TAG_EMERGENCY_LIGHT) do
+				if fixture:GetAttribute("Steady") then
+					continue
+				end
 				local light = fixture:FindFirstChildOfClass("PointLight") or fixture:FindFirstChildOfClass("SpotLight")
 				if light then
 					light.Enabled = not light.Enabled

@@ -6,7 +6,8 @@
 -- AmbientPopulation CLONE these templates instead of building parts inline,
 -- so re-modelling one template restyles every instance in the venue.
 --
--- The procedural templates live in Venue/Furniture (Office, Lounge, Fixtures).
+-- The procedural templates live in Venue/Furniture (Office, Lounge, Fixtures,
+-- Safety, Hackathon).
 --
 -- HOW TO REMODEL A TEMPLATE BY HAND (and keep your changes):
 --   1. Press Play once. Each template appears under ServerStorage.AssetTemplates.
@@ -30,11 +31,13 @@ local Furniture = script.Parent:WaitForChild("Venue"):WaitForChild("Furniture")
 local Office = require(Furniture:WaitForChild("Office"))
 local Lounge = require(Furniture:WaitForChild("Lounge"))
 local Fixtures = require(Furniture:WaitForChild("Fixtures"))
+local Safety = require(Furniture:WaitForChild("Safety"))
+local Hackathon = require(Furniture:WaitForChild("Hackathon"))
 
 local AssetLibrary = {}
 
 local builders: { [string]: () -> Model } = {}
-for _, set in { Office.builders, Lounge.builders, Fixtures.builders } do
+for _, set in { Office.builders, Lounge.builders, Fixtures.builders, Safety.builders, Hackathon.builders } do
 	for name, fn in set do
 		builders[name] = fn
 	end
