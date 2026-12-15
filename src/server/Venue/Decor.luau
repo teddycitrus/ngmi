@@ -242,12 +242,14 @@ function Decor.bannerStand(parent: Instance, pos: Vector3, out: Vector3, sponsor
 end
 
 --- A cloth banner hanging from a ceiling rod, printed face looking along `out`.
-function Decor.hangingBanner(parent: Instance, top: Vector3, out: Vector3, length: number, color: Color3, title: string, body: string)
+--- `drop` is how far the rod hangs below the ceiling on its wires (default 1.4).
+function Decor.hangingBanner(parent: Instance, top: Vector3, out: Vector3, length: number, color: Color3, title: string, body: string, drop: number?)
 	local cf = CFrame.lookAt(top, top + out)
 	local rod = Color3.fromRGB(130, 132, 140)
+	local wire = drop or 1.4
 	Kit.cyl(parent, "BannerRod", 5.6, 0.25, cf, rod, Enum.Material.Metal, { collide = false })
 	for _, sx in { -1, 1 } do
-		Kit.trim(parent, "BannerWire", Vector3.new(0.05, 1.4, 0.05), cf * CFrame.new(sx * 2.3, 0.7, 0), rod, Enum.Material.Metal)
+		Kit.trim(parent, "BannerWire", Vector3.new(0.05, wire, 0.05), cf * CFrame.new(sx * 2.3, wire / 2, 0), rod, Enum.Material.Metal)
 	end
 	local cloth = Kit.part(parent, "Flag", Vector3.new(5, length, 0.16), cf * CFrame.new(0, -length / 2, 0), color, Enum.Material.Fabric, { collide = false })
 	Decor.printed(cloth, Enum.NormalId.Front, title, body, Color3.fromRGB(20, 20, 26), Color3.fromRGB(245, 245, 245))

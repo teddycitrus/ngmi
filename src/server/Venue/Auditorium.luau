@@ -132,8 +132,10 @@ function Auditorium.build(parent: Instance)
 		end
 	end
 
-	Decor.hangingBanner(parent, V(cx - 34, y + Layout.INNER_H - 0.5, minZ + 2), V(0, 0, 1), 11, COLORS.UNI_MAROON, "ST. VESPER", "UNIVERSITY\nEst. 1962")
-	Decor.hangingBanner(parent, V(cx + 34, y + Layout.INNER_H - 0.5, minZ + 2), V(0, 0, 1), 11, COLORS.UNI_NAVY, "SCHOOL OF", "COMPUTING\n& ENGINEERING")
+	-- hung below the acoustic clouds so the seats see the whole banner
+	local bannerTop = y + Layout.INNER_H - 4
+	Decor.hangingBanner(parent, V(cx - 34, bannerTop, minZ + 2), V(0, 0, 1), 8, COLORS.UNI_MAROON, "ST. VESPER", "UNIVERSITY\nEst. 1962", 4)
+	Decor.hangingBanner(parent, V(cx + 34, bannerTop, minZ + 2), V(0, 0, 1), 8, COLORS.UNI_NAVY, "SCHOOL OF", "COMPUTING\n& ENGINEERING", 4)
 
 	-- raked seating; each tier is solid from the floor up
 	local aisleHalf = 5
@@ -182,7 +184,12 @@ function Auditorium.build(parent: Instance)
 		local z = stageZ1 + 12 + k * 15
 		for _, sx in { -1, 1 } do
 			local p = V(cx + sx * 30, y + Layout.INNER_H - 1.6, z)
-			Kit.trim(parent, "AcousticCloud", V(26, 0.5, 9), p, Color3.fromRGB(228, 226, 220), M.Fabric)
+			-- charcoal felt on a thin metal edge, tipped a few degrees toward the
+			-- stage like real baffles, so they read as fixtures and not blank slabs
+			local tilt = CFrame.new(p) * CFrame.Angles(math.rad(if k % 2 == 0 then 5 else -5), 0, 0)
+			Kit.trim(parent, "AcousticCloud", V(26, 0.5, 9), tilt, Color3.fromRGB(58, 56, 62), M.Fabric)
+			Kit.trim(parent, "CloudEdge", V(26.3, 0.6, 0.15), tilt * CFrame.new(0, 0, 4.55), Color3.fromRGB(120, 122, 128), M.Metal)
+			Kit.trim(parent, "CloudEdge", V(26.3, 0.6, 0.15), tilt * CFrame.new(0, 0, -4.55), Color3.fromRGB(120, 122, 128), M.Metal)
 			for _, wire in { -1, 1 } do
 				Kit.trim(parent, "CloudWire", V(0.05, 1.3, 0.05), p + V(wire * 12, 0.9, 0), Color3.fromRGB(150, 150, 150), M.Metal)
 			end
@@ -191,10 +198,12 @@ function Auditorium.build(parent: Instance)
 			Kit.tag(lt, TAGS.CEILING_LIGHT)
 		end
 	end
-	-- the projector, hung over the back rows
-	local proj = Kit.part(parent, "Projector", V(2.4, 1, 2), V(cx, y + Layout.INNER_H - 2.2, backZ - 4), Color3.fromRGB(226, 226, 222), M.SmoothPlastic, { collide = false })
-	Kit.trim(parent, "ProjectorMount", V(0.3, 1.6, 0.3), V(cx, y + Layout.INNER_H - 0.9, backZ - 4), Color3.fromRGB(60, 60, 64), M.Metal)
-	Kit.cylZ(parent, "ProjectorLens", 0.3, 0.7, V(cx, y + Layout.INNER_H - 2.2, backZ - 5.1), Color3.fromRGB(20, 20, 24), M.Glass, { collide = false })
+	-- the projector, hung over the back landing: behind the keynote seats
+	-- (OpeningSequence seats players near z = -30) so it never fills the shot
+	local projZ = backZ + 2
+	local proj = Kit.part(parent, "Projector", V(2.4, 1, 2), V(cx, y + Layout.INNER_H - 1.8, projZ), Color3.fromRGB(44, 44, 48), M.SmoothPlastic, { collide = false })
+	Kit.trim(parent, "ProjectorMount", V(0.3, 1.2, 0.3), V(cx, y + Layout.INNER_H - 0.7, projZ), Color3.fromRGB(60, 60, 64), M.Metal)
+	Kit.cylZ(parent, "ProjectorLens", 0.3, 0.7, V(cx, y + Layout.INNER_H - 1.8, projZ - 1.1), Color3.fromRGB(20, 20, 24), M.Glass, { collide = false })
 	proj.CastShadow = false
 
 	-- signage and gameplay markers
