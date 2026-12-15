@@ -40,6 +40,7 @@ local RigPose = require(Shared:WaitForChild("RigPose"))
 local NGMIFit = require(Shared:WaitForChild("NGMIFit"))
 local NGMIMutation = require(Shared:WaitForChild("NGMIMutation"))
 local NGMIVoice = require(script.Parent:WaitForChild("NGMIVoice"))
+local AudioPlayer = require(Shared:WaitForChild("Audio"):WaitForChild("Player"))
 local NGMI = script.Parent:WaitForChild("NGMI")
 local Buf = require(NGMI:WaitForChild("Buf"))
 local Poses = require(NGMI:WaitForChild("Poses"))
@@ -111,7 +112,25 @@ local function refreshHeads(now: number)
 	end
 end
 
+-- Footsteps: every NGMI in earshot thuds in time with its ground speed, so a
+-- player can hear one coming before it rounds the corner. The blind Crunch
+-- is the heaviest; that is its whole tell.
+local STEP_HEAR = 70
+local STEP_MIN_SPEED = 2
+local stepAcc: { [Model]: number } = {}
+
+local function playStep(model: Model, root: BasePart)
+	local heavy = model:GetAttribute("NGMIType") == "crunch"
+	AudioPlayer.playAny("sfx_ngmi_step_", {
+		parent = root,
+		volume = if heavy then 1.1 else 0.7,
+		speed = (if heavy then 0.78 else 1) * (0.94 + math.random() * 0.12),
+		maxDistance = STEP_HEAR,
+	})
+end
+
 local function drop(model: Model)
+	stepAcc[model] = nil
 	local r = rigs[model]
 	if r and r.voice then
 		r.voice:destroy()
@@ -413,6 +432,20 @@ RunService.RenderStepped:Connect(function(dt: number)
 		end
 		local offset = r.root.Position - camPos
 		local d = offset.Magnitude
+		if d <= STEP_HEAR then
+			local v = r.root.AssemblyLinearVelocity
+			local speed = V(v.X, 0, v.Z).Magnitude
+			if speed > STEP_MIN_SPEED then
+				local acc = (stepAcc[model] or 0) + dt
+				if acc >= math.clamp(3.4 / speed, 0.26, 0.75) then
+					acc = 0
+					playStep(model, r.root)
+				end
+				stepAcc[model] = acc
+			else
+				stepAcc[model] = 0
+			end
+		end
 		if d > CULL_DISTANCE then
 			r.acc = 0
 			continue
