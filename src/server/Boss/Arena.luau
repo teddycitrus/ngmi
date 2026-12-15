@@ -129,10 +129,14 @@ end
 
 export type Fighter = { player: Player, root: BasePart, humanoid: Humanoid }
 
---- Living players standing in the restroom.
+--- Living humans standing in the restroom. Downed and Turned players are
+--- out of the fight: the monster neither targets nor hurts them.
 function Arena.fighters(self: Arena): { Fighter }
 	local list: { Fighter } = {}
 	for _, player in Players:GetPlayers() do
+		if player:GetAttribute("Downed") == true or player:GetAttribute("Turned") == true then
+			continue
+		end
 		local char = player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		local hum = char and char:FindFirstChildOfClass("Humanoid")

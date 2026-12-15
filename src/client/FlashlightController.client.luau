@@ -2,6 +2,12 @@
 --[[
     FlashlightController.client.luau
     Phone flashlight system with battery drain and NGMI EMF interference.
+
+    Every human starts the night with the flashlight. It is taken away when
+    the night's modifier is "lights_out" (ReplicatedStorage.Night attribute
+    Modifier, mirrored by the server as the player attribute HasFlashlight)
+    and for a Turned player; a Downed player can't switch it on. The LIGHT
+    touch button shows only while the preferred input is touch.
 ]]
 
 local Players = game:GetService("Players")
@@ -35,7 +41,7 @@ local CONFIG = {
 	batteryMax = 100,
 	-- A full charge lasts 80 seconds (100 / 1.25). There is NO passive
 	-- recharge, the only way to top up is to consume a Battery item.
-	drainRate = 100 / 80, -- per second when on → 80s of light on a full charge
+	drainRate = 100 / 80, -- per second when on: 80 s of light on a full charge
 	lowBatteryThreshold = 20,
 	reactivateThreshold = 10,
 	emfInterferenceRange = 25,
@@ -60,6 +66,15 @@ local batteryValue: TextLabel? = nil
 -- Forward declaration: toggleFlashlight is defined below but referenced by the
 -- UI button handlers created above it.
 local toggleFlashlight: () -> ()
+
+--- False on a lights_out night and for a Turned player.
+local function hasFlashlight(): boolean
+	if player:GetAttribute("HasFlashlight") == false or player:GetAttribute("Turned") == true then
+		return false
+	end
+	local night = ReplicatedStorage:FindFirstChild("Night")
+	return not (night and night:GetAttribute("Modifier") == "lights_out")
+end
 
 -- ============================================================
 -- FLASHLIGHT RIG (Flashlight/Rig)
@@ -92,8 +107,14 @@ local function setMobileButtonState(state: "off" | "on" | "dead")
 	end
 end
 
+local function syncMobileButton()
+	if mobileButton then
+		mobileButton.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	end
+end
+
 local function createMobileUI()
-	if not UserInputService.TouchEnabled or mobileButton then
+	if mobileButton then
 		return
 	end
 
@@ -119,6 +140,7 @@ local function createMobileUI()
 	UITheme.outline(btn)
 	mobileButton = btn
 	setMobileButtonState("off")
+	syncMobileButton()
 
 	btn.Activated:Connect(function()
 		toggleFlashlight()
@@ -164,12 +186,15 @@ local function playClick(isOn: boolean)
 end
 
 function toggleFlashlight()
-	if not isNight2 then
+	if not isNight2 or not hasFlashlight() then
 		return
 	end
 
 	if not flashlightOn then
 		-- Turn on
+		if player:GetAttribute("Downed") == true then
+			return
+		end
 		if batteryDead and battery < CONFIG.reactivateThreshold then
 			playClick(true) -- The switch still clicks; the dead cell just gives nothing
 			return -- Must recharge first
@@ -351,6 +376,39 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	end
 end)
 
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(syncMobileButton)
+
+-- ============================================================
+-- LOADOUT (lights_out nights and Turned players have no flashlight)
+-- ============================================================
+local function syncLoadout()
+	local has = hasFlashlight()
+	local flashGui = playerGui:FindFirstChild("FlashlightUI")
+	if flashGui and flashGui:IsA("ScreenGui") then
+		flashGui.Enabled = isNight2 and has
+	end
+	if not has and flashlightOn then
+		flashlightOn = false
+		if spotlight then
+			spotlight.Enabled = false
+		end
+		setMobileButtonState("off")
+		FlashlightToggle:FireServer(false)
+	end
+end
+player:GetAttributeChangedSignal("HasFlashlight"):Connect(syncLoadout)
+player:GetAttributeChangedSignal("Turned"):Connect(syncLoadout)
+local function watchNight(child: Instance)
+	if child.Name == "Night" then
+		child:GetAttributeChangedSignal("Modifier"):Connect(syncLoadout)
+		syncLoadout()
+	end
+end
+ReplicatedStorage.ChildAdded:Connect(watchNight)
+for _, child in ReplicatedStorage:GetChildren() do
+	watchNight(child)
+end
+
 -- ============================================================
 -- BATTERY RECHARGE (consuming a Battery item)
 -- ============================================================
@@ -378,7 +436,10 @@ GameStateChanged.OnClientEvent:Connect(function(data: { phase: number })
 		createRig()
 		createMobileUI()
 		createBatteryUI()
-		startUpdateLoop()
+		syncLoadout()
+		if not updateConnection then
+			startUpdateLoop()
+		end
 	else
 		isNight2 = false
 		flashlightOn = false

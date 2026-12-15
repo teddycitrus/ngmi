@@ -3,18 +3,24 @@
 -- Boss/PoopMonster.luau
 -- Server brain of the bathroom boss. The server model is only an invisible
 -- hitbox ("Torso") plus attributes; every client builds the body itself
--- (client/PoopMonster) and animates it from those attributes, and one-shot
--- effects go out on the BossFX remote. So the fight costs almost nothing to
+-- (client/BossRenderer, client/Boss/*) and animates it from those attributes,
+-- and one-shot effects go out on the BossFX remote. So the fight costs almost nothing to
 -- replicate, and the server stays the authority on every hit.
 --
 -- Model attributes (read by clients and tests):
 --   State, StateT (server time it began), Dur, Arm ("L"/"R"), Phase (1-3),
 --   Health, MaxHealth, Poise (0-100), PoiseLocked, Core (weak point open),
---   Awake, Beacon, Home, FloorY
+--   Awake, Beacon, Home, FloorY, IntoRoom, HurtT (server time of the last hit)
 --
--- The fight: spray builds the stagger meter (Poise); a full meter staggers it
--- and opens the core, and so does getting stuck after a slam. The plunger
--- does triple damage to an open core. Phase 2 at 60% adds the flush vortex,
+-- The fight is sized for the night's deodorant: about one can for a solo
+-- player. Spray hurts it and builds the stagger meter (Poise); a full meter
+-- staggers it and opens the core, and so does getting stuck after a slam.
+-- Sprays do double and the plunger triple damage to an open core.
+--
+-- QuestManager spawns it for the night and forwards weapon uses. One monster
+-- at a time: `spawn` returns the living one if there is one. When it dies,
+-- QuestManager fires Stat(killer, "bossKill", 1); this module fires the same
+-- for everyone else who damaged it, so each fighter is counted once. Phase 2 at 60% adds the flush vortex,
 -- phase 3 at 25% adds a second shockwave and exploding minions.
 --------------------------------------------------------------------------------
 
@@ -24,6 +30,7 @@ local RunService = game:GetService("RunService")
 
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local BadgeManager = require(script.Parent.Parent:WaitForChild("BadgeManager"))
+local ServerComm = require(script.Parent.Parent:WaitForChild("ServerComm"))
 local Arena = require(script.Parent:WaitForChild("Arena"))
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -43,8 +50,13 @@ do
 end
 
 local HITBOX = Vector3.new(7, 10, 7)
-local BASE_HEALTH = 300
-local HEALTH_PER_EXTRA_FIGHTER = 180
+local BASE_HEALTH = 120
+local HEALTH_PER_EXTRA_FIGHTER = 70
+local SPRAY_DAMAGE = 12 -- deodorant; the Axe can does double
+local SPRAY_CORE_MULT = 2
+-- A second onWeapon for the same player inside this window is a duplicate
+-- forward of one WeaponUsed, not a new use (the fastest real use is 0.4 s).
+local WEAPON_DEDUPE = 0.2
 local PHASE2_AT = 0.6
 local PHASE3_AT = 0.25
 
@@ -110,6 +122,8 @@ export type Boss = typeof(setmetatable(
 		puddles: { { pos: Vector3, r: number, untilT: number } },
 		puddleTick: { [Player]: number },
 		minions: { any },
+		hitters: { [Player]: boolean },
+		lastWeapon: { [Player]: number },
 		conn: RBXScriptConnection?,
 		attacks: any,
 	},
@@ -124,7 +138,13 @@ local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
 end
 
+local current: Boss? = nil
+
 function PoopMonster.spawn(marker: BasePart, callbacks: Callbacks): Boss
+	local living = current
+	if living and living.alive and living.model.Parent then
+		return living
+	end
 	local arena = Arena.new(marker)
 
 	local model = Instance.new("Model")
@@ -174,6 +194,8 @@ function PoopMonster.spawn(marker: BasePart, callbacks: Callbacks): Boss
 		puddles = {},
 		puddleTick = {},
 		minions = {},
+		hitters = {},
+		lastWeapon = {},
 		conn = nil,
 		attacks = nil,
 	}, PoopMonster)
@@ -191,6 +213,7 @@ function PoopMonster.spawn(marker: BasePart, callbacks: Callbacks): Boss
 	self.conn = RunService.Heartbeat:Connect(function(dt: number)
 		self:step(dt)
 	end)
+	current = self
 	return self
 end
 
@@ -294,6 +317,10 @@ function PoopMonster.hurt(_self: Boss, f: Arena.Fighter, damage: number, knock: 
 	if f.humanoid.Health <= 0 then
 		return
 	end
+	-- the fighter list is a frame old; someone may have gone down since
+	if f.player:GetAttribute("Downed") == true or f.player:GetAttribute("Turned") == true then
+		return
+	end
 	if damage <= 0 then
 		if knock then
 			BossFX:FireClient(f.player, { k = "knock", v = knock })
@@ -320,6 +347,8 @@ function PoopMonster.damage(self: Boss, player: Player, amount: number, core: bo
 		return
 	end
 	self.health -= amount
+	self.hitters[player] = true
+	self.model:SetAttribute("HurtT", now())
 	self:fx({ k = "hit", pos = at, dmg = amount, core = core, kind = kind })
 
 	if self.health <= 0 then
@@ -364,6 +393,11 @@ function PoopMonster.onWeapon(self: Boss, player: Player, itemId: string, kind: 
 	if not (root and root:IsA("BasePart")) then
 		return
 	end
+	local clock = os.clock()
+	if clock - (self.lastWeapon[player] or -1) < WEAPON_DEDUPE then
+		return
+	end
+	self.lastWeapon[player] = clock
 	self.attacks.hitMinions(self, root, kind)
 	if not self.awake then
 		return
@@ -383,7 +417,9 @@ function PoopMonster.onWeapon(self: Boss, player: Player, itemId: string, kind: 
 		if now() >= self.poiseLockedUntil and self.state ~= "stagger" and not self.invulnerable then
 			self.poise = math.min(POISE_MAX, self.poise + (if axe then 55 else 34))
 		end
-		self:damage(player, if axe then 6 else 3, false, "spray", hitAt)
+		local core = self.coreOpen
+		local base = if axe then SPRAY_DAMAGE * 2 else SPRAY_DAMAGE
+		self:damage(player, if core then base * SPRAY_CORE_MULT else base, core, "spray", hitAt)
 		if self.poise >= POISE_MAX and self.alive and not self.invulnerable then
 			self:stagger()
 		end
@@ -426,6 +462,12 @@ function PoopMonster.die(self: Boss, killer: Player)
 	self.attacks.clearMinions(self, true)
 	self:setState("dying", 2.8)
 	self:fx({ k = "dying", pos = self:center() })
+	local statBus = ServerComm.bus("Stat")
+	for hitter in self.hitters do
+		if hitter ~= killer and hitter.Parent then
+			statBus:Fire(hitter, "bossKill", 1)
+		end
+	end
 	task.delay(2.8, function()
 		self:setState("dead", 0)
 		self:fx({ k = "death", pos = self:center() })

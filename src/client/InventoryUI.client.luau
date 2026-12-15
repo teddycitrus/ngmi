@@ -1,16 +1,19 @@
 --!strict
 --------------------------------------------------------------------------------
 -- InventoryUI.client.luau
--- Client-side inventory hotbar for Not Gonna Make It.
+-- The hotbar at the bottom centre of the screen.
 --
--- Responsibilities:
---   • Display 4-slot hotbar at bottom-center of screen
---   • Show item icons (emoji), stack counts, ammo bars
---   • Keybinds: 1-4 to select, E or Click to use
---   • Mobile: tap to select, tap again or USE button to use
---   • Circular ammo meter for spray weapons
---   • Smooth tween animations on item changes
---   • Listen to InventoryUpdated remote for state sync
+--   * One slot per inventory slot the server grants (InventoryUpdated sends
+--     { capacity, slots }): four, or five for the Stack "intern".
+--   * Each slot shows the item's short name, its stack count and an ammo bar;
+--     a ring of ticks around the selected slot shows spray ammo.
+--   * Keyboard and mouse: number keys select, E or left click uses, Q drops.
+--   * Touch (UserInputService.PreferredInput is Touch): tap a slot to select
+--     it, tap it again or the USE button to use it, DROP to drop it. The two
+--     buttons sit in StaminaController's cluster above the jump button.
+--   * A thrown item (rubber duck) sends the camera's look direction with the
+--     use; the server validates and throws.
+--   * Downed players can't use or drop; a Turned player has no hotbar.
 --------------------------------------------------------------------------------
 
 local Players = game:GetService("Players")
@@ -19,9 +22,9 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 
 local ItemConfig = require(ReplicatedStorage.Shared.ItemConfig)
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local UITheme = require(ReplicatedStorage.Shared.UITheme)
 
--- Remotes
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local InventoryUpdated = Remotes:WaitForChild("InventoryUpdated") :: RemoteEvent
 local UseItem = Remotes:WaitForChild("UseItem") :: RemoteEvent
@@ -31,678 +34,455 @@ local EquipItem = Remotes:WaitForChild("EquipItem") :: RemoteEvent
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 
---------------------------------------------------------------------------------
--- Constants
---------------------------------------------------------------------------------
-
-local SLOT_COUNT = 4
+local BASE_SLOTS = GameConfig.Player.inventorySlots
+local MAX_SLOTS = BASE_SLOTS + ItemConfig.internBonusSlots
 local SLOT_SIZE = 52
 local SLOT_PADDING = 6
-local SLOT_CORNER_RADIUS = 6
-local HOTBAR_BOTTOM_OFFSET = UITheme.Margin
-
--- Colors
-local SLOT_BG_COLOR = UITheme.Color.Surface
-local SLOT_BG_TRANSPARENCY = UITheme.Alpha.Surface
-local SLOT_BG_SELECTED_TRANSPARENCY = 0.25
-local SLOT_BORDER_COLOR = UITheme.Color.Line
-local SLOT_BORDER_TRANSPARENCY = UITheme.Alpha.Line
-local SLOT_BORDER_SELECTED_TRANSPARENCY = 0.25
-local SLOT_NUMBER_COLOR = UITheme.Color.Faint
-local STACK_COUNT_COLOR = UITheme.Color.Text
-local AMMO_BAR_BG_COLOR = UITheme.Color.Line
-local AMMO_BAR_FILL_COLOR = UITheme.Color.Text
-local AMMO_BAR_MID_COLOR = UITheme.Color.Warn
-local AMMO_BAR_LOW_COLOR = UITheme.Color.Danger
-local USE_BUTTON_COLOR = UITheme.Color.Surface
-local USE_BUTTON_TEXT_COLOR = UITheme.Color.Text
-
--- Item name that fades in above the hotbar when the selection changes.
+local BOTTOM = UITheme.Margin
+local SELECTED_ALPHA = 0.25
 local NAME_HOLD_TIME = 1.6
-
--- Animation
-local TWEEN_QUICK = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local TWEEN_BOUNCE = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-
--- Mobile detection
-local IS_MOBILE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-
---------------------------------------------------------------------------------
--- Types
---------------------------------------------------------------------------------
-
-type InventorySlot = {
-	itemId: string,
-	count: number,
-	ammo: number?,
-}
-
-type SlotUI = {
-	frame: Frame,
-	iconLabel: TextLabel,
-	stackLabel: TextLabel,
-	numberLabel: TextLabel,
-	ammoBarBg: Frame,
-	ammoBarFill: Frame,
-	stroke: UIStroke,
-	ammoMeterBg: Frame?, -- circular meter background
-	ammoMeterFrames: { Frame }?, -- segments of circular meter
-}
-
---------------------------------------------------------------------------------
--- State
---------------------------------------------------------------------------------
-
-local selectedSlot: number = 1
-local currentInventory: { InventorySlot? } = {}
-local slotUIs: { SlotUI } = {}
-local screenGui: ScreenGui
-local hotbarFrame: Frame
-local useButton: TextButton? = nil
-local itemNameLabel: TextLabel? = nil
-local itemNameToken = 0
-
---------------------------------------------------------------------------------
--- Held plunger (server-side).
--- The plunger model and its sword swing are created server-side (see
--- InventoryManager) so EVERY player sees them. The client's only job is to tell
--- the server which item is currently selected so it can equip / stow the model.
---------------------------------------------------------------------------------
-
-local function notifyEquip()
-	local slot = currentInventory[selectedSlot]
-	EquipItem:FireServer({ itemId = slot and slot.itemId or nil })
-end
-
---------------------------------------------------------------------------------
--- GUI Construction
---------------------------------------------------------------------------------
-
-local function createHotbarGui()
-	screenGui = Instance.new("ScreenGui")
-	screenGui.Name = "InventoryHotbarGui"
-	screenGui.ResetOnSpawn = false
-	screenGui.DisplayOrder = 50
-	screenGui.IgnoreGuiInset = false
-	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	screenGui.Parent = playerGui
-
-	-- Hotbar container centered at bottom
-	local totalWidth = SLOT_COUNT * SLOT_SIZE + (SLOT_COUNT - 1) * SLOT_PADDING
-	hotbarFrame = Instance.new("Frame")
-	hotbarFrame.Name = "Hotbar"
-	hotbarFrame.Size = UDim2.new(0, totalWidth, 0, SLOT_SIZE)
-	hotbarFrame.Position = UDim2.new(0.5, 0, 1, -HOTBAR_BOTTOM_OFFSET)
-	hotbarFrame.AnchorPoint = Vector2.new(0.5, 1)
-	hotbarFrame.BackgroundTransparency = 1
-	hotbarFrame.Parent = screenGui
-
-	-- Layout for horizontal slot arrangement
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, SLOT_PADDING)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Parent = hotbarFrame
-
-	-- Create slots
-	for i = 1, SLOT_COUNT do
-		local slotUI = createSlot(i)
-		table.insert(slotUIs, slotUI)
-	end
-
-	local nameLabel = UITheme.label(screenGui, {
-		size = 13,
-		font = UITheme.Font.Medium,
-		transparency = 1,
-		alignX = Enum.TextXAlignment.Center,
-	})
-	nameLabel.Name = "ItemName"
-	nameLabel.AnchorPoint = Vector2.new(0.5, 1)
-	nameLabel.Size = UDim2.fromOffset(240, 18)
-	nameLabel.Position = UDim2.new(0.5, 0, 1, -(HOTBAR_BOTTOM_OFFSET + SLOT_SIZE + 10))
-	itemNameLabel = nameLabel
-
-	-- Mobile USE button (only on touch devices)
-	if IS_MOBILE then
-		createUseButton()
-	end
-end
-
-function createSlot(index: number): SlotUI
-	local frame = Instance.new("Frame")
-	frame.Name = "Slot_" .. tostring(index)
-	frame.Size = UDim2.new(0, SLOT_SIZE, 0, SLOT_SIZE)
-	frame.BackgroundColor3 = SLOT_BG_COLOR
-	frame.BackgroundTransparency = SLOT_BG_TRANSPARENCY
-	frame.BorderSizePixel = 0
-	frame.LayoutOrder = index
-	frame.Parent = hotbarFrame
-
-	-- Rounded corners
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, SLOT_CORNER_RADIUS)
-	corner.Parent = frame
-
-	-- Border stroke (changes color when selected)
-	local stroke = Instance.new("UIStroke")
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Color = SLOT_BORDER_COLOR
-	stroke.Thickness = 1
-	stroke.Transparency = SLOT_BORDER_TRANSPARENCY
-	stroke.Parent = frame
-
-	-- Slot number label (top-left corner)
-	local numberLabel = Instance.new("TextLabel")
-	numberLabel.Name = "SlotNumber"
-	numberLabel.Size = UDim2.new(0, 16, 0, 14)
-	numberLabel.Position = UDim2.new(0, 5, 0, 3)
-	numberLabel.BackgroundTransparency = 1
-	numberLabel.Text = tostring(index)
-	numberLabel.TextColor3 = SLOT_NUMBER_COLOR
-	numberLabel.FontFace = UITheme.Font.Mono
-	numberLabel.TextSize = 10
-	numberLabel.TextXAlignment = Enum.TextXAlignment.Left
-	numberLabel.TextYAlignment = Enum.TextYAlignment.Top
-	numberLabel.Parent = frame
-
-	-- Item icon (emoji text in center)
-	local iconLabel = Instance.new("TextLabel")
-	iconLabel.Name = "ItemIcon"
-	iconLabel.Size = UDim2.new(1, -20, 1, -20)
-	iconLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-	iconLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	iconLabel.BackgroundTransparency = 1
-	iconLabel.Text = ""
-	iconLabel.TextColor3 = Color3.new(1, 1, 1)
-	iconLabel.FontFace = UITheme.Font.Bold
-	iconLabel.TextScaled = true
-	iconLabel.Parent = frame
-
-	-- Stack count (bottom-right corner)
-	local stackLabel = Instance.new("TextLabel")
-	stackLabel.Name = "StackCount"
-	stackLabel.Size = UDim2.new(0, 20, 0, 16)
-	stackLabel.Position = UDim2.new(1, -5, 1, -3)
-	stackLabel.AnchorPoint = Vector2.new(1, 1)
-	stackLabel.BackgroundTransparency = 1
-	stackLabel.Text = ""
-	stackLabel.TextColor3 = STACK_COUNT_COLOR
-	stackLabel.FontFace = UITheme.Font.MonoMedium
-	stackLabel.TextSize = 11
-	stackLabel.TextXAlignment = Enum.TextXAlignment.Right
-	stackLabel.TextYAlignment = Enum.TextYAlignment.Bottom
-	stackLabel.Visible = false
-	stackLabel.Parent = frame
-
-	-- Ammo bar (thin bar at bottom of slot)
-	local ammoBarBg = Instance.new("Frame")
-	ammoBarBg.Name = "AmmoBarBg"
-	ammoBarBg.Size = UDim2.new(1, -12, 0, 2)
-	ammoBarBg.Position = UDim2.new(0.5, 0, 1, -4)
-	ammoBarBg.AnchorPoint = Vector2.new(0.5, 1)
-	ammoBarBg.BackgroundColor3 = AMMO_BAR_BG_COLOR
-	ammoBarBg.BackgroundTransparency = UITheme.Alpha.Track
-	ammoBarBg.BorderSizePixel = 0
-	ammoBarBg.Visible = false
-	ammoBarBg.Parent = frame
-
-	local ammoBarFill = Instance.new("Frame")
-	ammoBarFill.Name = "AmmoFill"
-	ammoBarFill.Size = UDim2.new(1, 0, 1, 0)
-	ammoBarFill.BackgroundColor3 = AMMO_BAR_FILL_COLOR
-	ammoBarFill.BorderSizePixel = 0
-	ammoBarFill.Parent = ammoBarBg
-
-	-- Click handler (mobile: tap to select, tap again to use)
-	local clickButton = Instance.new("TextButton")
-	clickButton.Name = "ClickTarget"
-	clickButton.Size = UDim2.new(1, 0, 1, 0)
-	clickButton.BackgroundTransparency = 1
-	clickButton.Text = ""
-	clickButton.Parent = frame
-
-	clickButton.Activated:Connect(function()
-		if selectedSlot == index then
-			-- Already selected — use the item (mobile behavior)
-			if IS_MOBILE then
-				useSelectedItem()
-			end
-		else
-			selectSlot(index)
-		end
-	end)
-
-	return {
-		frame = frame,
-		iconLabel = iconLabel,
-		stackLabel = stackLabel,
-		numberLabel = numberLabel,
-		ammoBarBg = ammoBarBg,
-		ammoBarFill = ammoBarFill,
-		stroke = stroke,
-		ammoMeterBg = nil,
-		ammoMeterFrames = nil,
-	}
-end
-
-function createUseButton()
-	local btn = Instance.new("TextButton")
-	btn.Name = "UseButton"
-	btn.Size = UDim2.new(0, 80, 0, 44)
-	btn.Position = UDim2.new(0.5, 0, 1, -(HOTBAR_BOTTOM_OFFSET + SLOT_SIZE + 12))
-	btn.AnchorPoint = Vector2.new(0.5, 1)
-	btn.BackgroundColor3 = USE_BUTTON_COLOR
-	btn.BackgroundTransparency = UITheme.Alpha.Surface
-	btn.BorderSizePixel = 0
-	btn.Text = "USE"
-	btn.TextColor3 = USE_BUTTON_TEXT_COLOR
-	btn.FontFace = UITheme.Font.Bold
-	btn.TextSize = 14
-	btn.Visible = false -- hidden until usable item selected
-	btn.Parent = screenGui
-	UITheme.corner(btn, 6)
-	UITheme.outline(btn, 0.6)
-
-	btn.Activated:Connect(function()
-		useSelectedItem()
-	end)
-
-	useButton = btn
-end
-
---------------------------------------------------------------------------------
--- Circular Ammo Meter (shown around selected slot for spray weapons)
--- Creates a visual ring of small segments around the slot frame.
---------------------------------------------------------------------------------
 
 local METER_SEGMENTS = 20
 local METER_RADIUS = SLOT_SIZE / 2 + 7
 
-local ammoMeterContainer: Frame? = nil
-local ammoMeterSegments: { Frame } = {}
+-- StaminaController's touch cluster: 64 px round buttons on a 72 px grid.
+local TOUCH_SIZE = 64
+local TOUCH_STEP = 72
 
-local function createAmmoMeter()
-	if ammoMeterContainer then return end
+local QUICK = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local BOUNCE = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
-	local container = Instance.new("Frame")
-	container.Name = "AmmoMeter"
-	container.Size = UDim2.new(0, SLOT_SIZE + 16, 0, SLOT_SIZE + 16)
-	container.AnchorPoint = Vector2.new(0.5, 0.5)
-	container.BackgroundTransparency = 1
-	container.Visible = false
-	container.Parent = screenGui
+local KEY_SLOT: { [Enum.KeyCode]: number } = {
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
+	[Enum.KeyCode.Five] = 5,
+}
 
-	for i = 1, METER_SEGMENTS do
-		local angle = (i - 1) / METER_SEGMENTS * math.pi * 2 - math.pi / 2
-		local x = math.cos(angle) * METER_RADIUS
-		local y = math.sin(angle) * METER_RADIUS
+local USE_TEXT: { [string]: string } = { spray = "SPRAY", throw = "THROW", melee = "SWING" }
 
-		local seg = Instance.new("Frame")
-		seg.Name = "Seg_" .. tostring(i)
-		seg.Size = UDim2.new(0, 2, 0, 5)
-		seg.Position = UDim2.new(0.5, x, 0.5, y)
-		seg.AnchorPoint = Vector2.new(0.5, 0.5)
-		seg.Rotation = math.deg(angle) + 90
-		seg.BackgroundColor3 = AMMO_BAR_FILL_COLOR
-		seg.BorderSizePixel = 0
-		seg.Parent = container
+type Slot = { itemId: string, count: number, ammo: number? }
+type SlotUI = {
+	frame: Frame,
+	icon: TextLabel,
+	stack: TextLabel,
+	number: TextLabel,
+	ammoBg: Frame,
+	ammoFill: Frame,
+	stroke: UIStroke,
+}
 
-		table.insert(ammoMeterSegments, seg)
-	end
+local capacity = BASE_SLOTS
+local selected = 1
+local inventory: { [number]: Slot } = {}
+local slotUIs: { SlotUI } = {}
 
-	ammoMeterContainer = container
+local function selectedDef(): (Slot?, ItemConfig.ItemDefinition?)
+	local slot = inventory[selected]
+	return slot, if slot then ItemConfig.items[slot.itemId] else nil
 end
 
-local function updateAmmoMeter(ammoPercent: number)
-	if not ammoMeterContainer then return end
-
-	local filledSegments = math.ceil(ammoPercent * METER_SEGMENTS)
-
-	for i, seg in ammoMeterSegments do
-		if i <= filledSegments then
-			seg.BackgroundTransparency = 0
-			-- Color: green → yellow → red based on percentage
-			if ammoPercent > 0.5 then
-				seg.BackgroundColor3 = AMMO_BAR_FILL_COLOR
-			elseif ammoPercent > 0.2 then
-				seg.BackgroundColor3 = AMMO_BAR_MID_COLOR
-			else
-				seg.BackgroundColor3 = AMMO_BAR_LOW_COLOR
-			end
-		else
-			seg.BackgroundTransparency = UITheme.Alpha.Track
-			seg.BackgroundColor3 = AMMO_BAR_BG_COLOR
-		end
-	end
+local function canAct(): boolean
+	return player:GetAttribute("Downed") ~= true and player:GetAttribute("Turned") ~= true
 end
 
-local function positionAmmoMeter(slotIndex: number)
-	if not ammoMeterContainer then return end
-	if slotIndex < 1 or slotIndex > #slotUIs then return end
-
-	local slotFrame = slotUIs[slotIndex].frame
-	local absPos = slotFrame.AbsolutePosition
-	local absSize = slotFrame.AbsoluteSize
-
-	ammoMeterContainer.Position = UDim2.new(
-		0, absPos.X + absSize.X / 2,
-		0, absPos.Y + absSize.Y / 2
-	)
+local function isTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
 end
 
 --------------------------------------------------------------------------------
--- Selected item name
+-- GUI
 --------------------------------------------------------------------------------
 
---- Fade the selected item's name in above the hotbar, then out again. A token
---- guards the fade-out so fast slot switching can't hide the newest name early.
-function showItemName()
-	local nameLabel = itemNameLabel
-	if not nameLabel then
-		return
-	end
-	local slot = currentInventory[selectedSlot]
-	local def = if slot then ItemConfig.items[slot.itemId] else nil
-	itemNameToken += 1
-	local token = itemNameToken
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "InventoryHotbarGui"
+screenGui.ResetOnSpawn = false
+screenGui.DisplayOrder = 50
+screenGui.IgnoreGuiInset = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+local hotbar = Instance.new("Frame")
+hotbar.Name = "Hotbar"
+hotbar.AutomaticSize = Enum.AutomaticSize.X
+hotbar.Size = UDim2.fromOffset(0, SLOT_SIZE)
+hotbar.Position = UDim2.new(0.5, 0, 1, -BOTTOM)
+hotbar.AnchorPoint = Vector2.new(0.5, 1)
+hotbar.BackgroundTransparency = 1
+hotbar.Parent = screenGui
+
+local layout = Instance.new("UIListLayout")
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Padding = UDim.new(0, SLOT_PADDING)
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Parent = hotbar
+
+local nameLabel = UITheme.label(screenGui, {
+	size = 13,
+	font = UITheme.Font.Medium,
+	transparency = 1,
+	alignX = Enum.TextXAlignment.Center,
+})
+nameLabel.Name = "ItemName"
+nameLabel.AnchorPoint = Vector2.new(0.5, 1)
+nameLabel.Size = UDim2.fromOffset(240, 18)
+nameLabel.Position = UDim2.new(0.5, 0, 1, -(BOTTOM + SLOT_SIZE + 10))
+local nameToken = 0
+
+-- Ring of ticks around the selected slot: spray ammo at a glance.
+local meter = Instance.new("Frame")
+meter.Name = "AmmoMeter"
+meter.Size = UDim2.fromOffset(SLOT_SIZE + 16, SLOT_SIZE + 16)
+meter.AnchorPoint = Vector2.new(0.5, 0.5)
+meter.BackgroundTransparency = 1
+meter.Visible = false
+meter.Parent = screenGui
+local meterTicks: { Frame } = {}
+for i = 1, METER_SEGMENTS do
+	local angle = (i - 1) / METER_SEGMENTS * math.pi * 2 - math.pi / 2
+	local tick = Instance.new("Frame")
+	tick.Size = UDim2.fromOffset(2, 5)
+	tick.Position = UDim2.new(0.5, math.cos(angle) * METER_RADIUS, 0.5, math.sin(angle) * METER_RADIUS)
+	tick.AnchorPoint = Vector2.new(0.5, 0.5)
+	tick.Rotation = math.deg(angle) + 90
+	tick.BorderSizePixel = 0
+	tick.Parent = meter
+	table.insert(meterTicks, tick)
+end
+
+-- Touch buttons, in StaminaController's cluster (RUN is column 0, row 0).
+local touchGui = Instance.new("ScreenGui")
+touchGui.Name = "InventoryTouch"
+touchGui.DisplayOrder = 20
+touchGui.ResetOnSpawn = false
+touchGui.IgnoreGuiInset = true
+touchGui.Parent = playerGui
+
+local function touchButton(name: string, text: string, column: number, row: number): TextButton
+	local b = Instance.new("TextButton")
+	b.Name = name
+	b.AutoButtonColor = false
+	b.AnchorPoint = Vector2.new(1, 1)
+	b.Size = UDim2.fromOffset(TOUCH_SIZE, TOUCH_SIZE)
+	b.Position = UDim2.new(1, -(UITheme.Margin + 12 + column * TOUCH_STEP), 1, -(170 + row * TOUCH_STEP))
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = UITheme.Color.Surface
+	b.BackgroundTransparency = UITheme.Alpha.Surface
+	b.TextColor3 = UITheme.Color.Text
+	b.Text = text
+	b.TextSize = 12
+	b.FontFace = UITheme.Font.Bold
+	b.Visible = false
+	b.Parent = touchGui
+	UITheme.corner(b, TOUCH_SIZE / 2)
+	UITheme.outline(b)
+	return b
+end
+local useButton = touchButton("Use", "USE", 0, 1)
+local dropButton = touchButton("Drop", "DROP", 0, 2)
+
+--------------------------------------------------------------------------------
+-- Display
+--------------------------------------------------------------------------------
+
+--- Fade the selected item's name in above the hotbar, then out again.
+local function showItemName()
+	local _, def = selectedDef()
+	nameToken += 1
+	local token = nameToken
 	if not def then
-		TweenService:Create(nameLabel, TWEEN_QUICK, { TextTransparency = 1 }):Play()
+		TweenService:Create(nameLabel, QUICK, { TextTransparency = 1 }):Play()
 		return
 	end
 	nameLabel.Text = def.displayName
-	TweenService:Create(nameLabel, TWEEN_QUICK, { TextTransparency = 0 }):Play()
+	TweenService:Create(nameLabel, QUICK, { TextTransparency = 0 }):Play()
 	task.delay(NAME_HOLD_TIME, function()
-		if token == itemNameToken then
+		if token == nameToken then
 			TweenService:Create(nameLabel, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
 		end
 	end)
 end
 
---------------------------------------------------------------------------------
--- Slot Selection
---------------------------------------------------------------------------------
-
-function selectSlot(index: number)
-	if index < 1 or index > SLOT_COUNT then return end
-
-	local prevSlot = selectedSlot
-	selectedSlot = index
-
-	-- Deselect previous
-	if prevSlot >= 1 and prevSlot <= #slotUIs then
-		local prevUI = slotUIs[prevSlot]
-		TweenService:Create(prevUI.stroke, TWEEN_QUICK, {
-			Transparency = SLOT_BORDER_TRANSPARENCY,
-		}):Play()
-		TweenService:Create(prevUI.frame, TWEEN_QUICK, {
-			BackgroundTransparency = SLOT_BG_TRANSPARENCY,
-			Size = UDim2.new(0, SLOT_SIZE, 0, SLOT_SIZE),
-		}):Play()
-		TweenService:Create(prevUI.numberLabel, TWEEN_QUICK, { TextColor3 = SLOT_NUMBER_COLOR }):Play()
+local function updateMeter()
+	local slot, def = selectedDef()
+	local ui = slotUIs[selected]
+	if not (slot and def and ui and def.sprayCost and def.ammoCapacity and slot.ammo) then
+		meter.Visible = false
+		return
 	end
+	local pct = slot.ammo / def.ammoCapacity
+	local filled = math.ceil(pct * METER_SEGMENTS)
+	local color = if pct > 0.5 then UITheme.Color.Text elseif pct > 0.2 then UITheme.Color.Warn else UITheme.Color.Danger
+	for i, tick in meterTicks do
+		tick.BackgroundColor3 = if i <= filled then color else UITheme.Color.Line
+		tick.BackgroundTransparency = if i <= filled then 0 else UITheme.Alpha.Track
+	end
+	local pos, size = ui.frame.AbsolutePosition, ui.frame.AbsoluteSize
+	meter.Position = UDim2.fromOffset(pos.X + size.X / 2, pos.Y + size.Y / 2)
+	meter.Visible = true
+end
 
-	-- Select new
-	local newUI = slotUIs[index]
-	TweenService:Create(newUI.stroke, TWEEN_QUICK, {
-		Transparency = SLOT_BORDER_SELECTED_TRANSPARENCY,
-	}):Play()
-	TweenService:Create(newUI.frame, TWEEN_QUICK, {
-		BackgroundTransparency = SLOT_BG_SELECTED_TRANSPARENCY,
-		Size = UDim2.new(0, SLOT_SIZE + 2, 0, SLOT_SIZE + 2),
-	}):Play()
-	TweenService:Create(newUI.numberLabel, TWEEN_QUICK, { TextColor3 = UITheme.Color.Text }):Play()
+local function updateTouchButtons()
+	local slot, def = selectedDef()
+	local show = isTouch() and canAct() and screenGui.Enabled
+	useButton.Visible = show and def ~= nil and def.isUsable
+	dropButton.Visible = show and slot ~= nil
+	if def and def.useEffect then
+		useButton.Text = USE_TEXT[def.useEffect] or "USE"
+	end
+end
 
-	if prevSlot ~= index then
+local function slotSize(index: number): UDim2
+	local s = if index == selected then SLOT_SIZE + 2 else SLOT_SIZE
+	return UDim2.fromOffset(s, s)
+end
+
+local function updateSlot(index: number)
+	local ui = slotUIs[index]
+	local slot = inventory[index]
+	local def = if slot then ItemConfig.items[slot.itemId] else nil
+	if not ui then
+		return
+	end
+	if not slot then
+		ui.icon.Text = ""
+		ui.stack.Visible = false
+		ui.ammoBg.Visible = false
+		return
+	end
+	local text = if def then def.icon else "?"
+	if ui.icon.Text ~= text then
+		-- a new item pops into the slot
+		ui.icon.Text = text
+		ui.icon.TextTransparency = 0.5
+		TweenService:Create(ui.icon, BOUNCE, { TextTransparency = 0 }):Play()
+		ui.frame.Size = UDim2.fromOffset(SLOT_SIZE - 4, SLOT_SIZE - 4)
+		TweenService:Create(ui.frame, BOUNCE, { Size = slotSize(index) }):Play()
+	end
+	ui.stack.Text = tostring(slot.count)
+	ui.stack.Visible = slot.count > 1
+	if def and def.ammoCapacity and slot.ammo then
+		local pct = math.clamp(slot.ammo / def.ammoCapacity, 0, 1)
+		ui.ammoBg.Visible = true
+		TweenService:Create(ui.ammoFill, QUICK, {
+			Size = UDim2.fromScale(pct, 1),
+			BackgroundColor3 = if pct > 0.3 then UITheme.Color.Text else UITheme.Color.Danger,
+		}):Play()
+	else
+		ui.ammoBg.Visible = false
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Select, use, drop
+--------------------------------------------------------------------------------
+
+-- The server shows a selected plunger in the player's hand for everyone.
+local function notifyEquip()
+	local slot = inventory[selected]
+	EquipItem:FireServer({ itemId = if slot then slot.itemId else nil })
+end
+
+local function paintSelection(index: number, on: boolean)
+	local ui = slotUIs[index]
+	if not ui then
+		return
+	end
+	TweenService:Create(ui.stroke, QUICK, { Transparency = if on then SELECTED_ALPHA else UITheme.Alpha.Line }):Play()
+	TweenService:Create(ui.frame, QUICK, {
+		BackgroundTransparency = if on then SELECTED_ALPHA else UITheme.Alpha.Surface,
+		Size = slotSize(index),
+	}):Play()
+	TweenService:Create(ui.number, QUICK, { TextColor3 = if on then UITheme.Color.Text else UITheme.Color.Faint })
+		:Play()
+end
+
+local function selectSlot(index: number)
+	if index < 1 or index > capacity then
+		return
+	end
+	local previous = selected
+	selected = index
+	if previous ~= index then
+		paintSelection(previous, false)
+	end
+	paintSelection(index, true)
+	if previous ~= index then
 		showItemName()
 	end
-
-	-- Update ammo meter visibility
-	updateAmmoMeterForSlot(index)
-
-	-- Update USE button visibility (mobile)
-	updateUseButtonVisibility()
-
-	-- Tell the server which item is now selected (drives the held plunger).
+	updateMeter()
+	updateTouchButtons()
 	notifyEquip()
 end
 
-function updateAmmoMeterForSlot(slotIndex: number)
-	createAmmoMeter() -- ensure it exists
-
-	local slot = currentInventory[slotIndex]
-	if not slot then
-		if ammoMeterContainer then
-			ammoMeterContainer.Visible = false
-		end
+local function useSelected()
+	local _, def = selectedDef()
+	if not (def and def.isUsable) or not canAct() then
 		return
 	end
+	local camera = workspace.CurrentCamera
+	UseItem:FireServer({
+		slotIndex = selected,
+		-- where a thrown item goes; the server checks it and ignores it otherwise
+		dir = if def.useEffect == "throw" and camera then camera.CFrame.LookVector else nil,
+	})
+end
 
-	local def = ItemConfig.items[slot.itemId]
-	if not def or not def.ammoCapacity or not slot.ammo then
-		if ammoMeterContainer then
-			ammoMeterContainer.Visible = false
-		end
-		return
-	end
-
-	-- Show ammo meter for spray weapons
-	if def.isWeapon and def.sprayCost then
-		if ammoMeterContainer then
-			ammoMeterContainer.Visible = true
-			positionAmmoMeter(slotIndex)
-			updateAmmoMeter(slot.ammo / def.ammoCapacity)
-		end
-	else
-		if ammoMeterContainer then
-			ammoMeterContainer.Visible = false
-		end
+local function dropSelected()
+	if inventory[selected] and canAct() then
+		DropItem:FireServer({ slotIndex = selected })
 	end
 end
 
-function updateUseButtonVisibility()
-	if not useButton then return end
+useButton.Activated:Connect(useSelected)
+dropButton.Activated:Connect(dropSelected)
 
-	local slot = currentInventory[selectedSlot]
-	if slot then
-		local def = ItemConfig.items[slot.itemId]
-		if def and def.isUsable then
-			useButton.Visible = true
-			return
-		end
-	end
-	useButton.Visible = false
-end
+local function createSlot(index: number): SlotUI
+	local frame = Instance.new("Frame")
+	frame.Name = "Slot_" .. tostring(index)
+	frame.Size = UDim2.fromOffset(SLOT_SIZE, SLOT_SIZE)
+	frame.BackgroundColor3 = UITheme.Color.Surface
+	frame.BackgroundTransparency = UITheme.Alpha.Surface
+	frame.BorderSizePixel = 0
+	frame.LayoutOrder = index
+	frame.Visible = index <= capacity
+	frame.Parent = hotbar
+	UITheme.corner(frame, 6)
+	local stroke = UITheme.outline(frame)
 
---------------------------------------------------------------------------------
--- Use Selected Item
---------------------------------------------------------------------------------
+	local number = UITheme.label(
+		frame,
+		{ text = tostring(index), size = 10, font = UITheme.Font.Mono, color = UITheme.Color.Faint, shadow = false }
+	)
+	number.Name = "SlotNumber"
+	number.Size = UDim2.fromOffset(16, 14)
+	number.Position = UDim2.fromOffset(5, 3)
+	number.TextYAlignment = Enum.TextYAlignment.Top
 
-function useSelectedItem()
-	local slot = currentInventory[selectedSlot]
-	if not slot then return end
+	local icon = UITheme.label(
+		frame,
+		{ size = 12, font = UITheme.Font.Bold, alignX = Enum.TextXAlignment.Center, shadow = false }
+	)
+	icon.Name = "ItemIcon"
+	icon.Size = UDim2.new(1, -6, 0, 16)
+	icon.Position = UDim2.fromScale(0.5, 0.5)
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
 
-	local def = ItemConfig.items[slot.itemId]
-	if not def or not def.isUsable then return end
+	local stack = UITheme.label(
+		frame,
+		{ size = 11, font = UITheme.Font.MonoMedium, alignX = Enum.TextXAlignment.Right, shadow = false }
+	)
+	stack.Name = "StackCount"
+	stack.Size = UDim2.fromOffset(20, 14)
+	stack.Position = UDim2.new(1, -5, 0, 3)
+	stack.AnchorPoint = Vector2.new(1, 0)
+	stack.Visible = false
 
-	UseItem:FireServer({ slotIndex = selectedSlot })
-end
+	local ammoBg = Instance.new("Frame")
+	ammoBg.Name = "AmmoBarBg"
+	ammoBg.Size = UDim2.new(1, -12, 0, 2)
+	ammoBg.Position = UDim2.new(0.5, 0, 1, -4)
+	ammoBg.AnchorPoint = Vector2.new(0.5, 1)
+	ammoBg.BackgroundColor3 = UITheme.Color.Line
+	ammoBg.BackgroundTransparency = UITheme.Alpha.Track
+	ammoBg.BorderSizePixel = 0
+	ammoBg.Visible = false
+	ammoBg.Parent = frame
+	local ammoFill = Instance.new("Frame")
+	ammoFill.Name = "AmmoFill"
+	ammoFill.Size = UDim2.fromScale(1, 1)
+	ammoFill.BackgroundColor3 = UITheme.Color.Text
+	ammoFill.BorderSizePixel = 0
+	ammoFill.Parent = ammoBg
 
---------------------------------------------------------------------------------
--- Inventory Display Update
--- Called when InventoryUpdated fires from server.
---------------------------------------------------------------------------------
-
-local function updateSlotDisplay(index: number, slot: InventorySlot?)
-	if index < 1 or index > #slotUIs then return end
-	local ui = slotUIs[index]
-
-	if not slot then
-		-- Empty slot
-		ui.iconLabel.Text = ""
-		ui.stackLabel.Visible = false
-		ui.ammoBarBg.Visible = false
-
-		-- Fade out animation
-		TweenService:Create(ui.iconLabel, TWEEN_QUICK, {
-			TextTransparency = 1,
-		}):Play()
-		return
-	end
-
-	local def = ItemConfig.items[slot.itemId]
-	if not def then
-		ui.iconLabel.Text = "?"
-		return
-	end
-
-	-- Item icon
-	local previousText = ui.iconLabel.Text
-	ui.iconLabel.Text = def.icon
-
-	-- Bounce animation when item changes
-	if previousText ~= def.icon then
-		ui.iconLabel.TextTransparency = 0.5
-		TweenService:Create(ui.iconLabel, TWEEN_BOUNCE, {
-			TextTransparency = 0,
-		}):Play()
-
-		-- Scale bounce on the frame
-		local originalSize = (index == selectedSlot)
-			and UDim2.new(0, SLOT_SIZE + 2, 0, SLOT_SIZE + 2)
-			or UDim2.new(0, SLOT_SIZE, 0, SLOT_SIZE)
-
-		ui.frame.Size = UDim2.new(0, SLOT_SIZE - 4, 0, SLOT_SIZE - 4)
-		TweenService:Create(ui.frame, TWEEN_BOUNCE, {
-			Size = originalSize,
-		}):Play()
-	else
-		ui.iconLabel.TextTransparency = 0
-	end
-
-	-- Stack count (only if > 1)
-	if slot.count > 1 then
-		ui.stackLabel.Text = tostring(slot.count)
-		ui.stackLabel.Visible = true
-	else
-		ui.stackLabel.Visible = false
-	end
-
-	-- Ammo bar (for weapon items with ammo)
-	if def.ammoCapacity and slot.ammo then
-		ui.ammoBarBg.Visible = true
-		local ammoPercent = slot.ammo / def.ammoCapacity
-
-		TweenService:Create(ui.ammoBarFill, TWEEN_QUICK, {
-			Size = UDim2.new(math.clamp(ammoPercent, 0, 1), 0, 1, 0),
-			BackgroundColor3 = if ammoPercent > 0.3 then AMMO_BAR_FILL_COLOR else AMMO_BAR_LOW_COLOR,
-		}):Play()
-	else
-		ui.ammoBarBg.Visible = false
-	end
-
-	-- Update ammo meter if this is the selected slot
-	if index == selectedSlot then
-		updateAmmoMeterForSlot(index)
-	end
-end
-
-local function refreshInventoryDisplay(inventory: { any })
-	for i = 1, SLOT_COUNT do
-		local slot = inventory[i]
-		currentInventory[i] = slot :: InventorySlot?
-		updateSlotDisplay(i, slot)
-	end
-
-	-- Update USE button visibility
-	updateUseButtonVisibility()
-end
-
---------------------------------------------------------------------------------
--- Input Handling
---------------------------------------------------------------------------------
-
--- Key number map
-local KEY_SLOT_MAP: { [Enum.KeyCode]: number } = {
-	[Enum.KeyCode.One] = 1,
-	[Enum.KeyCode.Two] = 2,
-	[Enum.KeyCode.Three] = 3,
-	[Enum.KeyCode.Four] = 4,
-}
-
-UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-	if gameProcessed then return end
-	-- in conversation the number keys pick replies (NPCDialogue)
-	if player:GetAttribute("InDialogue") then return end
-
-	-- Number keys to select slots
-	local slotIndex = KEY_SLOT_MAP[input.KeyCode]
-	if slotIndex then
-		selectSlot(slotIndex)
-		return
-	end
-
-	-- E key to use selected item (the plunger is click/tap-only, so skip it here)
-	if input.KeyCode == Enum.KeyCode.E then
-		local sel = currentInventory[selectedSlot]
-		if not (sel and sel.itemId == "plunger") then
-			useSelectedItem()
-		end
-		return
-	end
-
-	-- Q key to drop selected item
-	if input.KeyCode == Enum.KeyCode.Q then
-		local slot = currentInventory[selectedSlot]
-		if slot then
-			DropItem:FireServer({ slotIndex = selectedSlot })
-		end
-		return
-	end
-
-	-- Left click to use (when not over GUI): weapons spray, consumables (e.g. the
-	-- energy bar) get eaten. Batteries are excluded so a stray click doesn't waste
-	-- one — press E to consume a battery deliberately.
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		local slot = currentInventory[selectedSlot]
-		if slot then
-			local def = ItemConfig.items[slot.itemId]
-			if def and def.isUsable and def.useEffect ~= "recharge_flashlight" then
-				useSelectedItem()
-			end
-		end
-	end
-end)
-
---------------------------------------------------------------------------------
--- Remote Event Listener
---------------------------------------------------------------------------------
-
-InventoryUpdated.OnClientEvent:Connect(function(inventory: any)
-	if typeof(inventory) ~= "table" then return end
-	refreshInventoryDisplay(inventory)
-	-- Pick up / drop / swap may have changed what's in the selected slot.
-	notifyEquip()
-end)
-
---------------------------------------------------------------------------------
--- Initialization
---------------------------------------------------------------------------------
-
-createHotbarGui()
-createAmmoMeter()
-selectSlot(1) -- start with slot 1 selected
-
--- Reposition ammo meter after a frame (AbsolutePosition needs a render cycle)
-task.defer(function()
-	positionAmmoMeter(selectedSlot)
-
-	-- Also reposition on window resize
-	hotbarFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
-		if ammoMeterContainer and ammoMeterContainer.Visible then
-			positionAmmoMeter(selectedSlot)
+	-- tap to select; on touch a second tap uses it
+	local click = Instance.new("TextButton")
+	click.Name = "ClickTarget"
+	click.Size = UDim2.fromScale(1, 1)
+	click.BackgroundTransparency = 1
+	click.Text = ""
+	click.Parent = frame
+	click.Activated:Connect(function()
+		if selected ~= index then
+			selectSlot(index)
+		elseif isTouch() then
+			useSelected()
 		end
 	end)
+
+	return {
+		frame = frame,
+		icon = icon,
+		stack = stack,
+		number = number,
+		ammoBg = ammoBg,
+		ammoFill = ammoFill,
+		stroke = stroke,
+	}
+end
+
+for i = 1, MAX_SLOTS do
+	table.insert(slotUIs, createSlot(i))
+end
+
+UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+	-- in conversation the number keys pick replies (NPCDialogue)
+	if gameProcessed or player:GetAttribute("InDialogue") or not screenGui.Enabled then
+		return
+	end
+	local index = KEY_SLOT[input.KeyCode]
+	if index then
+		selectSlot(index)
+	elseif input.KeyCode == Enum.KeyCode.E then
+		-- the plunger only swings on a click
+		local slot = inventory[selected]
+		if not (slot and slot.itemId == "plunger") then
+			useSelected()
+		end
+	elseif input.KeyCode == Enum.KeyCode.Q then
+		dropSelected()
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		-- a stray click must not burn a battery; E uses those deliberately
+		local _, def = selectedDef()
+		if def and def.useEffect ~= "recharge_flashlight" then
+			useSelected()
+		end
+	end
 end)
 
-print("[InventoryUI] Client hotbar initialized —", if IS_MOBILE then "mobile mode" else "desktop mode")
+InventoryUpdated.OnClientEvent:Connect(function(data: any)
+	if typeof(data) ~= "table" or typeof(data.slots) ~= "table" then
+		return
+	end
+	capacity = math.clamp(if typeof(data.capacity) == "number" then data.capacity else BASE_SLOTS, 1, MAX_SLOTS)
+	for i = 1, MAX_SLOTS do
+		local slot = data.slots[i]
+		inventory[i] = if typeof(slot) == "table" then slot :: Slot else nil
+		slotUIs[i].frame.Visible = i <= capacity
+		updateSlot(i)
+	end
+	if selected > capacity then
+		selectSlot(capacity)
+	end
+	updateMeter()
+	updateTouchButtons()
+	notifyEquip()
+end)
+
+-- A Turned player carries nothing; a Downed one keeps the bar but can't act.
+local function syncCondition()
+	screenGui.Enabled = player:GetAttribute("Turned") ~= true
+	updateTouchButtons()
+end
+player:GetAttributeChangedSignal("Turned"):Connect(syncCondition)
+player:GetAttributeChangedSignal("Downed"):Connect(syncCondition)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateTouchButtons)
+
+selectSlot(1)
+syncCondition()
+
+-- The ring follows the selected slot when the layout or the window moves.
+hotbar:GetPropertyChangedSignal("AbsolutePosition"):Connect(updateMeter)
+hotbar:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateMeter)

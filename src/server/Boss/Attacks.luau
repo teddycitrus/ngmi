@@ -253,7 +253,11 @@ local function landing(boss: Boss, f: Fighter?, i: number): Vector3
 		local a = math.random() * math.pi * 2
 		p += Vector3.new(math.cos(a), 0, math.sin(a)) * (4 + math.random() * 5)
 	end
-	return Vector3.new(math.clamp(p.X, b.minX + 1.5, b.maxX - 1.5), boss.arena.floorY, math.clamp(p.Z, b.minZ + 1.5, b.maxZ - 1.5))
+	return Vector3.new(
+		math.clamp(p.X, b.minX + 1.5, b.maxX - 1.5),
+		boss.arena.floorY,
+		math.clamp(p.Z, b.minZ + 1.5, b.maxZ - 1.5)
+	)
 end
 
 local function globImpact(boss: Boss, at: Vector3)
@@ -474,7 +478,11 @@ function Attacks.stepHazards(boss: Boss, dt: number)
 				end
 				local dir = flat(best.root.Position - m.pos).Unit
 				local p = m.pos + dir * math.min(bestD, MINION_SPEED * dt)
-				m.pos = Vector3.new(math.clamp(p.X, b.minX + 1, b.maxX - 1), m.pos.Y, math.clamp(p.Z, b.minZ + 1, b.maxZ - 1))
+				m.pos = Vector3.new(
+					math.clamp(p.X, b.minX + 1, b.maxX - 1),
+					m.pos.Y,
+					math.clamp(p.Z, b.minZ + 1, b.maxZ - 1)
+				)
 				m.part.CFrame = CFrame.lookAt(m.pos + UP, m.pos + UP + dir)
 			end
 		end
