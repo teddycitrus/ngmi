@@ -388,8 +388,9 @@ S.crossed = {
 }
 
 -- a phone held in both hands in front of the stomach, eyes down on it
+-- (seated phone users: waist flex ~15, neck flex 45-50)
 S.phone = {
-	body = { waist = V(8, 0, 0), neck = V(30, 0, 0) },
+	body = { waist = V(12, 0, 0), neck = V(42, 0, 0) },
 	seedS = V(20, 0, -10),
 	seedE = -95,
 	goals = function(f, d)

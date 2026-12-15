@@ -421,10 +421,12 @@ export type SeatOptions = {
 	desk: Instance?, -- furniture to find a desk top in, for the desk styles
 	keysAt: Vector3?, -- middle of the keyboard's keys, on their surface, world space
 	mouseAt: Vector3?, -- the mouse or trackpad, on its surface, world space
+	body: RigPose.Pose?, -- spine and head in place of the style's own (laptop typists)
 }
 
--- Client/SeatIdle animates rigs with this tag on top of their seated pose,
--- rebuilding it from these attributes (all root space).
+-- Client/CrowdAnimator animates rigs with this tag on top of their seated
+-- pose, which it reads back from the joints; these attributes (all root
+-- space) describe the seat.
 RigFactory.SEAT_TAG = "SeatIdle"
 
 local FRONT_KEEP = 0.45 -- studs the root stays back from the seat's front edge
@@ -560,10 +562,11 @@ function RigFactory.seatPosed(model: Model, hum: Humanoid, look: CFrame, style: 
 	ctx.seatTop = seatTopY
 	ctx.front = front
 	ctx.frontTop = frontTop
-	local pose = SeatPosture.build(rig, style, ctx)
+	local pose = SeatPosture.build(rig, style, ctx, opts.body)
 	rig:apply(pose)
 
 	model:SetAttribute("SeatStyle", style)
+	model:SetAttribute("SeatNeck", pose.neck)
 	model:SetAttribute("SeatFloor", ctx.floor)
 	model:SetAttribute("SeatDesk", ctx.desk)
 	model:SetAttribute("SeatKeys", ctx.deskAt)

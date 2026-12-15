@@ -18,6 +18,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local SeatPosture = require(ReplicatedStorage.Shared.SeatPosture)
 local RigFactory = require(script.Parent.Parent.RigFactory)
 
 local V = Vector3.new
@@ -47,6 +48,42 @@ local STYLES: { { string | number } } = {
 	{ "crossed", 16 },
 	{ "knees", 12 },
 	{ "talking", 14 },
+	{ "can", 12 },
+}
+
+local CAN_SIZE = V(0.45, 0.26, 0.26) -- a drinks can at avatar scale, along X
+local CAN_COLORS = {
+	Color3.fromRGB(190, 30, 36),
+	Color3.fromRGB(30, 90, 190),
+	Color3.fromRGB(200, 204, 210),
+	Color3.fromRGB(40, 150, 70),
+	Color3.fromRGB(20, 20, 24),
+}
+
+-- Holding a drinks can upright on the right thigh (palm in, thumb up), the
+-- left hand on the other thigh. Client/CrowdAnimator lifts it to sip.
+SeatPosture.STYLES.can = {
+	body = { waist = V(2, 0, 0), neck = V(6, 0, 0) },
+	seedS = V(22, 0, -6),
+	seedE = -80,
+	goals = function(f, d, _ctx, rig)
+		local function thigh(side: string): Vector3
+			local leg = f[if side == "r" then "RightUpperLeg" else "LeftUpperLeg"]
+			local hipAt = (leg * rig.far[side .. "H"]).Position
+			local kneeAt = (leg * rig.base[side .. "K"]).Position
+			local p = hipAt:Lerp(kneeAt, 0.6)
+			return V(p.X, p.Y + d.thigh.Z / 2, p.Z)
+		end
+		local r = thigh("r")
+		local l = thigh("l")
+		local lift = math.max(0.18, d.hand.Z / 2 + 0.02)
+		return {
+			-- the can stands on the thigh, the hand round its outer side
+			hand = V(r.X + d.hand.X / 2 + CAN_SIZE.Y / 2 - 0.05, r.Y + lift, r.Z),
+			palm = V(-1, 0, 0),
+			fingers = V(0, 0, -1),
+		}, { hand = V(l.X + 0.05, l.Y + d.hand.X / 2 + 0.02, l.Z), palm = V(0, -1, 0) }
+	end,
 }
 
 -- At a table (the conference room): forearms on it, chin on a hand.
@@ -123,6 +160,35 @@ function Seats.givePhone(model: Model)
 	end
 end
 
+--- A drinks can in the right hand of a "can" sitter: on the palm side,
+--- upright along the thumb, welded so it follows the client's sips. Run once
+--- the posed joints have moved the hand.
+function Seats.giveCan(model: Model)
+	local hand = model:FindFirstChild("RightHand")
+	if not (hand and hand:IsA("BasePart") and model.Parent) then
+		return
+	end
+	local can = Instance.new("Part")
+	can.Name = "Can"
+	can.Shape = Enum.PartType.Cylinder
+	can.Size = CAN_SIZE
+	can.Color = CAN_COLORS[math.random(#CAN_COLORS)]
+	can.Material = Enum.Material.Metal
+	can.CanCollide = false
+	can.CanTouch = false
+	can.CanQuery = false
+	can.Massless = true
+	-- palm is the hand's -X, fingers -Y, thumb -Z; a cylinder runs along X
+	can.CFrame = hand.CFrame
+		* CFrame.new(-(hand.Size.X / 2 + CAN_SIZE.Y / 2 - 0.05), -hand.Size.Y * 0.15, -0.05)
+		* CFrame.Angles(0, math.rad(90), 0)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = hand
+	w.Part1 = can
+	w.Parent = can
+	can.Parent = model
+end
+
 type Spot = { seat: Seat, cf: CFrame }
 
 --- Every free seat spot, shuffled. `taken` holds seats other ambient code
@@ -184,6 +250,8 @@ local function spawnSitter(spot: Spot, folder: Instance): Model
 	})
 	if style == "phone" then
 		task.defer(Seats.givePhone, model)
+	elseif style == "can" then
+		task.delay(0.3, Seats.giveCan, model)
 	end
 	if math.random() < HEAD_TRACK_SHARE then
 		RigFactory.enableHeadTracking(model, hum)

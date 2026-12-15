@@ -35,7 +35,12 @@ local MAX_LEANERS = 10
 local MAX_COUCH_SLEEPERS = 4
 local MAX_BAG_SLEEPERS = 4
 
+-- Client/CrowdAnimator moves leaners and floor sleepers found by these tags.
+local LEAN_TAG = "CrowdLeaner"
+local SLEEP_TAG = "CrowdSleeper"
 local V = Vector3.new
+-- Laptop typists bend further over the keys (reference-art-animation 4).
+local LAPTOP_BODY: RigPose.Pose = { waist = V(12, 0, 0), neck = V(25, 0, 0) }
 
 local folder = Instance.new("Folder")
 folder.Name = "AmbientPeople"
@@ -83,7 +88,7 @@ end
 
 local LEAN_POSES: { RigPose.Pose } = {
 	-- scrolling a phone held at the chest
-	{ neck = V(30, 0, 0), rS = V(30, 0, -8), rE = V(-104, 0, 0), lS = V(6, 0, 6) },
+	{ neck = V(38, 0, 0), rS = V(30, 0, -8), rE = V(-104, 0, 0), lS = V(6, 0, 6) },
 	-- arms folded
 	{ neck = V(4, 0, 0), rS = V(28, 0, -30), lS = V(28, 0, 30), rE = V(-112, 0, 0), lE = V(-112, 0, 0) },
 	-- hands in pockets, head tipped back against the wall
@@ -110,6 +115,12 @@ local function spawnSeated(seat: Part)
 	local model, hum = RigFactory.create()
 	RigFactory.applyHair(model, math.random(0, 999999))
 	model:PivotTo(CFrame.lookAt(pos + V(0, 2.6, 0), pos + V(0, 2.6, faceZ)))
+	-- anchored before parenting so the desk Seat can't weld it (B8)
+	local deskRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if deskRoot then
+		deskRoot.Anchored = true
+	end
+	hum.EvaluateStateMachine = false
 	model.Parent = folder
 
 	-- Most coders work off a laptop: hide the workstation's monitor and set a
@@ -162,6 +173,8 @@ local function spawnSeated(seat: Part)
 	end
 	local style = pickStyle(DESK_STYLES)
 	local face = V(0, 0, faceZ)
+	local onLaptop = laptop ~= nil and style == "typing"
+	model:SetAttribute("SeatLaptop", onLaptop or nil)
 	RigFactory.seatPosed(model, hum, CFrame.lookAt(seatPos, seatPos + face), style, {
 		seatTop = seatTop,
 		seatFront = if cushion and cushion:IsA("BasePart") then cushion.Position + face * (cushion.Size.Z / 2) else nil,
@@ -169,6 +182,7 @@ local function spawnSeated(seat: Part)
 		desk = station,
 		keysAt = keysAt,
 		mouseAt = mouseAt,
+		body = if onLaptop then LAPTOP_BODY else nil,
 	})
 	-- only now: parented while the rig was being placed, it would have moved
 	-- with it, off the desk
@@ -281,6 +295,7 @@ local function spawnLeaning(spot: Part)
 	local rootH = hum.HipHeight + (if root then root.Size.Y / 2 else 1)
 	-- Pivot about the feet, tip the body back onto the wall, then stand it up.
 	model:PivotTo(CFrame.lookAt(feet, feet + face) * CFrame.Angles(LEAN_TILT, 0, 0) * CFrame.new(0, rootH, 0))
+	hum.EvaluateStateMachine = false
 	model.Parent = folder
 	-- the lean poses' arms were authored over the stock idle's arms
 	model:SetAttribute(RigFactory.POSTURE_KEEP_ARMS, true)
@@ -291,6 +306,8 @@ local function spawnLeaning(spot: Part)
 	if which == 1 then
 		task.defer(Seats.givePhone, model)
 	end
+	model:SetAttribute("LeanPose", which)
+	CollectionService:AddTag(model, LEAN_TAG)
 	RigFactory.enableHeadTracking(model, hum)
 	table.insert(spawned, model)
 end
@@ -322,6 +339,7 @@ local function spawnCouchSleeper(seat: Part)
 	if root then
 		root.Anchored = true
 	end
+	hum.EvaluateStateMachine = false
 	model:PivotTo(CFrame.lookAt(seat.Position + V(0, 3, 0), seat.Position + V(0, 3, 0) + face))
 	model.Parent = folder
 	RigFactory.seatPosed(model, hum, CFrame.lookAt(seat.Position, seat.Position + face), "dozing", {
@@ -351,8 +369,9 @@ local function spawnSleepingBag(spot: Part)
 	end
 
 	-- Lay the rig flat along the bag, head toward the pillow end (-Z of the bag).
-	local model = RigFactory.create()
+	local model, hum = RigFactory.create()
 	RigFactory.applyHair(model, math.random(0, 999999))
+	hum.EvaluateStateMachine = false
 	model:PivotTo(bagCF * CFrame.new(0, 0.75, -1.4) * CFrame.Angles(math.rad(-90), 0, 0))
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
@@ -361,6 +380,7 @@ local function spawnSleepingBag(spot: Part)
 	model.Parent = folder
 	-- one arm curled up under the pillow
 	pose(model, { neck = V(0, 30, 0), rS = V(150, 0, -10), rE = V(-70, 0, 0) })
+	CollectionService:AddTag(model, SLEEP_TAG)
 	table.insert(spawned, model)
 end
 
