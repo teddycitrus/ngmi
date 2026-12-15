@@ -105,6 +105,8 @@ export type NGMIConfig = {
 	attackRange: number,
 	attackWindup: { [string]: number },
 	attackStrike: { [string]: number },
+	attackRecover: { [string]: number },
+	attackWhiffPenalty: number,
 }
 
 local NGMI: NGMIConfig = {
@@ -115,9 +117,15 @@ local NGMI: NGMIConfig = {
 	detectionRange = 40, -- studs – radius of awareness
 	attackRange = 5, -- studs – melee swipe distance
 	-- Seconds per attack kind. The server times the hit off these and
-	-- NGMIAnimator times the wind-up and strike poses off the same numbers.
-	attackWindup = { swipe_l = 0.32, swipe_r = 0.32, lunge = 0.42 },
-	attackStrike = { swipe_l = 0.12, swipe_r = 0.12, lunge = 0.28 },
+	-- NGMIAnimator times every attack pose off the same numbers: wind-up
+	-- (never under 0.34, the fair reaction floor), strike (the hit is checked
+	-- at its end), then recover (the NGMI stands open). A whiffed attack
+	-- recovers attackWhiffPenalty longer while the NGMI stumbles. One
+	-- wind-up + strike + recover totals 0.89 s per swipe and 1.15 s per lunge.
+	attackWindup = { swipe_l = 0.40, swipe_r = 0.40, lunge = 0.52 },
+	attackStrike = { swipe_l = 0.12, swipe_r = 0.12, lunge = 0.25 },
+	attackRecover = { swipe_l = 0.37, swipe_r = 0.37, lunge = 0.38 },
+	attackWhiffPenalty = 0.25,
 }
 
 ----------------------------------------------------------------------

@@ -9,11 +9,17 @@
 -- All of it runs through one SoundGroup with distortion and a long reverb, so
 -- the venue's corridors carry it.
 --
--- Every id is a public ProSoundEffects asset from the Creator Store, pitched
--- and slowed into something that isn't an animal any more.
+-- The stock ids are public ProSoundEffects assets from the Creator Store,
+-- pitched and slowed into something that isn't an animal any more. Once the
+-- game's own recordings (tools/audio) are uploaded, each bank mixes them in,
+-- and the NGMI speaks: its overhead lines in its own voice, and half-heard
+-- mutters of the hacker it used to be.
 --------------------------------------------------------------------------------
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+
+local AudioPlayer = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Audio"):WaitForChild("Player"))
 
 local NGMIVoice = {}
 
@@ -57,6 +63,22 @@ local BANKS: { [string]: Bank } = {
 		volume = 1.0,
 	},
 }
+
+-- Recorded takes per bank: a clip-id prefix and the share of plays that use it.
+local RECORDED: { [string]: { prefix: string, share: number } } = {
+	click = { prefix = "sfx_ngmi_search_", share = 0.3 },
+	growl = { prefix = "sfx_ngmi_growl_", share = 0.6 },
+	snarl = { prefix = "sfx_ngmi_growl_", share = 0.35 },
+	screech = { prefix = "sfx_ngmi_alert_", share = 0.6 },
+	lunge = { prefix = "sfx_ngmi_lunge_screech_", share = 1 },
+	pain = { prefix = "sfx_ngmi_stunned_", share = 0.6 },
+	swing = { prefix = "sfx_ngmi_swipe_", share = 1 },
+	hit = { prefix = "sfx_ngmi_hit_", share = 1 },
+	crack = { prefix = "sfx_ngmi_bone_crack_", share = 1 },
+	glitch = { prefix = "sfx_ngmi_glitch_", share = 1 },
+}
+-- Of the patrol mutters, the share that are words rather than slobber.
+local SPOKEN_MUTTER = 0.55
 
 local HEAR_RANGE = 95
 
@@ -119,8 +141,38 @@ function NGMIVoice.attach(model: Model): Voice?
 	end
 
 	local voice = {} :: any
+	local opts = { parent = head, group = getGroup(), maxDistance = HEAR_RANGE }
+
+	-- The server writes its lines (patrol mumbles, chase taunts, the stun
+	-- cough) into the overhead MumbleText label; say the ones that were recorded.
+	local function watchLabel(label: Instance)
+		if label:IsA("TextLabel") and label.Name == "MumbleText" then
+			label:GetPropertyChangedSignal("Text"):Connect(function()
+				local text = (label :: TextLabel).Text
+				if text ~= "" then
+					AudioPlayer.voice(text, "ngmi", opts)
+				end
+			end)
+		end
+	end
+	for _, d in model:GetDescendants() do
+		watchLabel(d)
+	end
+	model.DescendantAdded:Connect(watchLabel)
 
 	function voice.play(_self: Voice, kind: string)
+		if kind == "mutter" and rng:NextNumber() < SPOKEN_MUTTER and AudioPlayer.voiceFromGroup("ngmi_mutter", "ngmi", opts) then
+			return
+		end
+		local rec = RECORDED[kind]
+		if rec and rng:NextNumber() < rec.share then
+			local ropts = table.clone(opts) :: any
+			ropts.volume = rng:NextNumber(0.85, 1.05)
+			ropts.speed = rng:NextNumber(0.9, 1.06)
+			if AudioPlayer.playAny(rec.prefix, ropts) then
+				return
+			end
+		end
 		local bank = BANKS[kind]
 		if not bank then
 			return

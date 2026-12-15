@@ -85,7 +85,8 @@ local WINDUP: { [string]: number } = GameConfig.NGMI.attackWindup
 local STRIKE_DRIVE: { [string]: number } = GameConfig.NGMI.attackStrike
 local STRIKE_SPEED: { [string]: number } = { swipe_l = 16, swipe_r = 16, lunge = 44 }
 local HIT_REACH: number             = 1.25 -- x ATTACK_RANGE, measured after the strike
-local RECOVER_TIME: number          = 0.45
+local RECOVER: { [string]: number } = GameConfig.NGMI.attackRecover
+local WHIFF_PENALTY: number         = GameConfig.NGMI.attackWhiffPenalty
 local LUNGE_RANGE: number           = 10   -- may leap in from this far while chasing
 local LUNGE_CHANCE: number          = 1.1  -- per second, when in lunge range
 
@@ -1248,11 +1249,15 @@ local function updateAttack(ngmi: NGMIData, dt: number): ()
 		if ngmi.attackTimer <= 0 then
 			ngmi.humanoid.WalkSpeed = 0
 			ngmi.humanoid:MoveTo(ngmi.rootPart.Position)
+			ngmi.attackPhase = "recover"
+			ngmi.attackTimer = RECOVER[ngmi.attackKind]
 			if dist <= ATTACK_RANGE * HIT_REACH then
 				landHit(ngmi, target, targetHumanoid)
+			else
+				-- Whiffed: clients play the stumble, and it stays open longer.
+				ngmi.model:SetAttribute("AttackMissSeq", ngmi.attackSeq)
+				ngmi.attackTimer += WHIFF_PENALTY
 			end
-			ngmi.attackPhase = "recover"
-			ngmi.attackTimer = RECOVER_TIME
 		end
 		return
 	elseif ngmi.attackPhase == "recover" then
