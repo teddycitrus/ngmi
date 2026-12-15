@@ -315,7 +315,7 @@ end
 --- Create an NPC rig. Returns (model, humanoid). The caller positions it with
 --- model:PivotTo(...) and parents it. `id` picks a named NPC's own outfit
 --- (Looks.NAMED, keyed by NPCConfig id); anything else gets one of the
---- crowd's four.
+--- crowd's looks.
 function RigFactory.create(id: string?): (Model, Humanoid)
 	local look = (id and Looks.NAMED[id]) or Looks.CROWD[math.random(#Looks.CROWD)]
 	return finish(getTemplate(look))

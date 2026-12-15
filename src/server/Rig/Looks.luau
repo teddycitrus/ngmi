@@ -6,7 +6,7 @@
 -- dressed in 3D layered clothing (shirts, jackets, pants, shoes that wrap the
 -- body) and mesh hair from the catalog.
 --
---   Looks.CROWD   4 everyday outfits the ambient crowd and bodies cycle through
+--   Looks.CROWD   12 everyday outfits the ambient crowd and bodies cycle through
 --   Looks.NAMED   one outfit per named NPC (NPCConfig id), loud enough to pick
 --                 out across a room but still something a person would wear
 --   Looks.describe(look) -> HumanoidDescription
@@ -155,7 +155,7 @@ local function look(key: string, person: Person, hair: number, clothes: { Item }
 	return l :: Look
 end
 
--- The crowd: four plain hackathon outfits, each on its own person.
+-- The crowd: plain hackathon outfits on the realistic people.
 -- The NGMI bodies: the same realistic people with nothing on them. The
 -- mutation strips the avatar and repaints it anyway; what it keeps is the
 -- adult build, so the things hunting you have the venue's proportions, not
@@ -175,6 +175,18 @@ Looks.CROWD = {
 		hairFit = { scale = 1.14, offset = Vector3.new(0, -0.03, 0.12) },
 	}),
 	look("crowdD", PERSON.nia, HAIR.blackCurly, { TOP.greyTee, TOP.hoodedGrey, BOTTOM.sweatsBlack }, SHOES.sneakerGrey, { height = 0.95 }),
+	-- More of the same plain pieces on other people, so a room of 150 is not
+	-- four clones. None of them uses a named NPC's signature piece.
+	look("crowdE", PERSON.luke, HAIR.brownLayered, { TOP.stripeTeeBlack, BOTTOM.cargoBlack }, SHOES.highWhite),
+	look("crowdF", PERSON.mei, HAIR.brownBun, { TOP.longSleeveRed, BOTTOM.jeans }, SHOES.canvasGrey, { height = 0.95 }),
+	look("crowdG", PERSON.mateo, HAIR.brownLayered, { TOP.stripeTeeWhite, TOP.hoodedGrey, BOTTOM.jeansDark }, SHOES.bootsTan),
+	look("crowdH", PERSON.claire, HAIR.brownBun, { TOP.tieTopWhite, BOTTOM.jeans }, SHOES.flatsBlack, { height = 0.95 }),
+	look("crowdI", PERSON.deshawn, HAIR.blackCurly, { TOP.stripeTeeWhite, TOP.zipBlack, BOTTOM.khaki }, SHOES.sneakerWhite, {
+		hairFit = { scale = 1.14, offset = Vector3.new(0, -0.03, 0.12) },
+	}),
+	look("crowdJ", PERSON.nia, HAIR.brownBun, { TOP.stripeTeeBlack, BOTTOM.jeans }, SHOES.canvasWhite, { height = 0.95 }),
+	look("crowdK", PERSON.kenji, HAIR.blackCurly, { TOP.greyTee, BOTTOM.cargoBrown }, SHOES.canvasGrey),
+	look("crowdL", PERSON.sofia, HAIR.brownLayered, { TOP.longSleeveRed, BOTTOM.sweatsBlack }, SHOES.sneakerWhite, { height = 0.95 }),
 } :: { Look }
 
 -- The named NPCs: each one a colour and cut nobody in the crowd wears.
