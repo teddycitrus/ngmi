@@ -32,6 +32,7 @@ export type Party = {
 	status: Status,
 	searchSince: number?,
 	matchId: string?,
+	night: number, -- night ladder level the leader picked (LobbyManager clamps it)
 }
 
 local MODES = { [1] = true, [2] = true, [4] = true }
@@ -112,6 +113,7 @@ function Parties.create(player: Player): Party
 		status = "idle",
 		searchSince = nil,
 		matchId = nil,
+		night = 1,
 	}
 	byId[party.id] = party
 	byCode[party.code] = party
@@ -270,6 +272,15 @@ function Parties.setReady(player: Player, ready: boolean): (boolean, string?)
 		return false, "Leave the party to back out"
 	end
 	party.ready[player] = ready
+	touch()
+	return true, nil
+end
+
+function Parties.setNight(party: Party, level: number): (boolean, string?)
+	if party.status ~= "idle" then
+		return false, "Cancel the search first"
+	end
+	party.night = level
 	touch()
 	return true, nil
 end

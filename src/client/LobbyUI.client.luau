@@ -8,6 +8,9 @@
 	  * left: title, mode rows (the party leader picks one), open parties
 	  * right: the party (Lobby/PartyPanel)
 	  * on top: match countdown, notices, rejoin bar (Lobby/Overlay)
+	  * along the bottom, in real pixels under the stage: credits, night
+	    ladder, stack, swag table, leaderboard, lore board and "Watch the
+	    opening" (Lobby/MetaBar and the panels it opens)
 
 	Only shown on the lobby server. Talks to LobbyManager over
 	PlayerJoinedLobby (actions, client -> server) and QueueUpdate, MatchFound,
@@ -24,6 +27,7 @@ local Parts = require(LobbyFolder:WaitForChild("Parts"))
 local PartyPanel = require(LobbyFolder:WaitForChild("PartyPanel"))
 local Browser = require(LobbyFolder:WaitForChild("Browser"))
 local Overlay = require(LobbyFolder:WaitForChild("Overlay"))
+local MetaBar = require(LobbyFolder:WaitForChild("MetaBar"))
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -58,6 +62,7 @@ local restoreHud: (() -> ())? = nil -- gameplay HUD held off while the menu is o
 local panel: PartyPanel.Panel? = nil
 local browser: Browser.List? = nil
 local overlay: Overlay.Overlay? = nil
+local metaBar: MetaBar.Bar? = nil
 local rows: { [number]: Parts.Row } = {}
 local lastState: State? = nil
 local viewportConn: RBXScriptConnection? = nil
@@ -94,6 +99,9 @@ local function applyState(s: State)
 	end
 	if browser then
 		browser.update(s.open :: any)
+	end
+	if metaBar then
+		metaBar.update(s)
 	end
 	if not party then
 		return
@@ -165,12 +173,14 @@ local function build()
 	dim.Parent = screenGui
 	local top, topScale = stage(screenGui, 11)
 
+	-- The menu stage sits in what is left above the Meta bar.
+	menu.Position = UDim2.new(0.5, 0, 0.5, -MetaBar.HEIGHT / 2)
 	local function rescale()
 		local camera = workspace.CurrentCamera
 		if camera then
 			local v = camera.ViewportSize
 			local s = math.clamp(math.min(v.X / STAGE_W, v.Y / STAGE_H), 0.3, 3)
-			menuScale.Scale = s
+			menuScale.Scale = math.clamp(math.min(v.X / STAGE_W, (v.Y - MetaBar.HEIGHT) / STAGE_H), 0.3, 3)
 			topScale.Scale = s
 		end
 	end
@@ -224,13 +234,18 @@ local function build()
 	right.Parent = menu
 	panel = PartyPanel.build(right, send)
 
-	local footer = Parts.text(menu, "v0.2.0 alpha", 18, Parts.BODY, MUTED)
+	local footer = Parts.text(menu, "v0.3.0 alpha", 18, Parts.BODY, MUTED)
 	footer.AnchorPoint = Vector2.new(0, 1)
 	footer.Position = UDim2.new(0, 60, 1, -10)
 	footer.Size = UDim2.fromOffset(200, 20)
 	footer.TextTransparency = 0.4
 
 	overlay = Overlay.build(top, dim, send)
+	metaBar = MetaBar.build(screenGui, send, function(text: string, tone: string?)
+		if overlay then
+			overlay.toast(text, tone)
+		end
+	end)
 
 	gui = screenGui
 	screenGui.Parent = PlayerGui
@@ -250,6 +265,10 @@ local function hide()
 	end
 	gui = nil
 	panel, browser, overlay = nil, nil, nil
+	if metaBar then
+		metaBar.destroy()
+		metaBar = nil
+	end
 	table.clear(rows)
 	if viewportConn then
 		viewportConn:Disconnect()
@@ -296,7 +315,10 @@ QueueUpdateRemote.OnClientEvent:Connect(function(payload: any)
 	elseif kind == "toast" and overlay then
 		overlay.toast(tostring(payload.text or ""), payload.tone)
 	elseif kind == "countdown" and overlay then
-		overlay.countdown(tonumber(payload.remaining) or 0, if typeof(payload.names) == "table" then payload.names else {})
+		overlay.countdown(
+			tonumber(payload.remaining) or 0,
+			if typeof(payload.names) == "table" then payload.names else {}
+		)
 	elseif kind == "launching" and overlay then
 		overlay.launching()
 	elseif kind == "cancelled" and overlay then

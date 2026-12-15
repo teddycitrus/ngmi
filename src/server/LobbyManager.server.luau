@@ -5,8 +5,8 @@
 
 	Every player in the lobby is in a party (see Lobby/Parties). This script:
 	  1. Handles menu actions from LobbyUI (PlayerJoinedLobby remote): mode,
-	     privacy, fill, ready, start, cancel, join by list or code, leave,
-	     kick, promote, rejoin.
+	     privacy, fill, night (ladder level), ready, start, cancel, join by
+	     list or code, leave, kick, promote, rejoin.
 	  2. Runs matchmaking for searching parties and hands full groups to
 	     Lobby/Launcher (countdown, then teleport to a reserved match server).
 	  3. Brings players into the right party when they arrive (Lobby/Arrivals):
@@ -42,6 +42,8 @@ local Launcher = require(LobbyFolder:WaitForChild("Launcher"))
 local Presence = require(LobbyFolder:WaitForChild("Presence"))
 local Net = require(LobbyFolder:WaitForChild("Net"))
 local Arrivals = require(LobbyFolder:WaitForChild("Arrivals"))
+local Profile = require(script.Parent:WaitForChild("Meta"):WaitForChild("Profile"))
+local MetaConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MetaConfig"))
 
 type Party = Parties.Party
 
@@ -119,6 +121,8 @@ local function partyView(party: Party)
 		mode = party.mode,
 		privacy = party.privacy,
 		fill = party.fill,
+		night = Launcher.nightOf(party),
+		nightMax = Profile.maxNight(party.leader),
 		status = party.status,
 		searchSeconds = if party.searchSince then math.floor(os.clock() - party.searchSince) else nil,
 		members = members,
@@ -259,6 +263,23 @@ handlers.fill = function(player, party, payload)
 	end
 end
 
+-- The leader may pick any night up to one past the highest they have won.
+handlers.night = function(player, party, payload)
+	local level = payload.level
+	if not leaderOnly(player, party) or typeof(level) ~= "number" or level ~= level then
+		return
+	end
+	level = math.floor(level)
+	if level < 1 or level > MetaConfig.MAX_NIGHT then
+		return
+	end
+	if level > Profile.maxNight(player) then
+		Net.toast(player, string.format("Win %s first", MetaConfig.night(level - 1).name), "warn")
+		return
+	end
+	report(player, Parties.setNight(party, level))
+end
+
 handlers.ready = function(player, _party, payload)
 	if typeof(payload.ready) == "boolean" then
 		report(player, Parties.setReady(player, payload.ready))
@@ -305,7 +326,11 @@ handlers.join = function(player, _party, payload)
 		return
 	end
 	local ok, err = Parties.join(player, target)
-	Net.toast(player, if ok then "Joined " .. target.leader.DisplayName .. "'s party" else err or "Couldn't join", if ok then "good" else "warn")
+	Net.toast(
+		player,
+		if ok then "Joined " .. target.leader.DisplayName .. "'s party" else err or "Couldn't join",
+		if ok then "good" else "warn"
+	)
 end
 
 local lastCodeLookup: { [Player]: number } = {}

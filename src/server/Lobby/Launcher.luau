@@ -12,6 +12,13 @@
 --      together (one retry), leaving a rejoin ticket for each player. If the
 --      teleport never happens the parties are released after LAUNCH_TIMEOUT.
 --      Studio: start the match on this server (teleports don't work there).
+--
+-- The night ladder level goes with the group: the lowest level any of its
+-- parties picked, each capped by what its leader has unlocked. It travels in
+-- the teleport data (nightLevel, read by MetaService on the match server) or,
+-- for a same-server start, straight onto the ServerComm attribute NightLevel.
+-- The teleport data also carries each player's equipped loadout so the match
+-- server can show it before their profile has loaded.
 --------------------------------------------------------------------------------
 
 local HttpService = game:GetService("HttpService")
@@ -22,6 +29,7 @@ local Presence = require(script.Parent:WaitForChild("Presence"))
 local Net = require(script.Parent:WaitForChild("Net"))
 local ServerRole = require(script.Parent.Parent:WaitForChild("ServerRole"))
 local ServerComm = require(script.Parent.Parent:WaitForChild("ServerComm"))
+local Profile = require(script.Parent.Parent:WaitForChild("Meta"):WaitForChild("Profile"))
 
 type Party = Parties.Party
 
@@ -49,6 +57,31 @@ function Launcher.cancel(player: Player, party: Party)
 	if party.status == "countdown" and id and not cancelled[id] then
 		cancelled[id] = player
 	end
+end
+
+--- The night ladder level a party plays: its pick, capped by what the leader
+--- has unlocked.
+function Launcher.nightOf(party: Party): number
+	return math.clamp(math.floor(party.night), 1, Profile.maxNight(party.leader))
+end
+
+local function groupNight(group: { Party }): number
+	local level = math.huge
+	for _, party in group do
+		level = math.min(level, Launcher.nightOf(party))
+	end
+	return if level == math.huge then 1 else level
+end
+
+local function loadoutsOf(players: { Player }): { [string]: any }
+	local loadouts = {}
+	for _, p in players do
+		local data = Profile.get(p)
+		if data then
+			loadouts[tostring(p.UserId)] = table.clone(data.equipped)
+		end
+	end
+	return loadouts
 end
 
 local function newMatchId(): string
@@ -100,7 +133,8 @@ local function release(group: { Party }, wasSearching: { [Party]: number? }, mat
 	end
 end
 
-local function startLocally(players: { Player }, matchId: string, mode: number)
+local function startLocally(players: { Player }, matchId: string, mode: number, night: number)
+	ServerComm.folder():SetAttribute("NightLevel", night)
 	for i, player in players do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
@@ -119,7 +153,7 @@ end
 
 --- Reserve a server and send the group there. Returns false if it could not
 --- be done after one retry.
-local function teleport(players: { Player }, matchId: string, mode: number): boolean
+local function teleport(players: { Player }, matchId: string, mode: number, night: number): boolean
 	local reserved, accessCode = pcall(function()
 		return TeleportService:ReserveServer(game.PlaceId)
 	end)
@@ -130,7 +164,13 @@ local function teleport(players: { Player }, matchId: string, mode: number): boo
 
 	local options = Instance.new("TeleportOptions")
 	options.ReservedServerAccessCode = accessCode
-	options:SetTeleportData({ matchId = matchId, queueSize = #players, mode = mode })
+	options:SetTeleportData({
+		matchId = matchId,
+		queueSize = #players,
+		mode = mode,
+		nightLevel = night,
+		loadouts = loadoutsOf(players),
+	})
 
 	for attempt = 1, 2 do
 		local present = {}
@@ -199,7 +239,10 @@ function Launcher.begin(group: { Party })
 			if quitter then
 				cancelled[matchId] = nil
 				release(group, wasSearching, matchId, Parties.of(quitter))
-				Net.sendAll(players, { type = "cancelled", reason = quitter.DisplayName .. " cancelled. Match called off." })
+				Net.sendAll(
+					players,
+					{ type = "cancelled", reason = quitter.DisplayName .. " cancelled. Match called off." }
+				)
 				return
 			end
 			local gone = whoLeft(group, roster)
@@ -219,12 +262,13 @@ function Launcher.begin(group: { Party })
 	end
 	Net.sendAll(players, { type = "launching" })
 
+	local night = groupNight(group)
 	if ServerRole.isStudio then
-		startLocally(players, matchId, mode)
+		startLocally(players, matchId, mode, night)
 		return
 	end
 
-	if not teleport(players, matchId, mode) then
+	if not teleport(players, matchId, mode, night) then
 		release(group, {}, matchId)
 		Net.sendAll(players, { type = "cancelled", reason = "Couldn't reach a match server. Try again." })
 		return
