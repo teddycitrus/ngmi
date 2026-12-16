@@ -53,9 +53,13 @@ LOOPS = ("sfx_amb_", "sfx_typing_", "sfx_heartbeat", "sfx_breath_panic", "sfx_el
 
 
 def duration(path: str) -> float:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
-                       capture_output=True, text=True, check=True)
-    return float(r.stdout.strip())
+    """Length of the audio a clip really holds, by decoded sample count.
+
+    The container's reported duration runs up to 0.1 s long on some clips, and
+    those errors add up along a sheet until every region lands late."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "44100", "-f", "s16le", "-"],
+                       capture_output=True, check=True)
+    return len(r.stdout) / 2 / 44100
 
 
 def sheet_of(clip: str) -> str | None:
@@ -84,7 +88,7 @@ def build(sheet: str, clips: list[str]) -> dict:
     for i, clip in enumerate(clips):
         path = os.path.join(MASTER, clip + ".ogg")
         d = duration(path)
-        regions[clip] = [round(t, 3), round(t + d, 3)]
+        regions[clip] = [round(t, 4), round(t + d, 4)]
         t += d + GAP
         inputs += ["-i", path]
         labels.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur={GAP}[a{i}]")

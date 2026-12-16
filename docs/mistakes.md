@@ -32,6 +32,7 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 ## Audio sync
 
 - Voice lines "cut out" in the keynote. `AudioPlayer.play` started its Debris timer at the Play call, so a sheet still loading lost the end of its line, and captions hid on the same clock. The clean-up and captions now start from `AudioPlayer.waitLoaded`, and the opening preloads its voice sheet under the cover.
+- The real cause of lines starting late and running into the next line: `pack.py` measured each clip with ffprobe's container duration, which runs up to 0.1 s past the decoded audio on some clips. The errors summed along each sheet, so regions landed up to 0.9 s late (vo_night) and every voice sheet drifted. Studio timing traces looked fine because they only checked when a region played, not what was in it. Clip lengths now come from decoded sample counts. To check a sheet, compare `AudioPlayer.TimeLength` in Roblox (or the decoded PCM length) with the last region end plus the gap, and listen with an AudioAnalyzer: the gap after every region must be silent.
 - Applause swelled over the organizer's first and last lines and buried her words. Crowd reactions start when the line ends.
 
 ## Tooling mistakes
