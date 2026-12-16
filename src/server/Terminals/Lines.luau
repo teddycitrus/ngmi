@@ -1,60 +1,65 @@
 --!strict
 --------------------------------------------------------------------------------
 -- Terminals/Lines.luau
--- What a part of the app is typed from: short tasks in plain words, so a
--- player who has never coded knows what they are building. Lowercase ASCII,
--- no punctuation, no leading, trailing or doubled spaces, so a TextBox and a
--- phone keyboard can type them. A few late-night lines are not the player's.
+-- What a part of the app is typed from: one short line of beginner code each
+-- (Python, JavaScript, React, Java), the kind a 12 year old could copy. ASCII
+-- only, at most about 30 characters, no tabs and no leading, trailing or
+-- doubled spaces, so a TextBox and a phone keyboard can type them. A few
+-- late-night lines are not the player's.
 --------------------------------------------------------------------------------
 
 local Lines = {}
 
 local TASKS: { string } = {
-	"add a jump button",
-	"make the logo bigger",
-	"fix the login page",
-	"save the high score",
-	"add dark mode",
-	"play a sound on click",
-	"show the player name",
-	"make the menu blue",
-	"add a pause button",
-	"load the next level",
-	"count the coins",
-	"spawn more enemies",
-	"add a chat box",
-	"make it work on phones",
-	"draw the main menu",
-	"add a settings page",
-	"fix the broken link",
-	"show a loading bar",
-	"add a friends list",
-	"turn on the music",
-	"make the text bigger",
-	"add a shop page",
-	"give the player a hat",
-	"check the password",
-	"say hi to new players",
-	"move the button left",
-	"add a timer",
-	"show the leaderboard",
-	"fix the typo",
-	"make it run faster",
-	"add a profile picture",
-	"stop the crash",
-	"make the cat dance",
-	"add more colors",
-	"let players upload a photo",
-	"add a like button",
+	-- Python
+	'print("hello world")',
+	"score = 0",
+	"score = score + 1",
+	"lives = 3",
+	'name = input("name? ")',
+	"if lives == 0: game_over()",
+	"for i in range(10): jump()",
+	'print("you win!")',
+	"coins = coins + 5",
+	"speed = speed * 2",
+	"def jump(): y = y + 10",
+	'pets = ["cat", "dog"]',
+	"while alive: play()",
+	"import random",
+	"x = random.randint(1, 6)",
+	"if score > 100: level_up()",
+	-- JavaScript
+	'console.log("hi")',
+	"let score = 0;",
+	"score++;",
+	'alert("game over");',
+	"let lives = 3;",
+	"player.x += 5;",
+	"button.onclick = jump;",
+	"if (coins > 10) buy();",
+	'document.title = "my app";',
+	"const speed = 10;",
+	-- React
+	"<button>Jump</button>",
+	"<h1>My Game</h1>",
+	'<img src="cat.png" />',
+	"return <App />;",
+	"const [n, setN] = useState(0);",
+	-- Java
+	'System.out.println("hi");',
+	"int score = 0;",
+	"score = score + 10;",
+	'String name = "Sam";',
+	"boolean alive = true;",
 }
 
 -- After midnight one line in about twelve is one nobody on the team wrote.
 local LATE: { string } = {
-	"do not fall asleep",
-	"who else is typing",
-	"let nimbus finish it",
-	"you are not alone in here",
-	"save me before six",
+	'print("do not fall asleep")',
+	'print("who else is typing")',
+	"nimbus.finish(your_app)",
+	"alone = False",
+	"save_me(before=6)",
 }
 local LATE_CHANCE = 1 / 12
 

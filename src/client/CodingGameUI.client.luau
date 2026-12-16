@@ -206,6 +206,14 @@ local function flush(s: Session)
 	InputRemote:FireServer("keys", batch, s.seq)
 end
 
+local function straightQuotes(text: string): string
+	text = string.gsub(text, "\u{201C}", '"')
+	text = string.gsub(text, "\u{201D}", '"')
+	text = string.gsub(text, "\u{2018}", "'")
+	text = string.gsub(text, "\u{2019}", "'")
+	return text
+end
+
 -- True while any key that was down when typing began is still held. Holding
 -- E to open the computer would otherwise auto-repeat "e" into the box.
 local function stillHeld(s: Session): boolean
@@ -225,7 +233,8 @@ local function onTextChanged(s: Session)
 	if s.settingText then
 		return
 	end
-	local text = s.view.box.Text
+	-- Phone keyboards type curly quotes; the lines use straight ones.
+	local text = straightQuotes(s.view.box.Text)
 	if string.find(text, "\t", 1, true) then
 		leaveSession()
 		return

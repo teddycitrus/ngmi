@@ -47,8 +47,8 @@ local CommitShippedBus = ServerComm.bus("CommitShipped")
 local StatBus = ServerComm.bus("Stat")
 
 -- A commit is this many correct characters at 1x: commitSeconds of steady
--- typing at about 3.5 characters a second.
-local TYPING_RATE = 3.5
+-- typing at about 3 characters a second (lines are code, symbols are slower).
+local TYPING_RATE = 3
 local NEED = math.max(10, math.floor(Project.commitSeconds * TYPING_RATE))
 -- Nobody types faster than this for long; anything beyond the budget is dropped.
 local RATE_PER_SECOND = 15
