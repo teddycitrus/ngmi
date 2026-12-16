@@ -38,7 +38,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local FLUSH_SECONDS = 0.1
 local MAX_BATCH = 24
-local OPEN_GRACE = 0.25 -- the prompt key may still be held when the box takes focus
+local OPEN_GRACE = 0.25 -- the first moment after the box takes focus
 
 type Session = {
 	id: string,
@@ -51,6 +51,7 @@ type Session = {
 	partner: string?,
 	lockUntil: number,
 	graceUntil: number,
+	heldKeys: { Enum.KeyCode }, -- keys down when typing began (the held E); ignored until let go
 	seq: number,
 	buffer: string,
 	lastFlush: number,
@@ -205,6 +206,21 @@ local function flush(s: Session)
 	InputRemote:FireServer("keys", batch, s.seq)
 end
 
+-- True while any key that was down when typing began is still held. Holding
+-- E to open the computer would otherwise auto-repeat "e" into the box.
+local function stillHeld(s: Session): boolean
+	if #s.heldKeys == 0 then
+		return false
+	end
+	for _, key in s.heldKeys do
+		if UserInputService:IsKeyDown(key) then
+			return true
+		end
+	end
+	table.clear(s.heldKeys)
+	return false
+end
+
 local function onTextChanged(s: Session)
 	if s.settingText then
 		return
@@ -217,12 +233,13 @@ local function onTextChanged(s: Session)
 	local line = s.lines[s.line] or ""
 	local typed = string.sub(line, 1, s.pos)
 	local now = os.clock()
-	-- Deletions, edits in the middle, a locked input and the first moment
-	-- after opening all just put the box back.
+	-- Deletions, edits in the middle, a locked input, the first moment after
+	-- opening and the held prompt key repeating all just put the box back.
 	if
 		s.role ~= "type"
 		or now < s.lockUntil
 		or now < s.graceUntil
+		or stillHeld(s)
 		or #text <= #typed
 		or string.sub(text, 1, #typed) ~= typed
 	then
@@ -297,6 +314,10 @@ local function applyRole(s: Session)
 	s.buffer = ""
 	if typing then
 		s.graceUntil = os.clock() + OPEN_GRACE
+		s.heldKeys = {}
+		for _, input in UserInputService:GetKeysPressed() do
+			table.insert(s.heldKeys, input.KeyCode)
+		end
 		focus(s)
 	elseif box:IsFocused() then
 		box:ReleaseFocus()
@@ -320,6 +341,7 @@ local function open(data: { [string]: any })
 		partner = if typeof(data.partner) == "string" then data.partner else nil,
 		lockUntil = 0,
 		graceUntil = 0,
+		heldKeys = {},
 		seq = 0,
 		buffer = "",
 		lastFlush = 0,

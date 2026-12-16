@@ -35,6 +35,10 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 - The real cause of lines starting late and running into the next line: `pack.py` measured each clip with ffprobe's container duration, which runs up to 0.1 s past the decoded audio on some clips. The errors summed along each sheet, so regions landed up to 0.9 s late (vo_night) and every voice sheet drifted. Studio timing traces looked fine because they only checked when a region played, not what was in it. Clip lengths now come from decoded sample counts. To check a sheet, compare `AudioPlayer.TimeLength` in Roblox (or the decoded PCM length) with the last region end plus the gap, and listen with an AudioAnalyzer: the gap after every region must be silent.
 - Applause swelled over the organizer's first and last lines and buried her words. Crowd reactions start when the line ends.
 
+## Input
+
+- A fixed 0.25 s grace after the terminal opened did not stop the held prompt key: keyboard auto-repeat kept typing "e" into the focused box after the grace, which counted as a typo and locked the player out. The box now ignores input until every key that was down when typing began is released.
+
 ## Tooling mistakes
 
 - AI-generated PBR materials (Studio `generate_material`) for the venue lost an A/B test on 2026-12-15: the carpet rendered near black indoors, with or without its metalness map, while the stock Carpet material read clearly. Stock materials plus good lighting beat generated textures here. A running game also cannot create a MaterialVariant (plugin capability only). Running several `generate_material` jobs at once failed two of four, and later calls kept failing.
