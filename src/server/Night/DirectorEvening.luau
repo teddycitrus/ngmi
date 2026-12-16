@@ -6,6 +6,7 @@
 --
 --   corruptionHour  CorruptionTriggered bus: NPCManager starts the mentors
 --                   muttering to themselves
+--   pizza           Night/DirectorPizza: slices out on floor 2 from 9:45
 --   dozeHour        every player nods off (the client closes their eyes on
 --                   the same clock hour); once the lids are shut the server
 --                   stands each human at their desk, so the cold open at
@@ -20,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local NightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NightConfig"))
 local ServerComm = require(script.Parent.Parent:WaitForChild("ServerComm"))
 local Desks = require(script.Parent:WaitForChild("DirectorDesks"))
+local Pizza = require(script.Parent:WaitForChild("DirectorPizza"))
 
 local EVENING = NightConfig.Evening
 
@@ -41,9 +43,11 @@ function DirectorEvening.reset()
 	generation += 1
 	corrupted = false
 	dozed = false
+	Pizza.reset()
 end
 
 function DirectorEvening.step(clock: number, players: { Player })
+	Pizza.step(clock)
 	if not corrupted and clock >= EVENING.corruptionHour then
 		corrupted = true
 		CorruptionBus:Fire()

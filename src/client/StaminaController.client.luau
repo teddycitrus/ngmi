@@ -10,6 +10,7 @@
 --   * Drive the player's WalkSpeed between the walk / sprint values
 --   * Publish a "Sprinting" attribute on the LocalPlayer so CameraController can
 --     switch its sway from gentle (walk) to rapid (sprint)
+--   * Drain slower after the player ate the evening pizza (AtePizza)
 --   * Refill energy to full when the server reports an energy drink was used
 --     (EnergyRefilled remote, fired by InventoryManager)
 --   * C or the touch CROUCH button toggles crouch: slower walk, no sprint.
@@ -137,7 +138,7 @@ local function updateBar()
 		barFill.Size = UDim2.new(pct, 0, 1, 0)
 
 		-- Publish alongside the existing "Sprinting" attribute so other client systems
-		-- (HUDController's heartbeat vignette) can read exhaustion without duplicating
+		-- (HUD/Winded's out-of-breath look) can read exhaustion without duplicating
 		-- the sprint model or reaching into this script.
 		player:SetAttribute("Energy", pct)
 	end
@@ -251,7 +252,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 		if not isSprinting then
 			setSprintState(true)
 		end
-		energy = math.max(0, energy - DRAIN_PER_SEC * dt)
+		-- a slice of the evening pizza (Night/DirectorPizza) lasts the night
+		local drain = if player:GetAttribute("AtePizza") == true
+			then DRAIN_PER_SEC * NightConfig.Pizza.drainScale
+			else DRAIN_PER_SEC
+		energy = math.max(0, energy - drain * dt)
 		timeSinceSprint = 0
 		if energy <= 0 then
 			setSprintState(false)

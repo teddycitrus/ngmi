@@ -7,6 +7,7 @@
 -- recording, or for a reading-time estimate while the clip is not uploaded.
 --
 --   Captions.say({ speaker = "sarah", label = "PA", text = "...", chime = "sfx_pa_chime" })
+--   Captions.say({ text = "...", thought = true })   -- the player, to themselves
 --   Captions.clear()   -- drop the queue and stop the current line
 --------------------------------------------------------------------------------
 
@@ -26,6 +27,7 @@ export type Line = {
 	chime: string?, -- sound key played before the line
 	volume: number?,
 	parent: Instance?, -- 3D source for the voice; nil plays 2D
+	thought: boolean?, -- the player muttering to themselves: italic, dimmer, no name
 }
 
 local MAX_WAIT = 25 -- a queued line older than this is dropped as stale
@@ -69,7 +71,9 @@ end
 local function show(line: Line)
 	local l = getLabel()
 	local text = escape(line.text)
-	if line.label and line.label ~= "" then
+	if line.thought then
+		text = string.format('<font color="#C9CBD2"><i>%s</i></font>', text)
+	elseif line.label and line.label ~= "" then
 		text = string.format('<font color="#E8B25C">%s</font>   %s', escape(string.upper(line.label)), text)
 	end
 	l.Text = text

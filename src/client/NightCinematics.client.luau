@@ -25,6 +25,7 @@
 -- folder, attribute or clip.
 --------------------------------------------------------------------------------
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AudioPlayer = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Audio"):WaitForChild("Player"))
@@ -91,6 +92,10 @@ local EVENING_BEATS: { { at: number, run: () -> () } } = {
 		at = 21 + 45 / 60,
 		run = function()
 			sarah("Pizza has arrived on the second floor. One slice each, please.", "sfx_pa_chime")
+			-- the player's own nudge, so the PA line doesn't read as background
+			if Players.LocalPlayer:GetAttribute("AtePizza") ~= true then
+				Captions.say({ text = "Huh. Free pizza. I should go grab a slice.", thought = true })
+			end
 		end,
 	},
 	{
@@ -151,6 +156,39 @@ local EVENING_BEATS: { { at: number, run: () -> () } } = {
 		run = flickerLights,
 	},
 }
+-- The slice itself (Night/DirectorPizza sets AtePizza on the server). One
+-- slice each: once eaten, the boxes stop offering this player another, the
+-- prompt on screen right now included.
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local pizzaShown: { [ProximityPrompt]: boolean } = {}
+local function ate(): boolean
+	return Players.LocalPlayer:GetAttribute("AtePizza") == true
+end
+ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt)
+	if prompt.Name ~= "PizzaPrompt" then
+		return
+	end
+	if ate() then
+		prompt.Enabled = false
+	else
+		pizzaShown[prompt] = true
+	end
+end)
+ProximityPromptService.PromptHidden:Connect(function(prompt: ProximityPrompt)
+	pizzaShown[prompt] = nil
+end)
+Players.LocalPlayer:GetAttributeChangedSignal("AtePizza"):Connect(function()
+	if not ate() then
+		return
+	end
+	for prompt in pizzaShown do
+		prompt.Enabled = false
+	end
+	table.clear(pizzaShown)
+	AudioPlayer.play("sfx_wrapper", { volume = 0.7 })
+	Captions.say({ text = "Okay, that's better. I could run for days now.", thought = true })
+end)
+
 local beatsDone = 0 -- EVENING_BEATS[1 .. beatsDone] have played
 local BEAT_STALE_HOURS = 0.15 -- nine clock minutes
 local dozed = false

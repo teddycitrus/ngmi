@@ -159,9 +159,12 @@ local function styleCheckbox(checkbox: Frame, completed: boolean)
 	end
 end
 
+local BONUS_TAG = '<font color="#E8B25C">BONUS</font>  '
+
 local function labelText(obj: Objective): string
 	local text = obj.dynamicText or obj.text
-	return if obj.completed then "<s>" .. text .. "</s>" else text
+	text = if obj.completed then "<s>" .. text .. "</s>" else text
+	return if obj.optional then BONUS_TAG .. text else text
 end
 
 local function createRow(order: number, obj: Objective): Frame

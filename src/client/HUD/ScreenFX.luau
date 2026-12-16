@@ -5,7 +5,8 @@
 --   * damage: world desaturation plus a blood vignette that tracks health
 --     (Day 2 and Night 2 only)
 --   * atmosphere: a dark vignette and CRT scanlines, always on
---   * heartbeat: a red pulse on Night 2 when exhausted or an NGMI is close
+--   * heartbeat: a red pulse on Night 2 when an NGMI is close
+--   * winded: darker, softer edges as sprint energy runs out (HUD/Winded)
 -- All layers are non-interactive, so none can eat a click or affect cursor
 -- state. ScreenFX.start(getPhase) drives the animated ones from one
 -- RenderStepped connection.
@@ -17,6 +18,8 @@ local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+local Winded = require(script.Parent:WaitForChild("Winded"))
 
 local ScreenFX = {}
 
@@ -130,9 +133,9 @@ end
 -- main HUD (10).
 --
 -- The heartbeat is the only animated one, and it only runs during NIGHT2: it
--- reads the Energy attribute StaminaController publishes and the NGMIDistance
--- attribute NGMIClient publishes, so it costs one attribute read per frame
--- rather than a second scan over every NGMI in the venue.
+-- reads the NGMIDistance attribute NGMIClient publishes, so it costs one
+-- attribute read per frame rather than a second scan over every NGMI in the
+-- venue.
 -- ============================================================
 
 local atmosGui = Instance.new("ScreenGui")
@@ -234,7 +237,8 @@ end
 buildScanlines(atmosGui, 3, 0.93)
 
 --- Heartbeat vignette: a red pulse that rides on top of the static vignette when
---- the player is exhausted or something is closing in.
+--- something is closing in. Running out of breath has its own, milder look
+--- (HUD/Winded).
 local heartFrame = buildVignette(atmosGui, 0.34, 1)
 heartFrame.Name = "Heartbeat"
 heartFrame.ZIndex = 3
@@ -245,7 +249,6 @@ for _, band in heartFrame:GetChildren() do
 end
 
 local HEART_NGMI_RANGE = 28 -- studs; inside this the heartbeat starts
-local HEART_LOW_ENERGY = 0.3 -- fraction of the energy bar that counts as exhausted
 local HEART_MIN_BPM = 65
 local HEART_MAX_BPM = 150
 
@@ -271,13 +274,8 @@ local function stepHeartbeat(dt: number, currentPhase: number)
         return
     end
 
-    local energy = (player:GetAttribute("Energy") :: number?) or 1
     local ngmiDist = (player:GetAttribute("NGMIDistance") :: number?) or 9999
-
-    -- Two independent drivers, whichever is more urgent wins.
-    local exhaustion = math.clamp((HEART_LOW_ENERGY - energy) / HEART_LOW_ENERGY, 0, 1)
-    local dread = math.clamp((HEART_NGMI_RANGE - ngmiDist) / HEART_NGMI_RANGE, 0, 1)
-    local intensity = math.max(exhaustion, dread)
+    local intensity = math.clamp((HEART_NGMI_RANGE - ngmiDist) / HEART_NGMI_RANGE, 0, 1)
 
     if intensity <= 0.01 then
         heartFrame.Visible = false
@@ -286,7 +284,7 @@ local function stepHeartbeat(dt: number, currentPhase: number)
     end
     heartFrame.Visible = true
 
-    -- Rate scales with intensity, so a close chase on an empty bar races.
+    -- Rate scales with intensity, so a close chase races.
     local bpm = HEART_MIN_BPM + (HEART_MAX_BPM - HEART_MIN_BPM) * intensity
     heartPhase += dt * (bpm / 60)
 
@@ -317,6 +315,7 @@ function ScreenFX.start(getPhase: () -> number)
         local phase = getPhase()
         stepDamage(dt, phase)
         stepHeartbeat(dt, phase)
+        Winded.step(dt, phase >= 1 and phase <= 3 and readHealthPct() ~= nil)
     end)
 end
 

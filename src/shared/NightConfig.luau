@@ -34,6 +34,15 @@ NightConfig.Evening = table.freeze({
 	deskFoundRange = 12, -- studs from the assigned desk that count as found
 })
 
+-- The evening's pizza bonus (owner: Director, Night/DirectorPizza). Floor is
+-- the level index: 1 is the second floor.
+NightConfig.Pizza = table.freeze({
+	floor = 1,
+	outHour = 21 + 45 / 60, -- Sarah's announcement
+	goneHour = NightConfig.Evening.dozeHour,
+	drainScale = 0.65, -- sprint energy drain after a slice, for the rest of the night
+})
+
 -- Project (owner: Terminals).
 NightConfig.Project = table.freeze({
 	commits = 5, -- commits to ship before 6 AM (night modifiers may raise it)

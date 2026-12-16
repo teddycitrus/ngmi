@@ -329,6 +329,7 @@ function Director.reset()
 	ended = false
 	State.reset(State.requestedLevel())
 	Storm.reset()
+	Evening.reset()
 	Outcome.clearDemoRoom(players)
 	workspace:SetAttribute("NightReleased", nil)
 end

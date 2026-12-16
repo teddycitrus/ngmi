@@ -6,6 +6,8 @@
 --
 --   Restore power          workspace FloorPower0/1/2 (shown once a floor is dark)
 --   Ship commits n/N       ReplicatedStorage.Night Commits / CommitsNeeded
+--   Eat a slice of pizza   bonus, while Night.PizzaOut (9:45 PM to the doze);
+--                          ticked by the player attribute AtePizza
 --   Get to the demo room   once Night.DemoOpen is set or the project has shipped;
 --                          ticked while the local player has InDemoRoom
 --------------------------------------------------------------------------------
@@ -21,7 +23,7 @@ type Objective = ObjectivePlan.Objective
 local NightObjectives = {}
 
 local FLOORS = 3
-local NIGHT_ATTRIBUTES = { "Hour", "Commits", "CommitsNeeded", "DemoOpen" }
+local NIGHT_ATTRIBUTES = { "Hour", "Commits", "CommitsNeeded", "DemoOpen", "PizzaOut" }
 
 local player = Players.LocalPlayer
 
@@ -34,13 +36,13 @@ local function numberAttr(inst: Instance?, name: string, default: number): numbe
 	return if typeof(value) == "number" then value else default
 end
 
-local function objective(id: string, text: string, completed: boolean): Objective
+local function objective(id: string, text: string, completed: boolean, bonus: boolean?): Objective
 	return {
 		id = id,
 		text = text,
 		completed = completed,
 		dynamicText = nil,
-		optional = false,
+		optional = bonus == true,
 		gated = false,
 		revealed = true,
 		passive = false,
@@ -60,6 +62,10 @@ function NightObjectives.list(): { Objective }
 		if found then
 			local first = numberAttr(night, "Commits", 0) >= cap
 			table.insert(out, objective("evening_commit", "Code the first part of your app", first))
+		end
+		if night ~= nil and night:GetAttribute("PizzaOut") == true then
+			local ate = player:GetAttribute("AtePizza") == true
+			table.insert(out, objective("evening_pizza", "Eat some pizza on floor 2", ate, true))
 		end
 		return out
 	end
@@ -98,6 +104,7 @@ function NightObjectives.watch(onChange: () -> ())
 	end
 	player:GetAttributeChangedSignal("InDemoRoom"):Connect(onChange)
 	player:GetAttributeChangedSignal("FoundDesk"):Connect(onChange)
+	player:GetAttributeChangedSignal("AtePizza"):Connect(onChange)
 	task.spawn(function()
 		-- Created by the server Director at boot; may replicate after this runs.
 		local night = ReplicatedStorage:WaitForChild("Night", 120)
