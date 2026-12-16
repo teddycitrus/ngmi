@@ -179,7 +179,7 @@ function Social.library(parent: Instance, c: Cell, level: number, _ctx: Ctx)
 			Decor.place("Bookshelf", x, y, cz + dz + 1.16, 180, parent)
 		end
 		local endCap = Kit.trim(parent, "StackLabel", V(0.1, 0.9, 3.6), V(stackX + 9.75, y + 8.3, cz + dz), Layout.ACCENT[level + 1], M.SmoothPlastic)
-		Kit.label(endCap, Enum.NormalId.Right, ({ "000-299", "300-599", "600-999" })[(dz / 8) + 2], Color3.new(1, 1, 1), nil, Enum.Font.GothamBold)
+		Kit.label(endCap, Enum.NormalId.Right, ({ "000-299", "300-599", "600-999" })[(dz / 8) + 2], Color3.new(1, 1, 1), nil, Enum.Font.Oswald)
 	end
 
 	local wood = Color3.fromRGB(110, 76, 50)

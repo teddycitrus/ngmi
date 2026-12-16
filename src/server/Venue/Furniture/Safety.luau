@@ -103,7 +103,7 @@ local function wetFloorSign(): Model
 	local front = Kit.trim(m, "SignPanel", V(1.4, 2.9, 0.06), CF(0, 1.42, -0.33) * CFrame.Angles(-tilt, 0, 0), yellow, M.SmoothPlastic)
 	Kit.trim(m, "SignPanel", V(1.4, 2.9, 0.06), CF(0, 1.42, 0.33) * CFrame.Angles(tilt, 0, 0), yellow, M.SmoothPlastic)
 	Kit.trim(m, "SignHandle", V(0.9, 0.16, 0.2), CF(0, 2.92, 0), yellow:Lerp(Color3.new(), 0.15), M.SmoothPlastic)
-	Kit.label(front, Enum.NormalId.Front, "CAUTION\nWET\nFLOOR", Color3.fromRGB(30, 30, 30), nil, Enum.Font.GothamBlack)
+	Kit.label(front, Enum.NormalId.Front, "CAUTION\nWET\nFLOOR", Color3.fromRGB(30, 30, 30), nil, Enum.Font.Oswald)
 	return inert(m)
 end
 
@@ -119,7 +119,7 @@ local function signageTV(): Model
 		"VESPERHACKS 2026\n\n02:00  Midnight ramen, Floor 2\n04:00  Mentor office hours\n09:00  Breakfast, Lobby\n16:00  Submissions close",
 		Color3.fromRGB(226, 236, 250),
 		Color3.fromRGB(14, 30, 58),
-		Enum.Font.GothamMedium,
+		Enum.Font.Oswald,
 		true
 	)
 	Kit.tag(screen, Kit.TAGS.EMISSIVE_SCREEN)

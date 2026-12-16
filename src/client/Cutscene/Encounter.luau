@@ -383,7 +383,7 @@ function Encounter.overlay(playerGui: Instance): Overlay
 	black.ZIndex = 8
 	black.Parent = gui
 
-	local line = UITheme.label(gui, { size = 24, font = UITheme.Font.Medium, alignX = Enum.TextXAlignment.Center })
+	local line = UITheme.label(gui, { size = 26, font = UITheme.Font.Display, alignX = Enum.TextXAlignment.Center })
 	line.AnchorPoint = Vector2.new(0.5, 1)
 	line.Position = UDim2.new(0.5, 0, 1, -110)
 	line.Size = UDim2.new(0.7, 0, 0, 64)

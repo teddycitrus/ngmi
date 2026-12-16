@@ -231,7 +231,7 @@ function Service.supply(parent: Instance, c: Cell, level: number, _ctx: Ctx)
 	Kit.tag(panel, TAGS.ELECTRICAL_PANEL)
 	Kit.trim(parent, "PanelDoorSeam", V(0.04, 2.6, 0.04), V(c.minX + 1.37, y + 3.2, panelZ), Color3.fromRGB(60, 62, 66), M.Metal)
 	local warn = Kit.trim(parent, "PanelWarning", V(0.04, 0.6, 1.2), V(c.minX + 1.39, y + 4.2, panelZ - 0.4), Color3.fromRGB(240, 196, 30), M.SmoothPlastic)
-	Kit.label(warn, Enum.NormalId.Right, "DANGER\nHIGH VOLTAGE", Color3.fromRGB(20, 20, 20), nil, Enum.Font.GothamBlack)
+	Kit.label(warn, Enum.NormalId.Right, "DANGER\nHIGH VOLTAGE", Color3.fromRGB(20, 20, 20), nil, Enum.Font.Oswald)
 	for _, dz in { -0.6, 0, 0.6 } do
 		Kit.cylY(parent, "Conduit", Layout.CEIL_H - 4.7, 0.22, V(c.minX + 0.95, y + 4.7 + (Layout.CEIL_H - 4.7) / 2, panelZ + dz), Color3.fromRGB(170, 172, 176), M.Metal, { collide = false })
 	end

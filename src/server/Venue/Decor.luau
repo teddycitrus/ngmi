@@ -190,7 +190,7 @@ function Decor.printed(part: BasePart, face: Enum.NormalId, title: string, body:
 	header.BorderSizePixel = 0
 	header.Text = title
 	header.TextColor3 = Color3.new(1, 1, 1)
-	header.Font = Enum.Font.GothamBlack
+	header.Font = Enum.Font.Oswald
 	header.TextScaled = true
 	header.Parent = gui
 	local pad = Instance.new("UIPadding")
@@ -207,7 +207,7 @@ function Decor.printed(part: BasePart, face: Enum.NormalId, title: string, body:
 	copy.BackgroundTransparency = 1
 	copy.Text = body
 	copy.TextColor3 = fg
-	copy.Font = Enum.Font.GothamMedium
+	copy.Font = Enum.Font.Oswald
 	copy.TextScaled = true
 	copy.TextWrapped = true
 	copy.Parent = gui
@@ -270,7 +270,7 @@ function Decor.bladeSign(parent: Instance, wallPos: Vector3, out: Vector3, text:
 	local blade = Kit.trim(parent, "RoomSign", Vector3.new(0.18, 1.2, len), cf, Color3.fromRGB(28, 30, 38), Enum.Material.SmoothPlastic)
 	Kit.trim(parent, "SignStripe", Vector3.new(0.2, 0.18, len + 0.04), cf * CFrame.new(0, -0.6, 0), accent, Enum.Material.SmoothPlastic)
 	for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
-		Kit.label(blade, face, text, Color3.fromRGB(236, 238, 242), nil, Enum.Font.GothamBold, true)
+		Kit.label(blade, face, text, Color3.fromRGB(236, 238, 242), nil, Enum.Font.Oswald, true)
 	end
 end
 
@@ -280,7 +280,7 @@ function Decor.plaque(parent: Instance, wallPos: Vector3, out: Vector3, number: 
 	local cf = CFrame.lookAt(p, p + out)
 	local plate = Kit.trim(parent, "Plaque", Vector3.new(1.5, 1.1, 0.08), cf, Color3.fromRGB(30, 32, 38), Enum.Material.SmoothPlastic)
 	Kit.trim(parent, "PlaqueBar", Vector3.new(1.54, 0.16, 0.1), cf * CFrame.new(0, 0.48, 0), accent, Enum.Material.SmoothPlastic)
-	Kit.label(plate, Enum.NormalId.Front, number .. "\n" .. name, Color3.fromRGB(230, 232, 236), nil, Enum.Font.GothamMedium)
+	Kit.label(plate, Enum.NormalId.Front, number .. "\n" .. name, Color3.fromRGB(230, 232, 236), nil, Enum.Font.Oswald)
 end
 
 -- Exit sign faces carry this tag. They are battery backed: Blackout leaves
@@ -291,7 +291,7 @@ local EXIT_RED = Color3.fromRGB(255, 30, 20)
 
 local function exitFace(parent: Instance, cf: CFrame, face: Enum.NormalId, light: boolean): Part
 	local p = Kit.trim(parent, "ExitFace", Vector3.new(2.1, 0.75, 0.06), cf, Color3.fromRGB(70, 12, 12), Enum.Material.Neon)
-	Kit.label(p, face, "EXIT", Color3.fromRGB(255, 70, 60), Color3.fromRGB(40, 6, 6), Enum.Font.GothamBlack, true)
+	Kit.label(p, face, "EXIT", Color3.fromRGB(255, 70, 60), Color3.fromRGB(40, 6, 6), Enum.Font.Oswald, true)
 	if light then
 		Kit.light(p, 0.8, 9, EXIT_RED, false)
 	end
@@ -330,8 +330,8 @@ function Decor.hangingSign(parent: Instance, pos: Vector3, out: Vector3, front: 
 	end
 	local board = Kit.trim(parent, "WayfindingSign", Vector3.new(w, 1.3, 0.16), cf, Color3.fromRGB(28, 30, 38), Enum.Material.SmoothPlastic)
 	Kit.trim(parent, "SignStripe", Vector3.new(w + 0.04, 0.16, 0.18), cf * CFrame.new(0, -0.65, 0), accent, Enum.Material.SmoothPlastic)
-	Kit.label(board, Enum.NormalId.Front, front, Color3.fromRGB(236, 238, 242), nil, Enum.Font.GothamBold, true)
-	Kit.label(board, Enum.NormalId.Back, back, Color3.fromRGB(236, 238, 242), nil, Enum.Font.GothamBold, true)
+	Kit.label(board, Enum.NormalId.Front, front, Color3.fromRGB(236, 238, 242), nil, Enum.Font.Oswald, true)
+	Kit.label(board, Enum.NormalId.Back, back, Color3.fromRGB(236, 238, 242), nil, Enum.Font.Oswald, true)
 end
 
 return Decor

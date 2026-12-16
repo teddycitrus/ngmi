@@ -230,7 +230,7 @@ function WorldItems.spawn(itemId: string, position: Vector3, ammo: number?, opts
 	label.Text = def.displayName
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.3
-	label.Font = Enum.Font.GothamBold
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.Parent = billboard
 

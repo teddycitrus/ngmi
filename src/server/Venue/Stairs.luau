@@ -112,9 +112,9 @@ end
 local function floorNumber(parent: Instance, level: number, y: number)
 	local face = SHAFT.zMax - WALL_T / 2 - 0.02
 	local board = Kit.trim(parent, "FloorNumber", V(2.6, 3.4, 0.04), V(SHAFT.xMin + 2.1, y + 8.2, face), Color3.new(), M.SmoothPlastic, { transparency = 1 })
-	Kit.label(board, Enum.NormalId.Front, tostring(level + 1), Layout.ACCENT[level + 1], nil, Enum.Font.GothamBlack)
+	Kit.label(board, Enum.NormalId.Front, tostring(level + 1), Layout.ACCENT[level + 1], nil, Enum.Font.Oswald)
 	local sub = Kit.trim(parent, "FloorLabel", V(2.6, 0.6, 0.04), V(SHAFT.xMin + 2.1, y + 6.1, face), Color3.new(), M.SmoothPlastic, { transparency = 1 })
-	Kit.label(sub, Enum.NormalId.Front, "FLOOR " .. (level + 1), Color3.fromRGB(40, 40, 44), nil, Enum.Font.GothamBold)
+	Kit.label(sub, Enum.NormalId.Front, "FLOOR " .. (level + 1), Color3.fromRGB(40, 40, 44), nil, Enum.Font.Oswald)
 end
 
 function Stairs.build(root: Instance)
@@ -194,7 +194,7 @@ function Stairs.build(root: Instance)
 	Kit.cylY(folder, "MopBucket", 1.4, 1.8, V(SHAFT.xMax - 6, y + 0.7, 7.5), Color3.fromRGB(220, 180, 30), M.SmoothPlastic, { collide = false })
 	Kit.trim(folder, "MopHandle", V(0.14, 5.5, 0.14), CF(SHAFT.xMax - 6.2, y + 3, 7.6) * CFrame.Angles(0, 0, math.rad(-14)), Color3.fromRGB(150, 110, 70), M.Wood)
 	local sign = Kit.trim(folder, "WetFloor", V(1.6, 2.6, 0.08), CF(SHAFT.xMax - 9, y + 1.25, 7) * CFrame.Angles(math.rad(-10), math.rad(-30), 0), SAFETY, M.SmoothPlastic)
-	Kit.label(sign, Enum.NormalId.Front, "CAUTION\nWET\nFLOOR", Color3.fromRGB(30, 30, 30), nil, Enum.Font.GothamBlack)
+	Kit.label(sign, Enum.NormalId.Front, "CAUTION\nWET\nFLOOR", Color3.fromRGB(30, 30, 30), nil, Enum.Font.Oswald)
 end
 
 return Stairs

@@ -58,13 +58,13 @@ local function centered(name: string, y: number, height: number, props: UITheme.
 	return label
 end
 
-local title = centered("Title", 0.3, 26, { size = 20, font = UITheme.Font.Bold, color = UITheme.Color.Danger })
+local title = centered("Title", 0.3, 26, { size = 24, font = UITheme.Font.Display, color = UITheme.Color.Danger })
 local timer = centered("Timer", 0.3, 54, { size = 46, font = UITheme.Font.MonoMedium })
 timer.Position = UDim2.new(0.5, 0, 0.3, 30)
 local status = centered("Status", 0.3, 22, { size = 16, color = UITheme.Color.Dim })
 local STATUS_POS = UDim2.new(0.5, 0, 0.3, 104)
 status.Position = STATUS_POS
-local whisper = centered("Whisper", 0.72, 24, { size = 17, font = UITheme.Font.Regular })
+local whisper = centered("Whisper", 0.72, 24, { size = 19, font = UITheme.Font.Display })
 whisper.TextTransparency = 1
 -- What downed you and its one rule, so the next encounter can be survived.
 local lesson = centered("Lesson", 0.3, 22, { size = 16, color = UITheme.Color.Text })

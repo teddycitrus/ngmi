@@ -88,7 +88,7 @@ function DeathScreen.show()
     bg.Parent = gui
     TweenService:Create(bg, TweenInfo.new(1.2), { BackgroundTransparency = 0.05 }):Play()
 
-    local title = textLabel(bg, titleText, UDim2.new(0.8, 0, 0.09, 0), UDim2.new(0.1, 0, 0.34, 0), UITheme.Font.Bold, UITheme.Color.Danger)
+    local title = textLabel(bg, titleText, UDim2.new(0.8, 0, 0.09, 0), UDim2.new(0.1, 0, 0.34, 0), UITheme.Font.Display, UITheme.Color.Danger)
     title.TextTransparency = 1
     TweenService:Create(title, TweenInfo.new(2), { TextTransparency = 0 }):Play()
 

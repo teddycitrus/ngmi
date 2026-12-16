@@ -244,7 +244,7 @@ function Kit.label(
 	label.TextColor3 = fg
 	label.TextScaled = true
 	label.TextWrapped = true
-	label.Font = font or Enum.Font.GothamBold
+	label.Font = font or Enum.Font.Oswald
 	label.Text = text
 	label.Parent = gui
 	gui.Parent = part

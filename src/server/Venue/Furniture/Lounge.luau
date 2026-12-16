@@ -181,7 +181,7 @@ local function vending(): Model
 	Kit.trim(m, "CoinSlot", V(0.5, 0.7, 0.06), CF(1.3, 3.9, -1.52), CHROME, M.Metal)
 	Kit.trim(m, "Flap", V(2.6, 0.9, 0.08), CF(-0.4, 1.5, -1.52), DARK, M.SmoothPlastic)
 	local logo = Kit.trim(m, "Logo", V(3.8, 0.9, 0.06), CF(0, 8.3, -1.52), Color3.fromRGB(26, 26, 30), M.SmoothPlastic)
-	Kit.label(logo, Enum.NormalId.Front, "BYTEBITES", Color3.fromRGB(255, 220, 90), nil, Enum.Font.GothamBlack, true)
+	Kit.label(logo, Enum.NormalId.Front, "BYTEBITES", Color3.fromRGB(255, 220, 90), nil, Enum.Font.Oswald, true)
 	return m
 end
 

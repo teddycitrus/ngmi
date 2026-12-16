@@ -91,7 +91,7 @@ local function buildCar(parent: Instance, car: { id: string, zMin: number, zMax:
 		local btn = Kit.cyl(model, "CarButton", 0.2, 0.55, CF(back + 0.3, by, cz + hz - 1.2), Color3.fromRGB(90, 96, 110), M.Neon)
 		prompt(btn, car.id, Layout.floorY(level) + 0.2, "Floor " .. (level + 1))
 		local lab = Kit.trim(model, "ButtonLabel", V(0.04, 0.4, 0.4), V(back + 0.27, by, cz + hz - 0.65), Color3.new(), M.SmoothPlastic, { transparency = 1 })
-		Kit.label(lab, Enum.NormalId.Right, tostring(level + 1), Color3.fromRGB(230, 232, 236), nil, Enum.Font.GothamBold)
+		Kit.label(lab, Enum.NormalId.Right, tostring(level + 1), Color3.fromRGB(230, 232, 236), nil, Enum.Font.Oswald)
 	end
 
 	model.PrimaryPart = floorPart
@@ -182,7 +182,7 @@ function Elevators.build(root: Instance)
 			})[level + 1],
 			Color3.fromRGB(236, 238, 242),
 			nil,
-			Enum.Font.GothamMedium,
+			Enum.Font.Oswald,
 			true
 		)
 		Kit.trim(folder, "DirectoryBar", V(0.86, 0.3, 3.04), V(tx, y + 7.27, tz), Layout.ACCENT[level + 1], M.SmoothPlastic)

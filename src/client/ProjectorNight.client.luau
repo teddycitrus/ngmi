@@ -82,7 +82,7 @@ local function refresh()
 	-- before midnight the keynote owns the screen; only reset it once a night ends
 	if key == "day" then
 		if lastKey == "dark" or lastKey == "crunch" then
-			show(WELCOME, PAPER, INK, Enum.Font.GothamBold, false)
+			show(WELCOME, PAPER, INK, Enum.Font.Garamond, false)
 		end
 	elseif key == "dark" then
 		show("nimbus is still running.", NIMBUS_BG, NIMBUS_INK, Enum.Font.Code, true)

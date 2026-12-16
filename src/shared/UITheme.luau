@@ -14,13 +14,17 @@
 
 local UITheme = {}
 
-local SANS = Font.fromEnum(Enum.Font.BuilderSans).Family
+-- The same pairing as the lobby: an old-style serif (Garamond, as on the
+-- university's monument sign) for titles and story text, and a narrow
+-- grotesque for everything small. Never Builder Sans or Gotham.
+local SANS = Font.fromEnum(Enum.Font.RobotoCondensed).Family
 local MONO = Font.fromEnum(Enum.Font.RobotoMono).Family
 
 UITheme.Font = {
 	Regular = Font.new(SANS, Enum.FontWeight.Regular),
 	Medium = Font.new(SANS, Enum.FontWeight.Medium),
 	Bold = Font.new(SANS, Enum.FontWeight.Bold),
+	Display = Font.fromEnum(Enum.Font.Garamond), -- titles, subtitles, story text
 	Mono = Font.new(MONO, Enum.FontWeight.Regular),
 	MonoMedium = Font.new(MONO, Enum.FontWeight.Medium),
 }

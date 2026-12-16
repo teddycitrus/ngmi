@@ -6,7 +6,6 @@
 --   EndingTrigger { ending = "won" | "true" | "lost" }   Cutscene/Endings
 --   CutsceneTrigger { cutscene = "opening" }             Shared.OpeningCinematic
 --   CutsceneTrigger { cutscene = "sleep" }               Cutscene/Sleep
---   Shared.PlayIntro (BindableEvent, lobby button)       Cutscene/LobbyIntro
 --
 -- "opening" and "sleep" belong to Day 1, which no match passes through; they
 -- stay for the admin panel. The old "nightTransition" scene is gone: the
@@ -22,7 +21,6 @@ local OpeningCinematic = require(Shared:WaitForChild("OpeningCinematic"))
 local CutsceneFolder = script.Parent:WaitForChild("Cutscene")
 local Common = require(CutsceneFolder:WaitForChild("Common"))
 local Endings = require(CutsceneFolder:WaitForChild("Endings"))
-local LobbyIntro = require(CutsceneFolder:WaitForChild("LobbyIntro"))
 local Sleep = require(CutsceneFolder:WaitForChild("Sleep"))
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -32,22 +30,6 @@ local GameStateChanged = Remotes:WaitForChild("GameStateChanged") :: RemoteEvent
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-
--- The lobby's "Watch the opening" button fires this. Whichever side runs
--- first creates it; nothing yields between the find and the create.
-local function introEvent(): BindableEvent
-	local found = Shared:FindFirstChild("PlayIntro")
-	if found and found:IsA("BindableEvent") then
-		return found
-	end
-	local made = Instance.new("BindableEvent")
-	made.Name = "PlayIntro"
-	made.Parent = Shared
-	return made
-end
-introEvent().Event:Connect(function()
-	LobbyIntro.play()
-end)
 
 CutsceneTrigger.OnClientEvent:Connect(function(data: any)
 	if typeof(data) ~= "table" then

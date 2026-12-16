@@ -42,7 +42,7 @@ function Overlay.build(playerGui: PlayerGui): Parts
 	caption.Size = UDim2.new(0.82, 0, 0, 120)
 	caption.Position = UDim2.new(0.5, 0, 0.86, 0)
 	caption.BackgroundTransparency = 1
-	caption.FontFace = UITheme.Font.Medium
+	caption.FontFace = UITheme.Font.Display
 	caption.TextSize = 24
 	caption.TextColor3 = Color3.fromRGB(245, 245, 245)
 	caption.TextStrokeTransparency = 0.5
@@ -54,15 +54,15 @@ function Overlay.build(playerGui: PlayerGui): Parts
 
 	local title = Instance.new("TextLabel")
 	title.AnchorPoint = Vector2.new(0.5, 0.5)
-	title.Size = UDim2.new(0.8, 0, 0, 60)
+	title.Size = UDim2.new(0.8, 0, 0, 72)
 	title.Position = UDim2.new(0.5, 0, 0.44, 0)
 	title.BackgroundTransparency = 1
-	title.FontFace = UITheme.Font.Bold
-	title.TextSize = 46
+	title.FontFace = UITheme.Font.Display
+	title.TextSize = 60
 	title.TextColor3 = Color3.fromRGB(250, 250, 250)
 	title.TextStrokeTransparency = 0.6
 	title.TextTransparency = 1
-	title.Text = "VESPERHACKS 2026"
+	title.Text = "VesperHacks 2026"
 	title.Parent = gui
 	local subtitle = title:Clone()
 	subtitle.Position = UDim2.new(0.5, 0, 0.51, 0)

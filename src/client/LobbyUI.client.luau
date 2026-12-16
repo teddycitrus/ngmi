@@ -241,10 +241,16 @@ local function build()
 	footer.TextTransparency = 0.4
 
 	overlay = Overlay.build(top, dim, send)
+	-- "Hide menu": only the backdrop shots and their sound are left.
+	local bgTransparency = bg.BackgroundTransparency
 	metaBar = MetaBar.build(screenGui, send, function(text: string, tone: string?)
 		if overlay then
 			overlay.toast(text, tone)
 		end
+	end, function(hidden: boolean)
+		menu.Visible = not hidden
+		shade.Enabled = not hidden
+		bg.BackgroundTransparency = if hidden then 1 else bgTransparency
 	end)
 
 	gui = screenGui

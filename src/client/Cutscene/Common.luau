@@ -120,7 +120,7 @@ function Common.text(
 	label.BackgroundTransparency = 1
 	label.Text = text
 	label.TextSize = size
-	label.FontFace = font or UITheme.Font.Bold
+	label.FontFace = font or UITheme.Font.Display
 	label.TextColor3 = color
 	label.TextTransparency = 1
 	label.TextWrapped = true

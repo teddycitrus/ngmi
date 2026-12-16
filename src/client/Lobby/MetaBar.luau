@@ -4,12 +4,12 @@
 -- The strip along the bottom of the lobby menu and the panel it opens:
 --
 --   CREDITS | NIGHT n: name | ROLE: name | SWAG TABLE | LEADERBOARD
---           | LORE n/16 | WATCH THE OPENING
+--           | LORE n/16 | HIDE MENU
 --
 -- Each button except the last opens its panel above the bar (Lobby/
--- NightPicker, Locker, Boards); pressing it again or CLOSE shuts it. "Watch
--- the opening" fires the client BindableEvent ReplicatedStorage.Shared.
--- PlayIntro, which the Cinematics system plays.
+-- NightPicker, Locker, Boards); pressing it again or CLOSE shuts it. "Hide
+-- menu" tucks the whole menu away so only the backdrop shots and their sound
+-- are left, with one "SHOW MENU" button to bring it back (`onHide`).
 --
 -- The bar is in real pixels (44 px buttons) across the full width of the
 -- screen, not on the menu's scaled stage, so it stays tappable on a phone.
@@ -50,21 +50,9 @@ local TABS: { Tab } = {
 	{ id = "swag", width = 0.12, title = "Swag table" },
 	{ id = "ranks", width = 0.13, title = "Leaderboard" },
 	{ id = "lore", width = 0.10, title = "Lore board" },
-	{ id = "intro", width = 0.16, title = "" },
+	{ id = "hide", width = 0.16, title = "" },
 }
 local CREDITS_WIDTH = 0.12
-
---- The BindableEvent Cinematics listens to; whichever side runs first makes it.
-local function playIntroEvent(): BindableEvent
-	local found = Shared:FindFirstChild("PlayIntro")
-	if found and found:IsA("BindableEvent") then
-		return found
-	end
-	local event = Instance.new("BindableEvent")
-	event.Name = "PlayIntro"
-	event.Parent = Shared
-	return event
-end
 
 local function fitText(obj: TextLabel | TextButton, max: number)
 	obj.TextScaled = true
@@ -83,7 +71,8 @@ end
 function MetaBar.build(
 	screenGui: ScreenGui,
 	send: (string, { [string]: any }?) -> (),
-	toast: (string, string?) -> ()
+	toast: (string, string?) -> (),
+	onHide: (hidden: boolean) -> ()
 ): Bar
 	ProfileClient.start()
 	local ctx: PanelKit.Context = { send = send, toast = toast }
@@ -109,7 +98,7 @@ function MetaBar.build(
 	barPad.PaddingTop = UDim.new(0, PAD)
 	barPad.PaddingBottom = UDim.new(0, PAD)
 	barPad.Parent = bar
-	Parts.hlist(bar, GAP)
+	local barLayout = Parts.hlist(bar, GAP)
 
 	local credits = Parts.text(bar, "", 17, Parts.MONO, INK)
 	credits.LayoutOrder = 0
@@ -178,7 +167,7 @@ function MetaBar.build(
 		for id, button in buttons do
 			local on = id == active
 			button.BackgroundTransparency = if on then 0.8 else 0.94
-			button.TextColor3 = if on or id == "intro" then INK else MUTED
+			button.TextColor3 = if on or id == "hide" then INK else MUTED
 		end
 	end
 
@@ -223,6 +212,29 @@ function MetaBar.build(
 	close.button.TextSize = 15
 	close.button.ZIndex = 8
 
+	-- Hidden: only the toggle is left, at the right end of a see-through bar.
+	local hidden = false
+	local barTransparency = bar.BackgroundTransparency
+	local function setHidden(on: boolean)
+		hidden = on
+		if on then
+			open(nil)
+		end
+		credits.Visible = not on
+		for id, button in buttons do
+			if id ~= "hide" then
+				button.Visible = not on
+			end
+		end
+		bar.BackgroundTransparency = if on then 1 else barTransparency
+		barLayout.HorizontalAlignment = if on then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left
+		local toggle = buttons.hide
+		if toggle then
+			toggle.Text = if on then "SHOW MENU" else "HIDE MENU"
+		end
+		onHide(on)
+	end
+
 	for i, tab in TABS do
 		local button = Instance.new("TextButton")
 		button.Name = "Tab_" .. tab.id
@@ -241,9 +253,8 @@ function MetaBar.build(
 		corner.Parent = button
 		fitText(button, 16)
 		button.Activated:Connect(function()
-			if tab.id == "intro" then
-				open(nil)
-				playIntroEvent():Fire()
+			if tab.id == "hide" then
+				setHidden(not hidden)
 			else
 				open(tab.id)
 			end
@@ -253,7 +264,7 @@ function MetaBar.build(
 	end
 	buttons.swag.Text = "SWAG TABLE"
 	buttons.ranks.Text = "LEADERBOARD"
-	buttons.intro.Text = "WATCH THE OPENING"
+	buttons.hide.Text = "HIDE MENU"
 
 	local function refresh()
 		local profile = ProfileClient.get()

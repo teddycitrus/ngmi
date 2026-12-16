@@ -50,7 +50,7 @@ local function getLabel(): TextLabel
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	local l = UITheme.label(gui, { size = 20, font = UITheme.Font.Medium, alignX = Enum.TextXAlignment.Center })
+	local l = UITheme.label(gui, { size = 22, font = UITheme.Font.Display, alignX = Enum.TextXAlignment.Center })
 	l.AnchorPoint = Vector2.new(0.5, 1)
 	l.Position = UDim2.new(0.5, 0, 1, -132)
 	l.Size = UDim2.new(0.62, 0, 0, 72)

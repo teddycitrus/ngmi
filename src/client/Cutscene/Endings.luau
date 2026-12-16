@@ -69,7 +69,7 @@ local function say(scene: Scene, caption: string, speaker: string)
 		UITheme.Color.Text,
 		0.86,
 		Common.lineSeconds(scene.voice, caption) + 0.4,
-		UITheme.Font.Medium
+		UITheme.Font.Display
 	)
 end
 
@@ -154,7 +154,7 @@ local function nimbusShutdown(scene: Scene)
 		UITheme.Color.Text,
 		0.44,
 		4,
-		UITheme.Font.Medium
+		UITheme.Font.Display
 	)
 	task.wait(0.6)
 end
@@ -210,7 +210,7 @@ local function sceneWon(scene: Scene, nimbus: boolean)
 		Color3.fromRGB(100, 255, 150),
 		0.06,
 		3,
-		UITheme.Font.Medium
+		UITheme.Font.Display
 	)
 	task.wait(0.6)
 
@@ -247,7 +247,7 @@ local function sceneWon(scene: Scene, nimbus: boolean)
 		"Thank you for playing.",
 	}, "\n")
 	credits.TextSize = 20
-	credits.FontFace = UITheme.Font.Medium
+	credits.FontFace = UITheme.Font.Display
 	credits.TextColor3 = Color3.fromRGB(200, 200, 220)
 	credits.Parent = bg
 	TweenService:Create(credits, TweenInfo.new(7, Enum.EasingStyle.Linear), {

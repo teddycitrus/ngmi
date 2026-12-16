@@ -33,7 +33,7 @@ function Sleep.play()
 	-- the player muttering to themselves: small, low on the screen
 	local thought = UITheme.label(gui, {
 		size = 18,
-		font = UITheme.Font.Regular,
+		font = UITheme.Font.Display,
 		color = Color3.fromRGB(210, 210, 225),
 		alignX = Enum.TextXAlignment.Center,
 	})

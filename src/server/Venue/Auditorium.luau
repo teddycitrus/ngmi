@@ -66,7 +66,7 @@ local function stageDressing(parent: Instance, cx: number, y: number, minX: numb
 
 	-- projector screen in a black frame
 	local screen = Kit.part(parent, "ProjectorScreen", V(46, 14, 0.3), V(cx, y + 9.5, minZ + 0.95), Color3.fromRGB(235, 238, 245), M.SmoothPlastic)
-	Kit.label(screen, Enum.NormalId.Back, "VesperHacks 2026\nWelcome, hackers.", Color3.fromRGB(30, 32, 40), Color3.fromRGB(235, 238, 245), Enum.Font.GothamBold)
+	Kit.label(screen, Enum.NormalId.Back, "VesperHacks 2026\nWelcome, hackers.", Color3.fromRGB(30, 32, 40), Color3.fromRGB(235, 238, 245), Enum.Font.Oswald)
 	Kit.trim(parent, "ScreenFrame", V(47.2, 15.2, 0.2), V(cx, y + 9.5, minZ + 0.82), Color3.fromRGB(16, 16, 18), M.SmoothPlastic)
 
 	-- curtain legs framing the screen and a valance across the top
@@ -209,7 +209,7 @@ function Auditorium.build(parent: Instance)
 	-- signage and gameplay markers
 	local sp = V(cx, y + 12.3, maxZ + Walls.FACE + 0.1)
 	local sign = Kit.trim(parent, "RoomSign", V(14, 1.6, 0.2), CFrame.lookAt(sp, sp + V(0, 0, 1)), Color3.fromRGB(28, 30, 38), M.SmoothPlastic)
-	Kit.label(sign, Enum.NormalId.Front, "AUDITORIUM · LECTURE HALL A", Color3.fromRGB(236, 238, 242), nil, Enum.Font.GothamBold, true)
+	Kit.label(sign, Enum.NormalId.Front, "AUDITORIUM · LECTURE HALL A", Color3.fromRGB(236, 238, 242), nil, Enum.Font.Oswald, true)
 	for _, d in { { V(minX, y + 11.2, midZ), V(1, 0, 0) }, { V(maxX, y + 11.2, midZ), V(-1, 0, 0) }, { V(cx, y + 12.5, maxZ), V(0, 0, -1) } } do
 		Decor.exitSign(parent, d[1], d[2])
 	end
