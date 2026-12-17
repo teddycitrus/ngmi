@@ -12,6 +12,9 @@
 	    a gated final coding task that appears once everything required is done.
 	  * Toggle with J: press J to hide/show the whole panel. A small hint above
 	    the panel always shows the keybind while objectives are active.
+	  * Bonus objectives (optional rows) toggle with B or the BONUS button in
+	    the header. The choice is the local player attribute ShowBonus (false
+	    when off), which BonusBeacon reads to show or hide its markers.
 	  * Collapsible via header click; checkboxes fill green on completion.
 	  * Red-tinted border during NIGHT2; mobile gets a narrower, collapsed panel.
 ]]
@@ -52,6 +55,7 @@ local ROW_HEIGHT = 22
 local ROW_GAP = 2
 local CHECK_SIZE = 8
 local TOGGLE_KEY = Enum.KeyCode.J
+local BONUS_KEY = Enum.KeyCode.B
 
 local HEADER_COLOR_DEFAULT = UITheme.Color.Dim
 local HEADER_COLOR_NIGHT = UITheme.Color.Danger
@@ -73,10 +77,15 @@ local rowById: { [string]: Frame } = {}
 -- OBJECTIVE LOOKUP
 -- ============================================================
 --- The objectives currently eligible to render (non-gated, or revealed gated).
+local function bonusShown(): boolean
+	return player:GetAttribute("ShowBonus") ~= false
+end
+
 local function visibleObjectives(): { Objective }
 	local out: { Objective } = {}
+	local bonus = bonusShown()
 	for _, obj in objectives do
-		if obj.revealed then
+		if obj.revealed and (bonus or not obj.optional) then
 			table.insert(out, obj)
 		end
 	end
@@ -113,6 +122,21 @@ local headerLabel = parts.headerLabel
 local arrowLabel = parts.arrowLabel
 local separator = parts.separator
 local content = parts.content
+
+-- BONUS ON / OFF in the header, for touch (B on a keyboard does the same).
+local bonusBtn = Instance.new("TextButton")
+bonusBtn.Name = "BonusToggle"
+bonusBtn.AnchorPoint = Vector2.new(1, 0)
+bonusBtn.Size = UDim2.new(0, 120, 1, 0)
+bonusBtn.Position = UDim2.new(1, -40, 0, 0)
+bonusBtn.BackgroundTransparency = 1
+bonusBtn.TextSize = 11
+bonusBtn.FontFace = UITheme.Font.Bold
+bonusBtn.TextXAlignment = Enum.TextXAlignment.Right
+bonusBtn.ZIndex = 3
+bonusBtn.Visible = false
+bonusBtn.Parent = headerBtn
+UITheme.textShadow(bonusBtn)
 
 -- ============================================================
 -- LAYOUT HELPERS
@@ -295,12 +319,40 @@ end
 -- ============================================================
 -- VISIBILITY (phase gate + J toggle)
 -- ============================================================
+--- Bonus objectives in the current list, and how many are still open.
+local function bonusCount(): (number, number)
+	local total, open = 0, 0
+	for _, obj in objectives do
+		if obj.optional and obj.revealed then
+			total += 1
+			if not obj.completed then
+				open += 1
+			end
+		end
+	end
+	return total, open
+end
+
 local function applyVisibility()
 	local shouldShow = currentPhase >= 1 and currentPhase <= 3
+	local total, open = bonusCount()
+	local bonus = bonusShown()
 	hintLabel.Visible = shouldShow
 	hintLabel.Text = if userHidden then "J  objectives" else "J"
 	panel.Visible = shouldShow and not userHidden
 	scrim.Visible = panel.Visible
+	-- the key rides on the button itself; touch players just tap it
+	local key = if UserInputService.KeyboardEnabled then "B  " else ""
+	bonusBtn.Visible = total > 0
+	bonusBtn.Text = if bonus then key .. "BONUS ON" else string.format("%sBONUS OFF (%d)", key, open)
+	bonusBtn.TextColor3 = if bonus then UITheme.Color.Warn else UITheme.Color.Faint
+end
+
+local function setBonusShown(on: boolean)
+	player:SetAttribute("ShowBonus", on)
+	rebuildRows()
+	layoutPanel(true)
+	applyVisibility()
 end
 
 -- ============================================================
@@ -361,6 +413,7 @@ NightObjectives.watch(function()
 		for _, obj in fresh do
 			refreshObjective(obj.id)
 		end
+		applyVisibility()
 		return
 	end
 	local had: { [string]: boolean } = {}
@@ -375,6 +428,7 @@ NightObjectives.watch(function()
 			pulseRow(obj.id)
 		end
 	end
+	applyVisibility()
 end)
 
 -- ============================================================
@@ -395,7 +449,13 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	if input.KeyCode == TOGGLE_KEY then
 		userHidden = not userHidden
 		applyVisibility()
+	elseif input.KeyCode == BONUS_KEY and bonusCount() > 0 then
+		setBonusShown(not bonusShown())
 	end
+end)
+
+bonusBtn.Activated:Connect(function()
+	setBonusShown(not bonusShown())
 end)
 
 -- ============================================================

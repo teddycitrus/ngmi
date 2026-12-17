@@ -354,8 +354,8 @@ local NPCConfig: NPCConfigType = {
 		-- JUDGE NPC (deep purple blazer, evaluates the projects)
 		-- ================================================================
 		{
-			id = "npc_judge_priya",
-			displayName = "Priya (Judge)",
+			id = "npc_judge_grace",
+			displayName = "Grace (Judge)",
 			npcType = "judge",
 			hoodieColor = Color3.fromRGB(120, 40, 160),
 			nameColor = Color3.fromRGB(210, 150, 255),

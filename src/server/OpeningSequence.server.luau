@@ -104,7 +104,7 @@ local PLAYER_SEAT_NEAR = Vector3.new(CX + 8, 9, -30)
 
 -- the seven NPCs that take a seat (the organizer presents instead)
 local SEATED_IDS = {
-	"npc_judge_priya",
+	"npc_judge_grace",
 	"npc_sponsor_jordan",
 	"npc_mentor_dev",
 	"npc_volunteer_max",
@@ -114,7 +114,7 @@ local SEATED_IDS = {
 }
 local ALL_IDS = {
 	"npc_organizer_sarah",
-	"npc_judge_priya",
+	"npc_judge_grace",
 	"npc_sponsor_jordan",
 	"npc_mentor_dev",
 	"npc_volunteer_max",

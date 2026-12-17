@@ -12,7 +12,7 @@ from eleven import ROOT, request
 
 CAST = {
     "sarah": "Upbeat, organized woman in her late twenties who runs a university hackathon. American, warm, slightly frazzled, speaks fast and clear like an event host. Natural, not radio polished.",
-    "priya": "Composed woman in her forties, a strict hackathon judge and software engineering lead. Measured, precise, dry humor, faint Indian-American accent.",
+    "grace": "Composed Korean-American woman in her forties, a strict hackathon judge and software engineering lead. Measured, precise, dry humor, natural General American accent.",
     "sam": "Competitive, sarcastic college woman around twenty, a hackathon rival. Cocky, quick, a little husky, American.",
     "jordan": "Smooth, overly enthusiastic tech sponsor rep in his thirties, deep and confident, salesman energy, American.",
     "dev": "Friendly, nerdy male software mentor in his late twenties, relaxed, encouraging, slightly nasal, American.",

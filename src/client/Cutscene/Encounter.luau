@@ -253,7 +253,7 @@ Encounter.SCREAMS = {
 	female = { "rbxassetid://9114397739", "rbxassetid://9114397912" },
 	male = { "rbxassetid://9125652432", "rbxassetid://9125652466", "rbxassetid://9125652949" },
 }
-local FEMALE = { Sarah = true, Priya = true }
+local FEMALE = { Sarah = true, Grace = true }
 
 --- The scream bank that fits the staff member by name.
 function Encounter.screamsFor(name: string): { string }

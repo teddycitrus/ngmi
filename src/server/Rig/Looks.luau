@@ -194,7 +194,7 @@ Looks.NAMED = {
 	-- salmon blazer on stage, readable from the back row
 	npc_organizer_sarah = look("sarah", PERSON.claire, HAIR.blonde, { TOP.stripeTeeWhite, TOP.coatSalmon, BOTTOM.formalBlack }, SHOES.flatsBlack, { height = 0.95 }),
 	-- red ruffle skirt under a pinstripe coat
-	npc_judge_priya = look("priya", PERSON.mei, HAIR.salonBun, { TOP.tieTopWhite, TOP.coatStripe, BOTTOM.ruffleRed }, SHOES.dressBlack, { face = { GLASSES }, height = 0.95 }),
+	npc_judge_grace = look("grace", PERSON.mei, HAIR.salonBun, { TOP.tieTopWhite, TOP.coatStripe, BOTTOM.ruffleRed }, SHOES.dressBlack, { face = { GLASSES }, height = 0.95 }),
 	-- white leather jacket, the sponsor money look
 	npc_sponsor_jordan = look("jordan", PERSON.deshawn, HAIR.buzzStache, { TOP.stripeTeeBlack, TOP.leatherWhite, BOTTOM.khaki }, SHOES.dressBrown, { height = 1.03 }),
 	-- denim over a loud floral shirt

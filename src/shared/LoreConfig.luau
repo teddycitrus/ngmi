@@ -76,7 +76,7 @@ local ENTRIES: { any } = {
 		lines = {
 			"max: nimbus finished my whole backend while I got coffee",
 			"max: I did not ask it to",
-			"priya: free labor. don't question it",
+			"grace: free labor. don't question it",
 		},
 	},
 	{
@@ -164,8 +164,8 @@ local ENTRIES: { any } = {
 		source = "#help",
 		title = "Still typing",
 		lines = {
-			"priya: the kid next to me said he wasn't gonna make it and then he stood up",
-			"priya: he is still typing. his laptop is closed.",
+			"grace: the kid next to me said he wasn't gonna make it and then he stood up",
+			"grace: he is still typing. his laptop is closed.",
 		},
 	},
 	voicemail(

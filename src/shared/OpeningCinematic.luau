@@ -59,8 +59,8 @@ local MIN_SETTLE = 1 -- seconds the camera sits on the first frame under the cov
 local MAX_START_WAIT = 6 -- never wait longer than this for the server's start time
 
 -- the named NPCs OpeningSequence seats in the front rows, and which of them wave
-local SEATED_IDS = { "npc_judge_priya", "npc_sponsor_jordan", "npc_mentor_dev", "npc_volunteer_max", "npc_hacker_alex", "npc_rival_sam", "npc_security_ron" }
-local WAVER_IDS = { npc_judge_priya = true, npc_mentor_dev = true }
+local SEATED_IDS = { "npc_judge_grace", "npc_sponsor_jordan", "npc_mentor_dev", "npc_volunteer_max", "npc_hacker_alex", "npc_rival_sam", "npc_security_ron" }
+local WAVER_IDS = { npc_judge_grace = true, npc_mentor_dev = true }
 
 local SFX_WALLA = "rbxassetid://9114011338" -- theater crowd idle, light coughs
 local SFX_APPLAUSE = "rbxassetid://9113138157" -- group clap, small room

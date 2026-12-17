@@ -788,6 +788,68 @@
     ]
    }
   },
+  "vo_grace": {
+   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_grace.ogg",
+   "seconds": 91.8,
+   "clips": {
+    "vo_grace_54a005c41f": [
+     0.0,
+     3.7078
+    ],
+    "vo_grace_54ac45b2cc": [
+     4.0078,
+     12.829
+    ],
+    "vo_grace_6a0c617023": [
+     13.129,
+     16.6047
+    ],
+    "vo_grace_7a3fdb2bd6": [
+     16.9047,
+     24.2509
+    ],
+    "vo_grace_864c114a3c": [
+     24.5509,
+     34.9091
+    ],
+    "vo_grace_8675ff8b5b": [
+     35.2091,
+     47.2561
+    ],
+    "vo_grace_9cf501ceca": [
+     47.5561,
+     49.3607
+    ],
+    "vo_grace_9fc3e24957": [
+     49.6607,
+     52.7007
+    ],
+    "vo_grace_a383d8e443": [
+     53.0007,
+     62.0122
+    ],
+    "vo_grace_dd6b4cac4b": [
+     62.3122,
+     72.9716
+    ],
+    "vo_grace_e972e3de5e": [
+     73.2716,
+     76.9209
+    ],
+    "vo_grace_eaa66d4557": [
+     77.2209,
+     79.5906
+    ],
+    "vo_grace_ec35304e76": [
+     79.8906,
+     87.8943
+    ],
+    "vo_grace_f943f2830c": [
+     88.1943,
+     91.5298
+    ]
+   }
+  },
   "vo_hacker": {
    "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_hacker.ogg",
    "seconds": 19.4,
@@ -1325,68 +1387,6 @@
     "vo_sarah_ffe8cef018": [
      165.3779,
      169.3554
-    ]
-   }
-  },
-  "vo_priya": {
-   "file": "C:\\Users\\johnm\\coding\\hacky\\tools\\audio\\out\\sheets\\vo_priya.ogg",
-   "seconds": 90.8,
-   "clips": {
-    "vo_priya_54a005c41f": [
-     0.0,
-     2.85
-    ],
-    "vo_priya_54ac45b2cc": [
-     3.15,
-     12.9449
-    ],
-    "vo_priya_6a0c617023": [
-     13.2449,
-     15.6066
-    ],
-    "vo_priya_7a3fdb2bd6": [
-     15.9066,
-     21.0198
-    ],
-    "vo_priya_864c114a3c": [
-     21.3198,
-     33.0305
-    ],
-    "vo_priya_8675ff8b5b": [
-     33.3305,
-     46.0951
-    ],
-    "vo_priya_9cf501ceca": [
-     46.3951,
-     48.7147
-    ],
-    "vo_priya_9fc3e24957": [
-     49.0147,
-     51.5354
-    ],
-    "vo_priya_a383d8e443": [
-     51.8354,
-     60.7967
-    ],
-    "vo_priya_dd6b4cac4b": [
-     61.0967,
-     72.1571
-    ],
-    "vo_priya_e972e3de5e": [
-     72.4571,
-     76.0073
-    ],
-    "vo_priya_eaa66d4557": [
-     76.3073,
-     78.8831
-    ],
-    "vo_priya_ec35304e76": [
-     79.1831,
-     87.697
-    ],
-    "vo_priya_f943f2830c": [
-     87.997,
-     90.524
     ]
    }
   },

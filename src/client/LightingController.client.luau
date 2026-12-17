@@ -102,9 +102,9 @@ end
 
 --- Name prefixes used by every post-processing effect this codebase creates:
 --- Game* (this script), VFX* (VFXManager), NGMI* (NGMIClient), Cutscene*/Sleep*
---- (CutsceneManager), Damage* (HUDController). Anything under Lighting without
---- one of these came from the place file, not from code.
-local OWNED_PREFIXES = { "Game", "VFX", "NGMI", "Cutscene", "Sleep", "Damage" }
+--- (CutsceneManager), Damage* (HUDController), Winded* (HUD/Winded). Anything
+--- under Lighting without one of these came from the place file, not from code.
+local OWNED_PREFIXES = { "Game", "VFX", "NGMI", "Cutscene", "Sleep", "Damage", "Winded" }
 
 local function isOwnedEffect(name: string): boolean
 	for _, prefix in OWNED_PREFIXES do

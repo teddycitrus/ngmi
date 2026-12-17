@@ -22,11 +22,11 @@ VOICES.setdefault("hacker", "bIHbv24MWmeRgasZH58o")  # library voice "Will", the
 
 NPC_SPEAKER = {
     "npc_organizer_sarah": "sarah", "npc_mentor_dev": "dev", "npc_hacker_alex": "alex",
-    "npc_sponsor_jordan": "jordan", "npc_judge_priya": "priya", "npc_volunteer_max": "max",
+    "npc_sponsor_jordan": "jordan", "npc_judge_grace": "grace", "npc_volunteer_max": "max",
     "npc_rival_sam": "sam", "npc_security_ron": "ron",
 }
 # Staff who can lead the Night 2 encounter (canMutate = false in NPCConfig).
-ENCOUNTER_CAST = ["sarah", "jordan", "priya", "max", "ron"]
+ENCOUNTER_CAST = ["sarah", "jordan", "grace", "max", "ron"]
 
 OPENING = [
     "Welcome to VesperHacks! Forty-eight hours, one demo, no sleep.",

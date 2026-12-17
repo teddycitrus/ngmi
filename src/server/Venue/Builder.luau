@@ -247,7 +247,7 @@ local function buildSpawns(root: Instance)
 		{ "npc_volunteer_max", 40, 0 },
 		{ "npc_mentor_dev", -80, 1 },
 		{ "npc_hacker_alex", 0, 1 },
-		{ "npc_judge_priya", 80, 1 },
+		{ "npc_judge_grace", 80, 1 },
 		{ "npc_sponsor_jordan", -80, 2 },
 		{ "npc_rival_sam", 0, 2 },
 		{ "npc_security_ron", 80, 2 },

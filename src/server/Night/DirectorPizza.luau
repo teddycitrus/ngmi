@@ -9,8 +9,11 @@
 --
 --   Night.PizzaOut   true while the slices are out (the bonus objective shows)
 --   Player.AtePizza  this player has had their slice tonight
+--   tag BonusTarget  on each box's pizza while out, with BonusLabel and
+--                    BonusDoneAttribute, for the client's BonusBeacon
 --------------------------------------------------------------------------------
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,6 +28,7 @@ local DirectorPizza = {}
 local out = false
 local closed = false
 local prompts: { ProximityPrompt } = {}
+local BONUS_TAG = "BonusTarget"
 
 --- Every open pizza box on the pizza floor.
 local function boxes(): { Model }
@@ -71,6 +75,9 @@ local function open()
 		prompt.Triggered:Connect(eat)
 		prompt.Parent = part
 		table.insert(prompts, prompt)
+		part:SetAttribute("BonusLabel", "PIZZA")
+		part:SetAttribute("BonusDoneAttribute", "AtePizza")
+		CollectionService:AddTag(part, BONUS_TAG)
 	end
 	print(string.format("[Pizza] out on floor %d: %d boxes", PIZZA.floor + 1, #prompts))
 end
@@ -79,6 +86,10 @@ local function close()
 	out = false
 	State.set("PizzaOut", false)
 	for _, prompt in prompts do
+		local part = prompt.Parent
+		if part then
+			CollectionService:RemoveTag(part, BONUS_TAG)
+		end
 		prompt:Destroy()
 	end
 	table.clear(prompts)

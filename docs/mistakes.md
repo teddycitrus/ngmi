@@ -16,6 +16,8 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 | before 2026-12 | Taglines, subtitles, death screen subtext in menus | User rule: no filler subtext in UI | Titles and real content only |
 | before 2026-12 | Night transition filmed in a plain-part room off map | Did not look like the venue | Build cutscene sets from the real Venue furniture templates |
 | before 2026-12 | Friend avatars as NPCs, short NPCs | Looked wrong | Layered-clothing outfits at adult height |
+| 2026-12-17 | The judge looked East Asian (head preset `mei`) but was named Priya with an Indian accent | Unrealistic; names and voices must fit how the character looks | Renamed her Grace, a Korean-American judge with a General American voice. When adding or recasting an NPC, check the head preset in `Rig/Looks` against the name and the voice description in `tools/audio/design_voices.py` |
+| 2026-12-17 | Bonus objectives with no way to hide them and no world marker | Players expect a bonus toggle, and a bonus with no marker is easy to miss | B (or the header button) toggles bonus rows and the gold BonusBeacon markers together. New bonuses tag their target part `BonusTarget` |
 
 ## Visual bugs the user reported
 
@@ -55,9 +57,13 @@ Read this before changing design, pacing, visuals or tooling. Each entry is some
 - Typing tests with forged remote input failed for reasons of my own (chunk misalignment), not the game. Drive the real UI or the server bus.
 - Python one-liners in a bash heredoc mangle non-ASCII; put edit scripts in a file.
 - Do not reformat files you did not change with stylua; many committed files are unformatted on purpose.
+- The Studio Rojo plugin can sit at "Synced 21 hours ago" while still showing Disconnect, and stop applying changes. Check that a fresh edit reached Studio (search a new string in the script Source) before trusting a Play test. Clicks into the plugin window did not register through MCP; the user has to reconnect it.
+- `tools/audio/build_voice_manifest.py` no longer matches the NGMI source and crashes. For a recast, rewrite the speaker's entries in `vo.json` in place and move the old renders to `out/retired/` so `pack.py` stops building the old sheet.
+- Studio screenshots did not show any BillboardGui label, not even a plain test one. Verify beacons by their state (Enabled, Adornee, text) instead.
 
 ## Logic bugs I introduced and fixed
 
 - A monster release failsafe of 120 s fired at 10:18 PM once the evening act was added. Timers must be measured from `NightConfig.Clock.coldOpen`, not from night start.
 - An admin hour skip queued every evening beat at once. Beats older than `BEAT_STALE_HOURS` are dropped.
 - The keynote exit left the player facing a wall. Cinematics that hand control back must set the look direction.
+- HUD/Winded put its BlurEffect and ColorCorrectionEffect under Lighting, and LightingController's startup sweep destroyed them whenever it loaded second. Any new effect under Lighting needs its name prefix in `OWNED_PREFIXES`.

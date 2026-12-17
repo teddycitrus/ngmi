@@ -10,14 +10,15 @@
 --   highlights()   every Highlight in the workspace (SceneHold)
 --
 -- The first call does the one full scan and starts listening. A name is
--- matched when the instance enters the workspace; DeskBeacon and NPCManager
+-- matched when the instance enters the workspace; the beacons and NPCManager
 -- name these before parenting them and never rename them.
 --------------------------------------------------------------------------------
 
 local WorldIndex = {}
 
-WorldIndex.HIDDEN_GUIS = { DeskBeaconLabel = true, MutterBubble = true } :: { [string]: boolean }
-WorldIndex.HIDDEN_PARTS = { DeskBeaconPillar = true } :: { [string]: boolean }
+WorldIndex.HIDDEN_GUIS =
+	{ DeskBeaconLabel = true, BonusBeaconLabel = true, MutterBubble = true } :: { [string]: boolean }
+WorldIndex.HIDDEN_PARTS = { DeskBeaconPillar = true, BonusBeaconPillar = true } :: { [string]: boolean }
 
 local targets: { [Instance]: boolean } = {}
 local highlights: { [Instance]: boolean } = {}
